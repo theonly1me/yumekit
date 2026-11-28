@@ -1,3 +1,4 @@
+import { attachmentPicker, fileList, canSend } from "./attachments.js";
 import { artMarkup } from "../art.js";
 import { escapeText as text } from "../state.js";
 import { templates } from "../templates.js";
@@ -34,8 +35,7 @@ export function create() {
   return `<span class="kicker">New project</span><h2>What do you want to make?</h2>
   <div class="chips" aria-label="Start from">${templates.map((t) => `<button data-template="${t.id}" aria-pressed="${t.id === session.template}">${t.name}</button>`).join("")}</div>
   <div class="input-card"><label for="brief">Your idea</label><textarea id="brief" rows="4" placeholder="Describe it. A rough story is enough.">${text(session.draft)}</textarea>
-  <label class="attach" for="media">Add photos, video or music</label><input class="file-input" id="media" type="file" multiple accept="image/*,video/*,audio/*"></div>
-  ${session.files.map((f) => `<p class="meta">${text(f)}</p>`).join("")}
+  ${attachmentPicker(session.files)}</div>
   <div class="action-row"><label for="format">Where will it go?</label><select id="format">${["YouTube", "YouTube Shorts", "Instagram Reel", "TikTok"].map((f) => `<option ${session.format === f ? "selected" : ""}>${f}</option>`).join("")}</select></div>`;
 }
 
@@ -48,7 +48,7 @@ export function project() {
       : "";
   return `<span class="kicker">${text(p.format)} · ${text(p.stage)}</span><h2>${text(p.title)}</h2>
   ${picture ? `<div class="still">${picture}</div>` : ""}<p>${text(p.brief)}</p>
-  ${p.files.length ? `<p class="meta">Attached · ${p.files.map(text).join(", ")}</p>` : ""}
+  ${p.files.length ? `<div class="section-head"><h3>Project files</h3></div>${fileList(p.files)}` : ""}
   ${action ? `<section class="card"><h3>Take ${p.takes.at(-1).number} · Pictures</h3><p>Review the three starting pictures before making clips.</p>${action}</section>` : ""}
   ${p.stage === "Story" ? button({ action: "pictures", label: "Review sample pictures" }) : ""}
   ${p.stage === "Changes requested" ? button({ action: "pictures", label: "Preview revised take" }) : ""}
@@ -60,8 +60,8 @@ export function project() {
 export function chat() {
   const p = session.project;
   return `<h2>Chat with the lead</h2>
-  ${p.messages.map((m) => `<article class="bubble"><b>${text(m.author)}</b><p>${text(m.body)}</p>${m.take ? `<button data-take="${m.take}">View take ${m.take}</button>` : ""}</article>`).join("")}
-  <div class="input-card"><label for="message">Ask for a change</label><textarea id="message" rows="2" placeholder="Tell the lead what to do next.">${text(p.messageDraft ?? "")}</textarea>${button({ action: "send", label: "Send", disabled: !p.messageDraft?.trim() })}</div>`;
+  ${p.messages.map((m) => `<article class="bubble"><b>${text(m.author)}</b>${m.body ? `<p>${text(m.body)}</p>` : ""}${fileList(m.files)}${m.take ? `<button data-take="${m.take}">View take ${m.take}</button>` : ""}</article>`).join("")}
+  <div class="input-card"><label for="message">Ask for a change</label><textarea id="message" rows="2" placeholder="Tell the lead what to do next.">${text(p.messageDraft ?? "")}</textarea>${attachmentPicker(p.draftFiles)}${button({ action: "send", label: "Send", disabled: !canSend(p) })}</div>`;
 }
 
 export function cover() {

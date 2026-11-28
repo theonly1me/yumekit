@@ -1,3 +1,4 @@
+import { canSend } from "./attachments.js";
 import { activeSection, projectHeader, projectNav } from "./projectNav.js";
 import { footer } from "./dock.js";
 import { viewedTake } from "./takeHistory.js";
@@ -87,11 +88,19 @@ function openProject(p) {
   go(session.online ? "project" : "connection");
 }
 
+function draftFiles() {
+  return session.page === "create" ? session.files : session.project.draftFiles;
+}
+
 const actions = projectActions({ go, render, phone, openProject, parent });
 
 phone.addEventListener("click", (event) => {
   const el = event.target.closest("button");
   if (!el) return;
+  if (el.dataset.removeFile !== undefined) {
+    draftFiles().splice(Number(el.dataset.removeFile), 1);
+    render();
+  }
   if (el.dataset.section) go(el.dataset.section);
   if (el.dataset.take) {
     session.project.selectedTake = Number(el.dataset.take);
@@ -122,7 +131,9 @@ phone.addEventListener("input", ({ target }) => {
   }
   if (target.id === "message") {
     session.project.messageDraft = target.value;
-    phone.querySelector('[data-action="send"]').disabled = !target.value.trim();
+    phone.querySelector('[data-action="send"]').disabled = !canSend(
+      session.project,
+    );
   }
   if (target.id === "shot-note") {
     const take = viewedTake(session.project);
@@ -137,8 +148,8 @@ phone.addEventListener("change", ({ target }) => {
     go("review");
   }
   if (target.id === "format") session.format = target.value;
-  if (target.id === "media") {
-    session.files.push(...Array.from(target.files, (file) => file.name));
+  if (target.matches("[data-attach]") && target.files.length) {
+    draftFiles().push(...Array.from(target.files, (file) => file.name));
     render();
   }
 });

@@ -7,6 +7,7 @@ export function newProject({ title, brief, files, format }) {
     files,
     format,
     messages: [],
+    draftFiles: [],
     takes: [],
     selectedTake: undefined,
     stage: "Story",

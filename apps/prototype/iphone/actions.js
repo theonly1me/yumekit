@@ -1,3 +1,4 @@
+import { canSend } from "./attachments.js";
 import { addPictureTake, finishCut, submitTake } from "./takeHistory.js";
 import { newProject, projects, session } from "./projects.js";
 export function projectActions({ go, render, phone, openProject, parent }) {
@@ -48,8 +49,14 @@ export function projectActions({ go, render, phone, openProject, parent }) {
     },
     send: () => {
       const p = session.project;
-      if (!p.messageDraft?.trim()) return;
-      p.messages.push({ author: "You", body: p.messageDraft.trim() });
+      if (!canSend(p)) return;
+      p.messages.push({
+        author: "You",
+        body: p.messageDraft?.trim() ?? "",
+        files: p.draftFiles,
+      });
+      p.files.push(...p.draftFiles);
+      p.draftFiles = [];
       p.messageDraft = "";
       render();
       phone.querySelector("#message").scrollIntoView({ block: "nearest" });
