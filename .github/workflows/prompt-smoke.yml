@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   prompts:
-    uses: theonly1me/agent-evals/.github/workflows/prompt-evals.yml@c0b3830f6397ae8a6b1fbc0e54c15e4446ce0fdd
+    uses: theonly1me/agent-evals/.github/workflows/prompt-evals.yml@32123e5c0eddf336d1e39b14411348fa1430f39d
     with:
       settings: '{"model":"gpt-6-luna","selector":"decisions","blocking":false,"maxCostUsd":0.10,"maxCalls":16}'
     secrets:
