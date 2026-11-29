@@ -1,3 +1,4 @@
+import { settingsButton } from "./settings.js";
 import { attachmentPicker, fileList, canSend } from "./attachments.js";
 import { artMarkup } from "../art.js";
 import { escapeText as text } from "../state.js";
@@ -26,7 +27,8 @@ function row(project) {
 }
 
 export function studio() {
-  return `<h2>Your studio</h2>
+  return `<div class="studio-title"><h2>Your studio</h2>${settingsButton()}</div>
+  ${session.online ? "" : button({ action: "connection", label: session.paired ? "Mac offline · Reconnect" : "Pair your Mac" })}
   <button class="poster" data-project="${projects.indexOf(film)}">${poster()}<span class="kicker">Latest export</span><strong>Unwritten</strong><span class="meta">Anime trailer · 56 sec</span></button>
   <div class="section-head"><h3>Projects</h3><span class="meta">${projects.length}</span></div>${projects.map(row).join("")}`;
 }

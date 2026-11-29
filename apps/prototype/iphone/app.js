@@ -6,7 +6,8 @@ import { viewedTake } from "./takeHistory.js";
 import { takeList, review } from "./review.js";
 import { projectActions } from "./actions.js";
 import { templates } from "../templates.js";
-import { currentTheme, setTheme, storedTheme } from "../theme.js";
+import { settings, settingsButton } from "./settings.js";
+import { setTheme, storedTheme } from "../theme.js";
 import { bell, film, projects, session } from "./projects.js";
 import { button, connection, create, project, studio, chat } from "./views.js";
 
@@ -21,6 +22,7 @@ const screens = {
   chat,
   export: exportView,
   connection,
+  settings,
 };
 const labels = {
   studio: "Studio",
@@ -30,6 +32,7 @@ const labels = {
   chat: "Chat",
   export: "Export",
   connection: "Pairing",
+  settings: "Settings",
 };
 const parent = {
   studio: "studio",
@@ -40,23 +43,19 @@ const parent = {
   chat: "studio",
   export: "studio",
   connection: "studio",
+  settings: "studio",
 };
 
 function render() {
   const home = session.page === "studio";
   const back = button({ action: "back", label: "‹ Back", style: "link-btn" });
-  const host = button({
-    action: "connection",
-    label: `<i class="dot"></i>Mac ${session.online ? "connected" : "offline"}`,
-    style: "mac",
-  });
-  const bar = home
-    ? `<strong>yumekit</strong>${host}`
-    : activeSection(session.page)
-      ? projectHeader()
-      : `${back}<small>${labels[session.page]}</small>`;
+  const showSettings = activeSection(session.page) || session.page === "create";
+  const bar = activeSection(session.page) ? projectHeader() : back;
+  const header = home
+    ? ""
+    : `<header class="phone-bar">${bar}${showSettings ? settingsButton() : ""}</header>`;
   const dock = footer();
-  phone.innerHTML = `<header class="phone-bar">${bar}</header><section class="screen">${screens[session.page]()}</section>${dock ? `<footer class="dock">${dock}</footer>` : ""}${projectNav()}`;
+  phone.innerHTML = `${header}<section class="screen">${screens[session.page]()}</section>${dock ? `<footer class="dock">${dock}</footer>` : ""}${projectNav()}`;
   if (session.page === "export") void prepareShare(phone);
   shortcuts.innerHTML = Object.entries(labels)
     .map(
@@ -67,14 +66,16 @@ function render() {
 }
 
 function go(page) {
+  if (page !== "settings" && session.page !== "settings")
+    session.editingNote = false;
   session.page = page;
-  session.editingNote = false;
   render();
   phone.focus({ preventScroll: true });
 }
 
 function openProject(p) {
   session.project = p;
+  parent.connection = "studio";
   go(session.online ? "project" : "connection");
 }
 
@@ -133,6 +134,7 @@ phone.addEventListener("input", ({ target }) => {
 });
 
 phone.addEventListener("change", ({ target }) => {
+  if (target.name === "appearance") setTheme(target.value);
   if (target.id === "take-picker") {
     session.project.selectedTake = Number(target.value);
     go("review");
@@ -147,10 +149,12 @@ phone.addEventListener("change", ({ target }) => {
 shortcuts.addEventListener("click", (event) => {
   const page = event.target.closest("button")?.dataset.screen;
   if (!page) return;
+  parent.settings = "studio";
+  parent.connection = "studio";
   if (page === "connection") {
     session.paired = false;
     session.online = false;
-  } else {
+  } else if (page !== "settings") {
     session.online = true;
     session.paired = true;
   }
@@ -161,10 +165,5 @@ shortcuts.addEventListener("click", (event) => {
   go(page);
 });
 
-document
-  .querySelector("#theme")
-  .addEventListener("click", () =>
-    setTheme(currentTheme() === "dark" ? "light" : "dark"),
-  );
 setTheme(storedTheme());
 render();

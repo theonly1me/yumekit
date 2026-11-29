@@ -3,9 +3,21 @@ import { addPictureTake, finishCut, submitTake } from "./takeHistory.js";
 import { newProject, projects, session } from "./projects.js";
 export function projectActions({ go, render, phone, openProject, parent }) {
   return {
-    back: () => go(parent[session.page]),
+    back: () => {
+      const destination = parent[session.page];
+      go(
+        !session.online && destination !== "settings" ? "studio" : destination,
+      );
+    },
+    settings: () => {
+      parent.settings = session.page;
+      go("settings");
+    },
     create: () => go("create"),
-    connection: () => go("connection"),
+    connection: () => {
+      parent.connection = session.page;
+      go("connection");
+    },
     export: () => go("export"),
     project: () => go("project"),
     takes: () => go("takes"),
@@ -62,7 +74,7 @@ export function projectActions({ go, render, phone, openProject, parent }) {
     connect: () => {
       session.online = !session.online;
       session.paired = true;
-      go(session.online ? "studio" : "connection");
+      go(session.online ? parent.connection : "connection");
     },
     unpair: () => {
       session.paired = false;
