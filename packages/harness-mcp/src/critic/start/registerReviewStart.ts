@@ -2,7 +2,7 @@ import type { StartReview } from "@yumekit/project";
 import { applyEditsResult } from "../../applyEditsResult.js";
 import type { HarnessContext } from "../../context.js";
 import { failureResult } from "../../results.js";
-import { shotNextStepOf } from "../../storyPlan/shotNextStep.js";
+import { shotNextStepOf } from "../../storyPlan/reviewContext.js";
 import type { CriticDesk } from "../criticDesk.js";
 import type { AskCritic } from "../criticTypes.js";
 import { runCritic } from "../runCritic.js";

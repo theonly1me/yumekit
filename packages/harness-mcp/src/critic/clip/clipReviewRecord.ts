@@ -1,3 +1,4 @@
+import { designChecksOf } from "../design/designRecord.js";
 import type { ClipReview, CriticRecord } from "@yumekit/project";
 import { faultTextOf } from "./cleanRange.js";
 import type { ClipAnswer } from "./clipAnswerInput.js";
@@ -58,13 +59,12 @@ export function criticRecordOf(options: {
   };
 }
 
-export function reviewOfAnswer(options: {
+export function clipFindingsOf(options: {
   job: ClipJob;
   answer: ClipAnswer;
   measures: ClipReview["measures"];
-  endPictureAssetId: string | undefined;
   seconds: number;
-}): ClipReview {
+}) {
   const { answer } = options;
   const countFaults = answer.counts.flatMap((count) =>
     count.seen === count.expected
@@ -75,7 +75,7 @@ export function reviewOfAnswer(options: {
   );
   const range =
     answer.verdict === "cut" ? cleanRangeOfAnswer(options) : undefined;
-  return {
+  const review: ClipReview = {
     assetId: options.job.clip.id,
     verdict: answer.verdict,
     by: "critic",
@@ -83,11 +83,20 @@ export function reviewOfAnswer(options: {
     ...(range === undefined
       ? {}
       : { keepFromSeconds: range.from, keepToSeconds: range.to }),
-    ...(options.endPictureAssetId === undefined
-      ? {}
-      : { endPictureAssetId: options.endPictureAssetId }),
     measures: options.measures,
     critic: criticRecordOf(options),
     ...(answer.notes.length === 0 ? {} : { notes: answer.notes }),
   };
+  const checks =
+    options.job.design === undefined
+      ? []
+      : designChecksOf({
+          job: options.job.design,
+          frames: answer.design,
+          by: "critic",
+        });
+  const cleanUntil = checks.find(
+    (check) => check.cleanUntilSeconds !== undefined,
+  )?.cleanUntilSeconds;
+  return { review, checks, cleanUntil, range };
 }

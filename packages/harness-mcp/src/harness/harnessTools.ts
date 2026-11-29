@@ -39,7 +39,7 @@ import { registerSetTransitions } from "../transitions/registerSetTransitions.js
 import { registerGetWork } from "../work/registerGetWork.js";
 import { registerPutWork } from "../work/registerPutWork.js";
 import type { AskCritic } from "../critic/criticTypes.js";
-import { registerReviewWork } from "../critic/registerReviewWork.js";
+import { registerReviewWork } from "./registerReviewWork.js";
 import type { AskHelper } from "../helpers/helperTypes.js";
 import { registerAskHelper } from "../helpers/registerAskHelper.js";
 import type { AskPerson } from "../questions/questionTypes.js";

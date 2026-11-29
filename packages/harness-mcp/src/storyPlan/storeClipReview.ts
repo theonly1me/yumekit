@@ -6,18 +6,15 @@ import type {
 } from "@yumekit/project";
 import { applyEditsResult } from "../applyEditsResult.js";
 import type { HarnessContext } from "../context.js";
-import type { ClipAnswer } from "../critic/clip/clipAnswerInput.js";
-import type { ClipJob } from "../critic/clip/clipJob.js";
-import { rangeText } from "../critic/clip/cleanRange.js";
-import { cleanRangeOfAnswer } from "../critic/clip/clipRangeCheck.js";
-import { reviewOfAnswer } from "../critic/clip/clipReviewRecord.js";
-import type { CriticDesk } from "../critic/criticDesk.js";
-import type { AskCritic } from "../critic/criticTypes.js";
 import {
-  designChecksOf,
+  type ClipAnswer,
+  type ClipJob,
+  rangeText,
+  clipFindingsOf,
   designLineOf,
   withDesignChecks,
-} from "../critic/design/designRecord.js";
+} from "../critic/reviewResult.js";
+import { type CriticDesk, type AskCritic } from "../critic/reviewSession.js";
 import { failureResult } from "../results.js";
 import { shortestCleanSeconds } from "./designGate.js";
 import { endPictureEditOf } from "./endPicture.js";
@@ -54,19 +51,12 @@ export async function storeClipReview(options: {
 }) {
   const { context, job, answer } = options;
   const snapshot = context.store.read();
-  const checks =
-    job.design === undefined
-      ? []
-      : designChecksOf({
-          job: job.design,
-          frames: answer.design,
-          by: "critic",
-        });
-  const cleanUntil = checks.find(
-    (check) => check.cleanUntilSeconds !== undefined,
-  )?.cleanUntilSeconds;
-  const range =
-    answer.verdict === "cut" ? cleanRangeOfAnswer({ job, answer }) : undefined;
+  const {
+    checks,
+    cleanUntil,
+    range,
+    review: findings,
+  } = clipFindingsOf(options);
   const keepTo = range?.to;
   const ending =
     (cleanUntil ?? shortestCleanSeconds) < shortestCleanSeconds
@@ -81,10 +71,10 @@ export async function storeClipReview(options: {
               : Math.min(keepTo ?? cleanUntil, cleanUntil),
         });
   if (ending !== undefined && !ending.ok) return failureResult(ending.failure);
-  const review = reviewOfAnswer({
-    ...options,
-    endPictureAssetId: ending?.value.assetId,
-  });
+  const review =
+    ending === undefined
+      ? findings
+      : { ...findings, endPictureAssetId: ending.value.assetId };
   const editsOf = (): Edit[] => {
     const { bible } = context.store.read();
     const plan = bible.storyPlan;

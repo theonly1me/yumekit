@@ -9,7 +9,7 @@ import type {
 import { z } from "zod";
 import { idInput } from "../../inputs.js";
 import type { HarnessFailure, Outcome } from "../../results.js";
-import { previousEndOf } from "../../storyPlan/continuity.js";
+import { previousEndOf } from "../../storyPlan/reviewContext.js";
 import { shotDesignJobOf } from "../design/designJob.js";
 import { withDesignChecks } from "../design/designRecord.js";
 import { planNoteLinesOf } from "../plan/planNoteLines.js";
