@@ -1,8 +1,8 @@
 {
-  "lead": ["references/lead.md"],
+  "lead": ["references/lead.md", "references/beatapi.md"],
   "helper": ["references/helper.md"],
   "critic": ["references/critic.md"],
-  "mcp": ["references/mcp.md"],
+  "mcp": ["references/mcp.md", "references/beatapi.md"],
   "guide": [
     "references/story-guide.md",
     "references/pictures-and-video.md",
