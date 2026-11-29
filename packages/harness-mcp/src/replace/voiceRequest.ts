@@ -3,7 +3,13 @@ import type { GenerateAssetInput } from "../media/generateAssetInput.js";
 import { uniqueId } from "../timeline/narrationPlan.js";
 import { voiceTrackOf } from "./soundRoles.js";
 
-const keptSpeechInputs = ["voice", "pronunciations", "instructions", "speed"];
+const keptSpeechInputs = [
+  "voice",
+  "pronunciations",
+  "instructions",
+  "speed",
+  "language_code",
+];
 
 export interface VoiceChoice {
   text: string;

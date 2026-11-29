@@ -49,6 +49,20 @@ describe("findBundledServers", () => {
     });
   });
 
+  it("resolves the Sarvam speech server by the name sarvam and passes it SARVAM_API_KEY", async () => {
+    const servers = await findBundledServers();
+
+    expect(servers["sarvam"]).toEqual({
+      command: process.execPath,
+      args: [
+        fileURLToPath(
+          new URL("../../../tools/sarvam-media/dist/main.js", import.meta.url),
+        ),
+      ],
+      passEnvironment: ["SARVAM_API_KEY"],
+    });
+  });
+
   it("resolves the local voice by the name local-voice and passes it the configuration folder", async () => {
     const servers = await findBundledServers();
 

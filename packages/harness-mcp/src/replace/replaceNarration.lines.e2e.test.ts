@@ -15,7 +15,7 @@ async function voiceForEachLine(harness: Harness): Promise<void> {
       arguments: {
         asset_id: `line-${String(index + 1)}`,
         capability: "speech",
-        input: { text },
+        input: { text, language_code: "hi-IN" },
       },
     });
   }
@@ -51,7 +51,7 @@ async function voiceForEachLine(harness: Harness): Promise<void> {
 }
 
 describe("replace_narration over a voice with one clip for each line", () => {
-  it("records only the changed line again and puts each line where it started", async () => {
+  it("records only the changed line and keeps the language and position", async () => {
     const harness = await harnessWithThreeScenes({ withVoice: true });
     await voiceForEachLine(harness);
     await harness.call({
@@ -68,6 +68,12 @@ describe("replace_narration over a voice with one clip for each line", () => {
 
     expect(result.isError).toBe(false);
     const snapshot = harness.store.read();
+    expect(
+      snapshot.assets.find((asset) => asset.id === "voice")?.source,
+    ).toMatchObject({
+      kind: "tool",
+      input: { language_code: "hi-IN" },
+    });
     const voice = snapshot.timelines[0]?.tracks.find(
       (track) => track.id === "voice",
     );

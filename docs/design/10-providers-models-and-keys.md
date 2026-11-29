@@ -311,3 +311,14 @@ WP13 and WP16 follow WP15 for `describe_media_server` only. Each one can start b
 - A spend record in dollars for each project (milestone 4).
 - Servers for Replicate, BytePlus, Runway, and other hosts. Each one is a new folder in `tools/` that follows this document.
 - A video call that takes longer than the tool time limit. A later change lets a caller read the result of a request that is still running.
+
+## Sarvam AI speech
+
+- The server name is `sarvam`. It reads `SARVAM_API_KEY` from the same key store as the other media servers.
+- Bulbul v4 Flash is the default model. Bulbul v3 is also available. The catalog lists selected v4 voices, and the tool accepts every speaker in the REST reference for its model.
+- Set `language_code` to the language of the script, such as `hi-IN` for Hindi. The default is `en-IN`. When yumekit records the voice again, it keeps the language of the old voice.
+- The server sends `voice` as `speaker` and `speed` as `pace`. Send a script section of 2,500 characters or fewer. The server decodes the WAV file and reads its length. It returns no word times.
+- The key check lists models with `GET /v2/models` and uses no credits. The speech request consumes credits. When credits run out, the provider returns HTTP 402.
+- The prices use the Sarvam AI pay-as-you-go rates of ₹1 and ₹3 for 1,000 characters on 2026-11-29. The USD estimates use the FBIL rate of ₹93.9234 per USD from 2026-11-06.
+
+Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert), [model list reference](https://docs.sarvam.ai/api-reference/chat/models-v2), [pricing page](https://docs.sarvam.ai/api/getting-started/pricing), and [FBIL](https://www.fbil.org.in/).
