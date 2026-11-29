@@ -8,6 +8,7 @@ export interface WorkspaceManifest {
   exports: unknown;
   files: string[];
   dependencies: Record<string, string>;
+  devDependencies: Record<string, string>;
   peerDependencies: Record<string, string>;
 }
 
@@ -48,6 +49,7 @@ export function manifestOf(options: {
     exports: json["exports"],
     files: files.length === 0 ? ["dist"] : files,
     dependencies: stringRecordOf(json["dependencies"]),
+    devDependencies: stringRecordOf(json["devDependencies"]),
     peerDependencies: stringRecordOf(json["peerDependencies"]),
   };
 }

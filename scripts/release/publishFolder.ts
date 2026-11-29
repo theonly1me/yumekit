@@ -5,7 +5,7 @@ import {
   workspaceFolder,
   type PublishManifest,
 } from "./publishManifest.ts";
-import type { WorkspaceManifest } from "./workspaceManifests.ts";
+import type { WorkspaceManifest } from "../workspace/manifests.ts";
 
 const filesThatDoNotShip = /\.test\.|\.map$|\.tsbuildinfo$/;
 const foldersThatDoNotShip = new Set(["testing"]);

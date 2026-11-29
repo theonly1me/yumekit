@@ -14,7 +14,7 @@ import {
   readJson,
   readWorkspaceManifests,
   rootFieldsOf,
-} from "./workspaceManifests.ts";
+} from "../workspace/manifests.ts";
 
 const runFile = promisify(execFile);
 const root = fileURLToPath(new URL("../..", import.meta.url));

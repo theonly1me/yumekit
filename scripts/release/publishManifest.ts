@@ -1,4 +1,4 @@
-import type { WorkspaceManifest } from "./workspaceManifests.ts";
+import type { WorkspaceManifest } from "../workspace/manifests.ts";
 
 export type Outcome<Value> =
   { ok: true; value: Value } | { ok: false; problems: string[] };
