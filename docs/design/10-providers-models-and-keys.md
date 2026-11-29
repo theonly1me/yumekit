@@ -207,6 +207,7 @@ The hosted video servers use a key from the media key store.
 | `tools/fal-media`     | Hosted           | `FAL_KEY`         | 21 video (since WP87), 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
 | `tools/sand-media`    | Hosted           | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of WP87")                                                  |
 | `tools/beatapi-media` | Hosted           | `BEATAPI_API_KEY` | `seedance-2.5` and `magi-2`                                                                           |
+| `tools/xai-media`     | Hosted           | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                                            |
 | `tools/local-video`   | On this computer | None              | Not built. LTX-2.3 is the first candidate                                                             |
 
 ### `tools/fal-media`
@@ -334,3 +335,13 @@ Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-sp
 - When BeatAPI reports a settled USD amount, the server returns that amount as the actual cost of the clip.
 
 Sources are the [BeatAPI guide](https://docs.beatapi.io/quick-guide), [Seedance 2.5 reference](https://docs.beatapi.io/api-reference/video-api/seedance-2-5), and [MAGI-2 reference](https://docs.beatapi.io/api-reference/video-api/magi-2).
+
+## xAI video
+
+- The server name is `xai`. The key check lists video models with `GET /v1/video-generation-models` and uses no credits.
+- Both models make clips of 1 to 15 seconds from a prompt or a first frame. The default is 8 seconds at 480p.
+- Video 1.5 also takes a last frame and up to 14 reference pictures at up to 720p. The server sends local PNG, JPEG, and WebP files as data URLs.
+- The server sends `POST /v1/videos/generations` once per clip and polls `GET /v1/videos/{request_id}`. It downloads the MP4 from `vidgen.x.ai`.
+- The catalog uses the xAI output rates from 2026-11-29. The provider also charges $0.01 per input picture. If the response has cost in ticks, the server converts it to US dollars.
+
+Sources are the [video guide](https://docs.x.ai/developers/model-capabilities/video/generation), [REST reference](https://docs.x.ai/developers/rest-api-reference/inference/videos), [price list](https://docs.x.ai/developers/pricing), and [cost tracking reference](https://docs.x.ai/developers/cost-tracking).

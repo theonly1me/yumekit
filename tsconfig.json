@@ -18,6 +18,7 @@
     { "path": "tools/fal-media" },
     { "path": "tools/sand-media" },
     { "path": "tools/beatapi-media" },
+    { "path": "tools/xai-media" },
     { "path": "tools/sarvam-media" },
     { "path": "tools/local-voice" },
     { "path": "tools/local-music" },

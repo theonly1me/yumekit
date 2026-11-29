@@ -26,6 +26,7 @@
     "@yumekit/sample-media": "workspace:*",
     "@yumekit/sand-media": "workspace:*",
     "@yumekit/sarvam-media": "workspace:*",
+    "@yumekit/xai-media": "workspace:*",
     "zod": "4.6.7"
   }
 }
