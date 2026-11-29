@@ -1,0 +1,65 @@
+name: Prompt smoke
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prompt-smoke-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [base, head]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision == 'base' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - if: hashFiles('packages/engine/evals/prompts.js') != ''
+        run: pnpm install --frozen-lockfile && pnpm run build-packages
+      - uses: theonly1me/agent-evals/smoke/render@114156bf640972ed1cc12e9351c46c052bc13aef
+        id: suite
+        with:
+          suite: packages/engine/evals/prompts.js
+          allow-missing: "true"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prompt-smoke-${{ matrix.revision }}
+          path: ${{ steps.suite.outputs.file }}
+          retention-days: 1
+          if-no-files-found: error
+
+  smoke:
+    if: ${{ !cancelled() }}
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: prompt-smoke-*
+          path: suites
+      - uses: theonly1me/agent-evals/smoke@114156bf640972ed1cc12e9351c46c052bc13aef
+        if: ${{ !cancelled() }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        with:
+          base: suites/prompt-smoke-base/suite.json
+          candidate: suites/prompt-smoke-head/suite.json
+          settings: '{"provider":"openai","model":"gpt-6-luna","selector":"decisions","blocking":false,"maxCalls":16,"maxCostUsd":0.10}'

@@ -43,7 +43,7 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 - Each test names the behavior it protects, and fails without the code it covers.
 - Get an expected value from an independent source, such as a formula or a value computed by hand.
 - Replace a dependency only at an outside boundary: the network, a paid service, or another program.
-- No test and no CI job calls a paid service.
+- Tests use no paid service. The prompt smoke workflow may call the configured text model for synthetic cases within its cost and call limits.
 - A unit test runs in the test process. A test that starts another program, or a server of yumekit, is an end-to-end test: its file name ends in `.e2e.test.ts`. CI runs no end-to-end test.
 
 ## Use what you build
