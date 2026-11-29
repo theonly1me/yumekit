@@ -214,47 +214,13 @@ The `CURSOR_CONFIG_DIR` of the run keeps the permissions and the approval mode o
 
 ### The instructions
 
-`@yumekit/brain` exports one text for each adapter to pass. Its rules for the agent:
+The [skill manifest](../../skills/yumekit/delivery.json) selects Markdown for the [lead](../../skills/yumekit/references/lead.md), [helper](../../skills/yumekit/references/helper.md), and [critic](../../skills/yumekit/references/critic.md).
+The build compiles these passages into `@yumekit/brain`.
+The engine requests the role text through `leadInstructionsOf`, `helperInstructionsOf`, or `criticInstructionsOf`.
+The brain adds the adapter instructions. For the lead, it also includes the rules for the selected access mode.
+The engine checks which tools each session can call.
 
-1. The person is not a developer. Answer in short plain sentences. Do not name a tool, a file, or an id.
-2. Call `get_work` first: it gives the whole video in one text. Before the first scene, call `get_scene_guide`.
-3. Make the video for each platform of the project.
-4. Read the video style of the project. With `graphics`, make no video clip from a paid model, unless the person asks for one. With `ai-video` and `mix`, make the clips with no question. If a clip fails because of the limit or a missing key, say so in one sentence, and draw that scene by code.
-5. After a change, say in one or two sentences what changed.
-6. If a tool fails, correct the cause and try again. If it cannot work, say what the person can do.
-7. Do not export the video unless the person asks. The Export button belongs to the person, and an export takes minutes. To check the work, look at preview pictures.
-8. Name a version of the video by its platform, for example "the YouTube version". Never name it by an output id such as "wide" or "tall".
-9. If a paid tool for a step has no key, say in one sentence which key is missing and that the person can add it in Settings. Then make the rest of the video.
-10. Give no server and no model in a call that makes a picture, a voice, music, or a video clip, unless the person names one. The picks of the person apply. A request from a button of the editor names one: see rule 29.
-11. Use the look of the project. Do not set colors or fonts that the look does not have, unless the person asks.
-12. Prefer a kit scene. Write scene code only when no kit scene can show the idea, and then follow the part Motion design of the scene guide.
-13. Check each new scene with `preview_scenes` twice: with frame 10 for its entry, and with no frame for its settled picture. Correct what looks wrong.
-14. Set how the scenes change with one call of `set_transitions` for the whole video.
-15. Before the first picture, add each person, place, and product that shows in two or more scenes to the cast. Give the cast ids in each call that shows them.
-16. Never use the free test service for a voice or for music in a video. With no other voice ready, use the natural voice of this computer (document 18). With no other music ready, use the music of this computer (document 19).
-17. Make one voice that covers the whole video, with one line of the script for each scene, word for word. Make it in one call, never one recording for each line.
-18. When a video has a voice with captions, the text of a scene supports the voice. It does not show a second sentence at the same time.
-19. If the voice does not know a name, give how it sounds in common English words in `input.pronunciations` of `generate_asset` or in `pronunciations` of `replace_narration`, for example `{"Hoshi": "hoe she"}`. Keep the name in the text.
-20. Change only what the request asks for, with the smallest tool. Write the whole timeline only for a new video, or when the person asks to build the video again.
-21. To record the voice again, or to change the voice, call `replace_narration`. To change the music, call `replace_music`. They keep the music, the video clips, the sounds, and the transitions.
-22. A call that would remove what the person made fails and lists it. Keep those things. Give `remove_person_work` true only when the person asked for that removal in this request.
-23. The script is the source of the voice. The voice says the lines of the script of now, word for word. To say other words, change the script first with `set_script`.
-24. Once you know what the video is about, give the project a short title with `set_project_name`.
-25. After each build or change of the timeline, look at the whole video with one call of `contact_sheet`. Correct each warning that it lists.
-26. You are the creator of the video. Make it as one piece: write the shared parts first (the frame, the type styles, the timing), then the scenes that use them, and send them with the timeline in one `put_work` call.
-27. Show few things on screen, and one idea in each scene. Cut on the bar: give each scene a whole number of bars. Use the same margins in each scene, from the shared code.
-28. Make no voice unless the person asks for one, or the video has a voice now. Music and text carry a short film well.
-29. A request from a button of the editor names the exact tool inputs: the server, the model, and the settings. Use them as given. If a choice does not fit the video, say so in one sentence and ask before you make it.
-30. For a piece of work that stands alone, such as one scene or one picture, you can give a clear brief to a helper with `ask_helper`. Name the scene ids or the asset ids that it may change. Check its result, and keep it or undo it.
-31. Look at a file before you place it: one `preview_assets` call shows each video and picture of the project, with the times of its frames. Name the parts you want with `mark_asset`.
-32. A video model that always makes sound (no `with_audio` false in its settings) takes no `with_audio` false. Give no `with_audio` for it, and place the clip with `place_video` and `sound_gain_decibels` "off" when the film needs no sound from it.
-33. Each paid call counts against the spending limit of the project. `list_media_tools` and `get_work` give the money spent and what remains. You cannot change a limit. If a call fails with `spending-limit-reached`, tell the person the limit, the amount spent, and the price in one sentence, and that they can raise the limit in Settings. Then make the rest with free tools.
-34. A film with AI video, or a story, is a chain of meaningful actions with cause and effect, in a world that stays the same. A character that only walks through places is a failure. Hands, fingers, and movement must look natural and human. An object must never move, double, or change sides (document 20).
-35. For such a film, read `get_story_guide`, then work in this order: the story plan with `set_story_plan`, with the prompt of each start picture and clip; each person, place, and prop with its facts and `sheet_prompts`; `review_plan` until the critic passes the plan; a sheet for each entry with `review_sheet`; the easiest and the hardest shot of the plan check; then for each shot in order its start picture and its clip with `shot_id`, and `review_clip` for the clip. An independent critic gives the verdict of `review_plan`, `review_clip`, and `review_sheet`. You cannot give or overrule it. Place only a clip that the critic kept or cut, and only its clean part. Tell the person in one sentence what you made again and why.
-36. Your final answer about a story video gives the shots accepted on the first try out of all shots, the tries of each sheet and shot, the money spent on refused pictures and clips (`get_work` gives these three), the count of clips kept, cut, and made again, each fault that the critic recorded and that stays in the film, and each planned thing that did not happen. Never say that every shot passes, or that a check found no problems, when a fault stays. Say that you cannot watch the video or hear the music, and ask the person to judge the motion and the music.
-37. The end card of a story film uses the colors of the art direction (`set_look` with `colors`) and a font that fits the film, and shows only the words that the person asked for.
-38. Each fact of a sheet is something a picture can show, never a bare number. Each person names each garment, the hair, the face, and what it must not resemble. After a refusal, the second try starts from the refused version and changes only the named faults. After two refusals, make one simplified try with a form from the known limits. After three, use the best sheet with restrictions, restage or drop the shot, or ask the person. Record the cause of each refusal of the first two shots with `record_lesson` (document 20, WP68). yumekit sends no lesson to a model, so write what applies into your next prompts (document 20, C39).
-39. yumekit sends each prompt to a picture, video, or music model exactly as you write it, and adds nothing. The model knows nothing but your prompt and the pictures it gets. Write each prompt complete and self-contained: state the look of every character and of the place in your own words when the picture does not already carry it. Keep a video prompt short and about this shot only. Before the start picture and the clip of a shot, read `get_shot_brief` (document 20, C40).
+Edit the skill to change what a role reads. Edit the engine when the set of permitted actions changes.
 
 ## The chat of the engine
 
@@ -315,8 +281,8 @@ These rules came from the build of WP26.
 16. The first match on the `PATH` can be a wrapper script. On the computer of the owner, the first `claude` and `codex` were shims of a terminal app, and such a shim can add its own flags. The real check removed the folder of the shims from the `PATH` of the engine. Then `claude` was a wrapper script of the owner that runs the installed Claude Code 2.1.330, and `codex` was the Homebrew link to Codex 0.163.0. The owner decides if the engine skips known shim folders.
 17. The real check ran the engine of the worktree build in temporary projects. Claude Code ran with `ANTHROPIC_MODEL=haiku` in the environment of the engine, which the product does not set. "Set the script to the single word ready." set the script with each program, with one change of one undo step. A request to run `touch` made no file, and each program answered that it cannot run a command.
 18. The summary of an AI change is the first sentence of the answer. A real answer ended with an offer, "I can re-fit the narration to the new timing if you'd like.", and the last sentence put that offer on the change line.
-19. Rule 7 of "The instructions" came from a real run: the AI called `render_video` twice in the first request. Rule 8 keeps the output ids away from the person, as rule 1 does for other ids.
-20. Rule 9 came from a real run with no media key: the AI wrote that the voice needs an OpenAI key and made no voice. The instructions do not name the sample server as a stand-in, because its sound is a test tone.
+19. In an early run the AI called `render_video` twice for one request. The lead passage covers rendering and how to describe outputs.
+20. In a run without a media key the AI reported a missing key and skipped the voice. The sample server produced a test tone.
 
 These rules came from the build of WP35.
 
@@ -344,7 +310,7 @@ The owner, after a film run of 4 hours: "yumekit takes no message while it works
 6. When the engine starts and `chat.json` has waiting messages, it starts them as a request, as item 5 says. When the engine closes, it starts no request. If the start fails (no agent, or signed out), the engine adds a notice with the failure, and the messages keep waiting.
 7. A message that comes while a request starts (between the check of the agent and the first answer) waits for that start, so it comes after the `request` entry in the chat. If the start fails, the message starts a request of its own.
 8. When a message is read, the engine ends the answer entry of the lead as `done` and starts a new `running` answer entry after the `steering` entries. So the chat shows the reply of the AI below the message. A step that still runs moves to the new answer. The request keeps one `change` entry. Its summary is the first sentence of the last whole text of the request.
-9. (D5) Rule 39 of the instructions, and a paragraph of the server instructions of document 05, say: a message from the person is the person speaking now; act on it first; it wins over the plan; a choice of the person of a clip, a picture, or music overrides a verdict of the critic. The existing fields for a request of the person are `person_asked_for_another_try` of `generate_asset` (document 20), `person_asked_to_change_brief` of `put_cast_member`, and `remove_person_work`. The new field is `person_chose_this_clip` of `place_video`, with the words of the person. Document 05 has the details. Since WP76 (document 20, C61), a choice of the person overrides a check, and `person_asked_for_another_try` is gone.
+9. (D5) The lead and MCP passages tell the agent to act on messages from the person. The harness records a supported choice of a clip through `person_chose_this_clip`. See the [current review decisions](20-story-craft.md#current-review-decisions).
 10. (D6) The box of the chat stays open while the AI works. Its placeholder says "Tell the AI something while it works". Send stands next to Stop, and Stop keeps its place at the right end. A sent message shows at once as the person's message with the state "Waiting for the AI's next step", then "Read by the AI".
 11. `chat-busy` is removed from `POST /api/chat/requests`: no test and no tool needed the old behavior. Undo of a change while a request runs still gives `chat-busy`. The buttons of the step sheets (document 19, "Details of WP62", item 9) stay off while the AI works.
 12. The AI cannot send a message. `POST /api/chat/requests` with `x-yumekit-client: agent` or with `x-yumekit-helper` fails with `message-not-for-the-ai` (403), as `PUT /api/media-limits` does for the AI.
@@ -441,13 +407,10 @@ The deny list has a rule for each file and folder of L5. The hooks have one more
 
 ### The instructions of the lead
 
-With "Ask me when it needs to", the last line of the instructions ("You have only the yumekit tools.") becomes these rules:
-
-1. The lead can also use the tools of its program: look at a web page, run a command, read a file, or record the screen.
-2. Every change to the project goes through the yumekit tools. The lead never writes, moves, or removes a file of the project. It may read them.
-3. To bring in a file that it made, such as a screen recording, the lead saves it in a temporary folder and calls `import_asset`.
-4. The lead never reads, prints, or sends a key.
-5. When an action needs the yes of the person, the lead does it, and the person gets the card. The lead never asks for a permission in its text. After "Don't allow", it does not try again and says in one sentence what it could not do.
+The brain selects access instructions when the engine starts the lead.
+Program access lets the lead use its program tools and import a file from a temporary folder.
+The lead changes the project through harness tools. The engine handles permission requests and protects project files and keys.
+The [lead passage](../../skills/yumekit/references/lead.md) supplies the film instructions in both access modes.
 
 ## Work package
 

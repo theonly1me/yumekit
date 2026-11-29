@@ -42,20 +42,13 @@ To format the files, run `pnpm format`.
 
 To make the npm package file, run `pnpm run pack-release`. Then run `pnpm run check-release`, which installs that file in a temporary folder and makes a short video with it. Document 14 in `docs/design` has the release steps.
 
-## Package map
+## Where to make a change
 
-| Folder                 | What it owns                                                          |
-| ---------------------- | --------------------------------------------------------------------- |
-| `packages/project`     | The project folder format, the schema, validation, undo, and events.  |
-| `packages/render`      | Frames and video files from scenes. Hides Chromium and FFmpeg.        |
-| `packages/tools`       | Connections to media MCP servers, cost estimates, and the budget cap. |
-| `packages/brain`       | Agent CLI detection, sessions, and the event stream.                  |
-| `packages/harness-mcp` | The MCP tools that map to project edits and jobs.                     |
-| `packages/engine`      | The engine process: the job queue, the editor server, and wiring.     |
-| `packages/scene-kit`   | Scene components and style packs.                                     |
-| `apps/editor`          | The React web editor.                                                 |
-| `apps/cli`             | The `yumekit` command.                                                |
-| `tools/`               | Bundled MCP tool servers, one folder for each.                        |
+Start with the [package map and dependency rules](docs/design/01-architecture.md#packages). Read the nearest `AGENTS.md` for that package.
+
+- To change a role or tool's guidance, edit its Markdown passage. To add a skill, declare its readers in its own [delivery manifest](skills/AGENTS.md).
+- To change a placement decision, edit the story plan check and exercise all three timeline writers. See [current review decisions](docs/design/20-story-craft.md#current-review-decisions).
+- To add a dependency, declare it in the consuming package and update the architecture table. Use the dependency's public export. Run `pnpm lint` to check the imports.
 
 ## License
 

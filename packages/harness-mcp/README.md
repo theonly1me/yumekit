@@ -5,7 +5,9 @@ The MCP server of the harness. Any MCP client can be the brain.
 ## What this package owns
 
 - The MCP tools of document 05 that map to project edits, media jobs, and renders.
-- The server instructions that give an agent the order of work.
+- Delivery of the [server instructions](../../skills/yumekit/references/mcp.md) over MCP.
+- Assembly of the compiled story guide with current project lessons and limits.
+- Critic findings, story plan updates, and the shared [placement check](../../docs/design/20-story-craft.md#current-review-decisions).
 - The custom scene guide that `get_scene_guide` returns.
 
 ## Interface

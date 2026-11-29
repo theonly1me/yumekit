@@ -4,8 +4,8 @@
 
 ```mermaid
 flowchart TB
-  Brain["Brain: any MCP client (Claude Code, Codex, Cursor, Grok)"]
-  Editor["Editor: web app in a browser (milestone 2)"]
+  Brain["Agent: built-in adapter or external MCP client"]
+  Editor["Editor: web app in a browser"]
   subgraph Engine["Engine: one Node process"]
     Harness["harness-mcp: the MCP tools"]
     Store["project: the store"]
@@ -39,10 +39,11 @@ With no editor, the engine is the process that `yumekit mcp` starts, and it serv
 | `@yumekit/render`       | Node    | Frames and video files. Hides Chromium, the bundler, and FFmpeg               | `renderFrame`, `renderSceneFrame`, `renderVideo`, `checkSceneCode`, `createPictureRenderer`, `probeMedia`, `cutAudio`, `measureClipMotion`, `saveVideoFrame` |
 | `@yumekit/tools`        | Node    | Connections to media MCP servers and the media tool convention                | `connectMediaTools`                                                                                                                                          |
 | `@yumekit/harness-mcp`  | Node    | The MCP tools that map to edits, media jobs, and renders                      | `createHarnessServer`                                                                                                                                        |
-| `@yumekit/brain`        | Node    | The adapters that run the agent program of the person (document 12)           | `createClaudeCodeAdapter`, `createCodexAdapter`, `brainInstructions`, `personSentenceOf`                                                                     |
+| `@yumekit/brain`        | Node    | Agent program adapters and assembly of role instructions                      | `createClaudeCodeAdapter`, `createCodexAdapter`, `createCursorAdapter`, `leadInstructionsOf`, `helperInstructionsOf`, `criticInstructionsOf`                 |
 | `@yumekit/engine`       | Node    | The editor server: HTTP, events, and one engine for one project (document 11) | `startEngine`, `findRunningEngine`, `startHomeServer`, `recordRecentProject`                                                                                 |
 | `apps/cli`              | Node    | The `yumekit` command                                                         | `yumekit`, `yumekit init`, `yumekit mcp`, `yumekit render`, `yumekit frame`, `yumekit keys`, `yumekit open`                                                  |
 | `apps/editor`           | Browser | The web editor (document 11)                                                  | A built web app that the engine serves                                                                                                                       |
+| `apps/prototype`        | Browser | Editor design with sample data                                                | Standalone prototype                                                                                                                                         |
 | `tools/*`               | Node    | Bundled media tool servers, one folder for each                               | One MCP server each                                                                                                                                          |
 
 ## Dependency rules
@@ -84,10 +85,11 @@ Gemini and Sand each bundle the MP4 metadata reader for independent installation
 ### Skills and review decisions
 
 The build reads trusted Markdown from `skills/` and compiles passages into the brain and harness packages.
-Each skill declares its readers and local files in its own `delivery.json`. See `skills/AGENTS.md` for an example.
+Each skill declares its readers and local files in its own `delivery.json`. See the [skill authoring instructions](../../skills/AGENTS.md) for an example.
 The installed programs use their local compiled modules. The harness inserts the project's lessons when a tool requests the guide.
 The lead asks for a critic turn. The critic supplies structured findings and clean ranges. The story plan stores the review.
-The harness wires the tool handlers. All three timeline writers use the story plan's clip check.
+The harness connects the tool handlers. `place_video`, `set_timeline`, and `put_work` use the same clip check.
+The [story review decisions](20-story-craft.md#current-review-decisions) specify when a finding changes placement.
 The role instructions and the tool descriptions explain the decisions that these packages implement.
 
 ## Errors

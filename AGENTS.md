@@ -14,6 +14,8 @@ Read the nearest AGENTS.md for the layer and package. Each CLAUDE.md imports the
 Edit film guidance under `skills/`. Add a delivery entry there to reach an existing role or tool.
 Change a product decision in its owning package. Exercise each public writer that uses that decision.
 For a new package edge, update the dependency table, manifest, and public interface together.
+When a decision changes, replace its old rule in the design and link other guides to the current owner.
+Keep dated run results as observations. Link to a skill passage wherever a design document describes its wording.
 
 ## Code rules
 

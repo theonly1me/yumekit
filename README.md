@@ -173,7 +173,7 @@ The clips and the music in the final cut cost $2.93. The other $1.90 went on ret
 
 ## Design and code
 
-The design is in `docs/design`: read `docs/design/README.md` first. To build yumekit from its source and to change it, read `CONTRIBUTING.md`.
+Find the owner of a feature in the [design index](docs/design/README.md). For local builds, tests, and skill changes, see the [contributor guide](CONTRIBUTING.md).
 
 ## License
 

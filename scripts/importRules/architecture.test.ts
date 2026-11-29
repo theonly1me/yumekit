@@ -38,6 +38,7 @@ it("gives each contributor scope one set of instructions for both agents", async
   const scopes = [
     ".",
     "apps",
+    "docs",
     "packages",
     "tools",
     "scripts",

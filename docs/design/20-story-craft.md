@@ -8,7 +8,22 @@ On 2026-11-24 the lead agent made the first film with AI video: a girl with a la
 - "AI slop is always a character walking in some world, it is never a character doing actual meaningful things"
 - "their fingers hands, movements etc everything should look NATURAL human like, we need to avoid the door knob bullshit again"
 
-This document gives the lead agent the craft of a director: a story plan before any paid call, sheets that fix each person, place, and prop, one art direction for each picture and clip, continuity from shot to shot, a review of each clip with numbers, and a guide for video prompts. The bar of the owner: a film is a chain of meaningful actions with cause and effect, in a world that stays the same. A character that only walks through places is a failure. Hands, fingers, and motion look natural and human. An object never moves, doubles, or changes sides.
+## Current review decisions
+
+The lead requests a review. The critic reports findings and clean ranges. The harness stores the structured result with the story plan.
+The engine controls which tools each role can call. The [architecture](01-architecture.md#skills-and-review-decisions) names the owners.
+
+| Operation                         | What the harness checks                                                                                                                                                                                                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Generate a sheet or shot          | Plan review is optional. An unresolved fact from the person's brief blocks only affected shots. A shot needs cast facts and reference pictures, including any required hands picture or turnaround.                                                                                              |
+| Continue a shot                   | An explicit `continues_shot` uses the previous shot's saved end picture. If the previous shot has no saved end picture and has a refused try, the continuation can start from the plan. Draft mode also allows this when the previous shot needs no design check. A cut can start independently. |
+| Generate a clip from key pictures | The person's [picture approval setting](21-simple-studio-and-takes.md#pictures-before-clips-t10) applies first. A shot with a person whose look has facts also needs a standing design check for each supplied key picture. Saved clip ends are exempt.                                          |
+| Place a clip                      | For a shot that needs a design check, `place_video`, `set_timeline`, and `put_work` check the frames shown. A design break limits the range. A supported choice from the person can open the design check.                                                                                       |
+| Report another critic finding     | Keep the verdict, fault, time, and suggested cut with the review. An anatomy or contact finding alone is advice. The lead can trim, retry, or ask the person.                                                                                                                                    |
+
+The default mode is `draft`. The lead can run `check_design`. In `critic` mode the workflow asks the critic to check batches.
+Both modes use the stored design check. Edit the [role and guide passages](../../skills/yumekit/delivery.json) to change the advice a role receives.
+The dated runs below explain how the decisions developed.
 
 ## What went wrong in the first film
 
@@ -28,16 +43,16 @@ The cause in one sentence: yumekit gave the lead tools for pictures and a cast o
 
 ## Decisions
 
-| Id  | Decision                                                                                                                                                     | Why                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| C1  | A project can hold a story plan: a logline, what the main character wants, what stands against it, what changes, and a shot list                             | A paid clip of a shot with no purpose is lost money and slop                                          |
-| C2  | A video clip of an `ai-video` or `mix` project, or of a project with a plan, names its shot, or the harness makes no call                                    | A rule in a text is not a guard. One free call to write the plan is cheap next to one paid clip       |
-| C3  | A cast entry has fixed facts in words, and a kind `prop`. Each shot names its cast, and a call for a shot needs their sheets                                 | The model reads words and pictures. "Knob on the right, hinges on the left" must be in both           |
-| C4  | The style of the bible is the art direction. The lead writes it into each picture and video prompt (since WP73, C40; before, the harness added it)           | Two shots cannot drift when the same words go into each prompt                                        |
-| C5  | A shot in the same place as the shot before starts from the end picture of that shot. The plan warns when a start state differs from the end state before it | The world stays the same across a cut                                                                 |
-| C6  | Each clip of a shot gets a review: frames, measured motion, and a fixed list. A clip with no passed review cannot be placed                                  | An agent sees a pretty picture and says "looks right". Numbers and a list make it look for the faults |
-| C7  | The lead reads a story guide with one tool call: the plan, the sheets, how to write a video prompt, and the review list                                      | The scene guide teaches code. A film needs a director's guide                                         |
-| C8  | The person sees the plan: the logline and each shot with its start picture, its clip, and its review                                                         | The person judges the story before the money, and sees why a clip was made again                      |
+| Id  | Decision                                                                                                                         | Why                                                                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| C1  | A project can hold a story plan: a logline, what the main character wants, what stands against it, what changes, and a shot list | A paid clip of a shot with no purpose is lost money and slop                                          |
+| C2  | A video clip of an `ai-video` or `mix` project, or of a project with a plan, names its shot, or the harness makes no call        | A rule in a text is not a guard. One free call to write the plan is cheap next to one paid clip       |
+| C3  | A cast entry has fixed facts in words, and a kind `prop`. Each shot names its cast, and a call for a shot needs their sheets     | The model reads words and pictures. "Knob on the right, hinges on the left" must be in both           |
+| C4  | The lead writes the art direction into each picture and video prompt.                                                            | Two shots cannot drift when the same words go into each prompt                                        |
+| C5  | A shot with an explicit continuation starts from its predecessor. Cuts can start independently.                                  | The world stays the same across a cut                                                                 |
+| C6  | A clip review records what the critic saw. Placement uses the design check of the shown range.                                   | An agent sees a pretty picture and says "looks right". Numbers and a list make it look for the faults |
+| C7  | The lead reads a story guide with one tool call: the plan, the sheets, how to write a video prompt, and the review list          | The scene guide teaches code. A film needs a director's guide                                         |
+| C8  | The person sees the plan: the logline and each shot with its start picture, its clip, and its review                             | The person judges the story before the money, and sees why a clip was made again                      |
 
 The brief of this work package names these parts S1 to S8. C1 and C2 are S1, C3 is S2, C4 is S3, C5 is S4, C6 is S5, C7 is S6 and S7, and C8 is S8.
 
@@ -86,19 +101,19 @@ The brief of this work package names these parts S1 to S8. C1 and C2 are S1, C3 
 
 - The style of the bible (`set_bible` `style`) is the art direction: the medium, the line, the color, the light, the lens, and what never appears. The description of `set_bible` says so.
 - Since WP73 (C40), the harness adds no art direction to a prompt. The lead writes it into each prompt, and `get_shot_brief` gives it.
-- The look of the project stays the look of the scenes drawn by code. The art direction is for the media models. Step 5 of the server instructions no longer asks the lead to copy the style by hand.
+- The project look applies to scenes drawn by code. The lead uses the art direction for media prompts.
 
 ## Continuity between shots (C5)
 
 - `set_story_plan` warns when a shot in the same place as the shot before starts in another state (warning 1).
-- A kept review saves the picture at the end of the kept part of the clip as an image asset `<clip id>-end` (C6). The shot keeps its id as `endPictureAssetId` of the review.
-- A call with `shot_id` for the next shot in the same place, when the shot before has an end picture, must use it: as `first_frame_asset_id`, in `reference_asset_ids`, or through a first picture that was made with it as a reference. Otherwise the failure is `continuity-picture-missing` with the id of the end picture. A cut to another angle of the same place makes a start picture with the end picture as a reference.
-- Since WP72 (C38), this rule applies only to a shot with `continues_shot`. A cut is free, and gets a note.
+- The design check can save the end of the clean part as an image asset. A critic review can save an end picture for any verdict. The plan records its asset id.
+- A continuation uses the saved picture directly or through a first picture made with it as a reference. A missing reference returns `continuity-picture-missing`.
+- The [current review decisions](#current-review-decisions) describe when a shot can start from the plan.
 
 ## The review of a clip (C6)
 
-- The tool `review_clip` takes `asset_id`, `shot_id`, and `count?` (frames on the sheet, 12 by default). It gives the frame sheet of `preview_assets`, the measures of motion, the warnings, and the fixed list of checks with the action and the end state of the shot. It changes nothing.
-- With `verdict`, the same call stores the review in the shot: `keep`, `cut` (with `keep_from_seconds` and `keep_to_seconds`), or `redo`, with `faults`, the list of what failed. `keep` and `cut` save the end picture (C5). `keep` and `cut` need a call with no verdict for the same clip and shot first, in the same session, or the failure is `clip-not-shown`.
+- `review_clip` takes `asset_id` and `shot_id`. It asks the critic to inspect frames, motion, warnings, and the action of the shot.
+- The story plan stores the verdict, faults, and review details. The lead can use the suggested clean range when it edits the clip.
 - The measures come from FFmpeg: the clip at 8 frames a second, at 160 by 90 pixels in gray. For each step from one frame to the next, the measure finds the camera shift and zoom that fit best, and what still differs after it is the motion in the world. It gives:
   - `motion`: the mean change of the whole frame in percent, with the camera.
   - `world_motion`: the mean change after the camera move, in percent.
@@ -113,7 +128,7 @@ The brief of this work package names these parts S1 to S8. C1 and C2 are S1, C3 
   4. The character matches the sheet: face, hair, each garment, the side of each mark.
   5. The world is alive: something moves in the background (wind, rain, sparks, cloth, hair, dust), unless the plan asks for stillness.
   6. No writing that a person cannot read, unless the plan gives exact text.
-- A clip that fails is cut to its good part, or made again with a prompt that names the fault, inside the limits. `place_video` refuses a clip of a shot with no `keep` or `cut` review, with `clip-not-reviewed`, and a clip whose review says `redo`, with `clip-failed-review`.
+- The lead can trim a clip to its good part or try another prompt within the project limits. Placement follows the [current review decisions](#current-review-decisions).
 
 ## How to write a video prompt (C7)
 
@@ -124,7 +139,7 @@ The brief of this work package names these parts S1 to S8. C1 and C2 are S1, C3 
 
 ## The instructions (C7)
 
-- The instructions of the AI get rules for a story or a video with AI video: write the plan first, then the sheets, then the start pictures, then the clips; review each clip; place only a passed clip. They state the bar of the owner in plain words.
+- The [lead passage](../../skills/yumekit/references/lead.md) describes the sequence from story and sheets to clips and placement.
 - The server instructions get the same order in step 6, and name `set_story_plan`, `get_story_guide`, and `review_clip`.
 
 ## The person sees the plan (C8)
@@ -143,9 +158,9 @@ The brief of this work package names these parts S1 to S8. C1 and C2 are S1, C3 
 ### Checks
 
 1. `set_story_plan` stores a plan as one undo step and gives each warning of C1 and C5 for a plan made to trigger it. A video call with no plan, with no shot, and with an unknown shot fails with its kind, in an `ai-video` project, and calls no media tool.
-2. A shot call with a cast entry that has no facts or no picture fails with `cast-sheet-missing`. A picture call sends the art direction and the facts of the cast and the place to the media server.
+2. A shot with missing facts or pictures returns `cast-sheet-missing`. An explicit media prompt reaches the provider unchanged.
 3. The measure on clips made with FFmpeg: a still gives `almost-still`, a pan of a still gives `only-camera-moves`, a moving square in one part gives motion in that part only, and a cut in the middle gives `hard-jump`.
-4. A clip of a shot with no review cannot be placed. A `keep` review saves the end picture, and the next shot in the same place fails until it uses it.
+4. A design break limits the frames shown by all three timeline writers. A shot that continues another shot uses its saved end picture.
 5. The review on the three clips of the first film flags the still forest and the start pictures, and the document says what it cannot catch.
 6. A cheap real check with the cheap model: the room clip, a place sheet of the room in words, and at most 2 requests. The answer is recorded.
 7. Screenshots of the view in dark and in light, at 1440 pixels and at the width of a phone.
@@ -166,15 +181,15 @@ These facts and choices came from the build of WP65 on 2026-11-24.
 2. `set_story_plan` takes the shots in snake case (`shot_id`, `place_id`, `cast_ids`, `camera_size`, `camera_angle`, `camera_move?`, `seconds`, `start_state`, `end_state`, `inherits`). `camera_move` is an id of the catalog of document 16. A shot is 2 to 10 seconds. A plan has 1 to 40 shots.
 3. Two states are equal when they are equal in lower case with no punctuation and single spaces. The warning of a walk needs no second verb, so "she walks to the anvil and strikes the steel" passes and "she walks through the neon city" warns. This is a word test, not a reading of the sentence, so it is a warning and not a failure.
 4. `set_bible` keeps the plan. It now also keeps the cast when the call gives no `cast`, and an entry with the same id keeps its facts. Before, a `set_bible` with no cast removed the whole cast, so a change of the art direction after the sheets lost them.
-5. The art direction is `Art direction: <style>.` after an empty line at the end of the prompt, before the sentences of the cast. The sentence of a cast entry is `<name>: <description>. Fixed: <fact>; <fact>.`
+5. The lead writes art direction and cast details into its own media prompt.
 6. A call with `shot_id` puts the place first in `cast_ids`, then the cast of the shot, then the ids of the call, with no repeats. So the place sheet is the first reference picture.
 7. The end picture is a PNG at the end of the kept part, or the last picture of the clip for `keep`, with the id `<clip id>-end` (then `-end-2` and so on). Its source is the tool record `{ server: "yumekit", tool: "save_end_picture", input: { video_asset_id, seconds? } }`, so the Files view says "Made with yumekit". Its label is "End of <label of the clip>".
 8. A review is stored for each clip of a shot. A new review of the same clip replaces the old one. The measures stored with it are the mean motion, the world motion, the camera motion, the start difference, and the kinds of the warnings, so the editor shows plain words and never the text for the AI.
-9. `place_video` reads `shot_id` from the source record of the clip. A clip with no `shot_id`, or a shot that is not in the plan any more, is not checked. `put_scene` and `put_work` with a `video-clip` scene are not checked: the instructions send each clip through `place_video`.
+9. The story plan checks the range of a shot clip when `place_video`, `set_timeline`, or `put_work` writes it to a timeline.
 10. A cast id of the plan that a removed cast entry leaves behind, and a review of a removed clip, stay in the plan. The rules of the store do not check them, so the removal of an asset or an entry never fails because of the plan. The view shows the place as "A place that is not in the cast yet", and a missing clip as "No clip yet".
 11. `get_work` gives the facts of each cast entry, and the plan in the story part: each shot with its place, cast, camera, states, what it gives the next shot, and its reviews.
 12. The helpers of K10 do not get the three new tools. A helper makes one picture or one scene from the brief of the lead, and the lead keeps the plan and the review.
-13. The instructions of the AI get rules 34 and 35, after the rules 32 and 33 of the spending limit (WP64). Document 12 lists all four.
+13. The [lead passage](../../skills/yumekit/references/lead.md) supplies film and spending guidance.
 14. The editor loads the Story view as its own file, as the Script view, so the main file of the build stays under 500 kB (498 kB with this change).
 15. The Making screen shows "Plan the story" first, done, with the count of the shots, when the project has a plan. It opens the Story view.
 16. The start picture of a shot is the first picture of its clip, or else the last picture made with its `shot_id`. With neither, the view shows the end picture of the kept part. "Play" loads the clip only on a click, as in the Files view.
@@ -204,7 +219,7 @@ These facts and choices came from the build of WP65 on 2026-11-24.
     - "From 2.3 seconds to the end, behind the opened door there is a lit room with a teddy bear on a small stool and a wooden floor. The place sheet says the dark hallway is behind the door, not another room."
     - "From 2.2 to 2.7 seconds, the hinge side and the brass knob of the door look swapped or unclear. The place sheet says the hinges are on the right edge and the knob on the left edge."
     - "The girl's face and hair look different between the start (0 to 1.7 seconds) and the end (3.0 to 4.0 seconds), so she does not look like the same character."
-27. So the cheap model found the knob fault with the floor plan in words and a closer look, said that it was less sure of it, and found two more faults. It went to the verdict without the call with no verdict. That is why `keep` and `cut` now need that call first (`clip-not-shown`). A `redo` stays possible at once, because it spends nothing.
+27. In this run the model found the knob fault, expressed doubt, and found two more faults. It gave a verdict before it inspected all the evidence.
 
 ### Primary sources
 
@@ -261,9 +276,9 @@ The cause in one sentence: the maker judged its own clips, so the review confirm
 | C9  | The verdict of a clip comes from an independent critic: one fresh turn of the agent program that sees only the frames, the measures, the shot, the sheets, and the fixed list. The lead stores no verdict | A maker who reads its own prompt sees the prompt in the frames                     |
 | C10 | Each measured warning gets an answer from the critic: a fault, or a named harmless cause, with its time. A keep with an unanswered warning is refused                                                     | `hard-jump` x8 stood next to a keep with no faults                                 |
 | C11 | The start difference is a number. It warns only for another picture. The critic compares the first frame with the start picture side by side                                                              | On these clips the pixel measure cannot tell a redrawn line from a changed scene   |
-| C12 | A sheet gets the same independent look before a shot uses it: `review_sheet`                                                                                                                              | The sword sheet drew two swords, and the film had two swords                       |
+| C12 | The lead can request an independent review of a sheet with `review_sheet`.                                                                                                                                | The sword sheet drew two swords, and the film had two swords                       |
 | C13 | The states of a shot are a list with one entry for each person and prop: where, the side of the screen, which way it faces, who holds it in which hand, its state, and where it enters from               | One text for two characters dodged the checks, and space broke across the cuts     |
-| C14 | A shot in the same place as the shot before can be made only after the shot before is kept, from its end picture                                                                                          | Every start picture was made before any clip, so the guard checked nothing         |
+| C14 | An explicit continuation uses its predecessor’s end picture when available. See C5.                                                                                                                       | Every start picture was made before any clip, so the guard checked nothing         |
 | C15 | Each shot has a size, an angle, a lens, and a move. The plan warns about repeated framing, a first shot that does not start inside an action, and a fight with no close strike                            | Most shots were centered wide shots of a man who faces the camera                  |
 | C16 | A strike names its target, the point of contact, the reaction, and the source and path of its effect. The plan warns about a fight shot with more than two opponents                                      | "he's just waving sword n the air and they're dying"                               |
 | C17 | Each opponent is a designed cast member. Height against the hero and feet are facts, checked on each clip                                                                                                 | "why do all demons look the same?", "bad guy has no feet"                          |
@@ -276,11 +291,11 @@ The cause in one sentence: the maker judged its own clips, so the review confirm
 
 - `review_clip` takes `asset_id` and `shot_id`, and no verdict. It measures the clip, opens a job, and asks the critic. The critic is one turn of the agent program of the person, the mechanism of `ask_helper`: its own short session, no memory of the making, and the server command of the lead with `--helper <token>`. The engine knows the token as a critic token.
 - The critic gets only: the shot (its action, the start and end entries, the strikes, the camera), the facts of each cast entry of the shot, the measured warnings with their times, and the fixed list. It never sees the prompt of the clip or an opinion of the lead.
-- The critic has two tools and no others. `view_for_review` with no input shows the clip at 8 frames each second as sheets of 12 frames (1.5 seconds each), the start picture next to the first frame, the end picture of the shot before (for the match across the cut), and each sheet picture of the cast. With `region`, `from_seconds`, and `to_seconds`, it shows a closer look. `give_clip_review` stores the answer of the critic in the job.
+- The engine exposes the tools for the critic session. See [reviews by the critic](05-harness-mcp.md#reviews-by-the-critic) for their names.
 - The answer has: an entry for each item of the list with what the critic saw and when; a count for each object that the facts count (swords, hands, fingers, masks, eyes, bodies), with the expected and the seen number; for the action and for each end entry, happened or not, with the time; the match of the first frame with the start picture, and with the end picture of the shot before; an answer for each measured warning (a fault, or a named harmless cause such as a drawn flash or a planned cut); the verdict `keep`, `cut` with the clean range, or `redo`; and the faults.
 - `give_clip_review` refuses an answer that is not whole: an item of the list with no answer, a warning with no answer, a keep with a fault, a warning answered as a fault, a count that differs, an action or an end entry that did not happen, or a first frame that does not match. A cut must hold the action and the end, and each warning inside the cut must be harmless. The critic then corrects its answer in the same turn.
-- `review_clip` stores the review of the critic with `by: "critic"`. The lead cannot overrule a redo: `place_video` accepts only a keep or a cut by the critic, and refuses a redo with `clip-failed-review`. For a cut, the clean range of the critic is stored, and the lead places that part (see "Details of WP66" for what is not enforced yet).
-- With no agent program, or outside the engine, the review fails closed with `no-critic`. Outside a chat request, only a call of the person (from the editor) starts a critic; a call of an agent with no chat request gets `no-critic`. A critic turn that fails, stops, or gives no answer fails with `critic-failed`. One critic runs at a time. A second review waits for the first.
+- `review_clip` stores the critic review with `by: "critic"`. The lead can use its verdict and suggested clean range. Placement follows the current review decisions.
+- The engine starts a critic for an active agent turn or a request from the person. Without a critic, the review returns `no-critic`. A failed or unanswered turn returns `critic-failed`. Up to three critic turns can run at once.
 - The critic instructions make it a strict viewer who hates AI slop, with the owner's bar in his words, and say that its job is to find faults.
 - C11: the start difference stays a measured number. `does-not-start-on-the-start-picture` fires only when the first frame is another picture (a whole difference over 10). The critic answers the match on the side by side picture.
 
@@ -301,14 +316,14 @@ The cause in one sentence: the maker judged its own clips, so the review confirm
 
 - `review_sheet` takes `cast_id`. The critic sees each reference picture of the entry and its facts, and answers with `give_sheet_review`: `pass` or `fail`, the counts, and the faults. The review is stored on the cast entry with the ids of the pictures it saw.
 - The sheet list: a prop shows ONE object (two states of a prop are two entries, or one picture that the facts name as two views of one object, with a rule for where the scabbard is when the blade is out); a person agrees with each fact (the side of a scar, the hand, the fingers); the full body shows the feet and the height against the hero that the facts give; an opponent has its own design and personality (build, face, clothes, weapon, the way it moves and fights), not a copy of another entry; a villain shows the threat that its facts name (scale, stillness, what he does to the space around him), and a design that reads as weak or silly is a fault.
-- A call with `shot_id` needs a passed sheet review of the place and of each entry of the shot, on its current pictures: `sheet-not-reviewed`, or `sheet-failed-review` with the faults. A person who holds a prop in a state of the plan needs a second picture, the hands with the prop: `cast-sheet-missing` names it.
+- A shot requires sheet pictures and facts for its place and cast. A person holding a prop needs a second picture of the hands with the prop.
 
 ## States you can check (C13, C14)
 
 - `start_state` and `end_state` of `set_story_plan` are lists. Each entry: `cast_id`, `count` (1 by default; more is a uniform group), `where` (the place in the world, in words), `screen` (`left`, `center`, `right`, or `off`), `facing` (`camera`, `away`, `left`, `right`), `held_by` (a person and a hand: `left`, `right`, or `both`), `state` (in words), and `enters_from` (where it waited, or how it enters).
 - The plan refuses a shot whose states do not have one entry for each person and prop of the shot, and an entry for an id that the shot does not name.
 - Warnings: an entry that changes its `where`, `screen`, `facing`, holder, or hand between the end of a shot and the start of the next shot in the same place; a character that first shows after the first shot with no `enters_from`; a group whose count rises with no `enters_from`.
-- C14: a call with `shot_id` for a shot in the same place as the shot before fails with `previous-shot-not-kept` until the shot before has a kept or cut review by the critic. With it, the continuity rule of C5 applies. A start picture made early, without `shot_id`, cannot dodge it: the clip call checks that its first picture was made with the end picture.
+- C14 uses the explicit continuation in the plan. See [current review decisions](#current-review-decisions).
 - A plan written by WP65 keeps its states as text. It loads, shows, and works as before, and the next `set_story_plan` writes lists.
 
 ## Direction (C15, C16, C18)
@@ -347,7 +362,7 @@ The cause in one sentence: the maker judged its own clips, so the review confirm
 
 ### Checks of WP66
 
-1. With the fake agent as the critic: a keep that the critic refused cannot be placed; the lead cannot store a verdict; an unanswered warning refuses a keep; a prop sheet with a failed review cannot be used; the order of C14 holds; each warning of C13, C15, and C16 fires on a plan made to trigger it.
+1. Exercise critic-only calls, validation of a review, required sheet inputs, and an explicit continuation through the harness.
 2. With no agent program, `review_clip` fails with `no-critic`.
 3. `check_music` on made test tracks: a track that rises fits a rising map, a track that is loud at the start warns, and the best start is found.
 4. The real critic on the 9 clips of the trailer and on the sword sheet, with the hit rate against the faults above, the time, and the tokens of one turn.
@@ -359,14 +374,14 @@ These facts and choices came from the build of WP66 on 2026-11-24.
 ### The parts
 
 1. The harness of the engine has 66 tools: `review_sheet` and `check_music` are new for the lead, and `view_for_review`, `give_clip_review`, and `give_sheet_review` are for the critic only. The lead and a standalone `yumekit mcp` see 63. The project has no new edit kind: the reviews, the sheet reviews, and the music checks go through `setBible`.
-2. The critic uses the token mechanism of `ask_helper`: the engine starts one more turn of the agent program with `--helper <token>`, the critic instructions of `@yumekit/brain` (`criticInstructionsOf`), and the working folder `<project>/.yumekit/critic`. The engine knows the token as a critic token. Its tool list holds only the three critic tools. Any other call fails with `critic-not-permitted`, and a critic tool from any other caller fails with `critic-only`.
+2. The engine starts the critic with its own token, instructions from `criticInstructionsOf`, and a working folder. The token restricts its tools to the critic interface in document 05.
 3. A critic runs inside the chat request of the lead with the program of the lead. Outside a chat request, only a call of the person starts one, with the agent program of the settings. A call of an agent with no chat request (a terminal agent, the bridge) gets `no-critic`, so a tool call never starts an agent program that the person did not start.
-4. The cost and the time of a critic turn: a turn may take at most 360 seconds, then the engine stops it and the review fails with `critic-failed`. One critic runs at a time; a second review waits. On the 9 clips a turn took 31 to 47 seconds (see below), so the limit leaves room for a slower program.
+4. On the nine clips in this run, a critic turn took 31 to 47 seconds.
 5. The frames of a review: `view_for_review` with no input shows the clip at 8 frames each second, as sheets of 12 frames (1.5 seconds each) in 4 columns of 400 pixels, so a 4 second clip is 3 sheets and 32 frames. Then the start picture and the first frame as two pictures, the end picture of the kept shot before in the same place, and each sheet picture of the cast of the shot. A closer look takes a region and a time range and shows up to 24 frames.
 6. `give_clip_review` refuses an answer that is not whole, with `review-not-valid` and each issue: an item of the list or a warning with no answer, an end entry with no judgment, no `cut_match` when there is an end picture before, and a differing count with no time. A keep is refused with a fault, a warning answered as a fault, a differing count, an action or an end entry that did not happen, or a first frame that does not match. A cut needs its range inside the clip, at least one fault, the action and each end entry inside the range, and no fault warning or differing count inside the range. A redo needs a fault. A sheet pass is refused with a fault or a differing count.
-7. The stored review has `by: "critic"`, the faults of the critic plus one line for each differing count ("2 swords, not 1 at 3.5s"), and `critic`: the answers, the counts, what did not happen (`missed`), the answers to the warnings, and the seconds of the turn. `place_video` accepts only a review by the critic. A review of WP65 (no `by`) counts as not reviewed, and the Story view shows it as "Not checked by the critic".
-8. Not enforced yet: `place_video` places a cut clip from its start, as before, so the lead must still trim it with `duration_frames` and `update_clip` to the clean range of the critic. The redo is enforced. A placement that follows the cut range is a follow-up.
-9. Sheets: a call with `shot_id` needs a sheet review of the place and of each entry of the shot, `pass`, on the same pictures (`sheet-not-reviewed`, `sheet-failed-review`). A person who holds a prop in an entry of the plan (`held_by`) needs two or more pictures (`cast-sheet-missing`: "no picture of the hands holding ..."). `put_cast_member` keeps the sheet review only when the facts and the pictures stay the same.
+7. The stored review records the critic, its observations, differing counts, and missed actions.
+8. The timeline writers apply the design check to the frames they show.
+9. A shot needs sheet facts and pictures. The lead may request a critic review of those pictures.
 10. States: each entry of `start_state` and `end_state` is compared across a cut by its `where` and `state` in words (lower case, no punctuation), its screen side, its facing, and its holder. The words are a word test: "on the path" and "in the middle of the path" differ. The warning names each part that changed, so the lead can copy the end entry into the next start.
 11. A fight shot has `strikes`, or an action with a verb of a strike (strikes, slashes, cuts through, hits, punches, kicks, stabs, swings the, parries, blocks, clashes, smashes, splits). The count of opponents adds the `count` of each target of `strikes`. A fight shot with no `strikes` gets the warning to name them, and gets no count of opponents. "He spins ... and throws them back" is not a strike verb, so that shot of the trailer is not a fight for the plan tool. These are word tests, so they are warnings.
 12. The music map: each shot has `music_intensity` and `music_hits`. When the clips of the shots are placed, the map uses their times on the first timeline; else the plan seconds in order. The part after the last shot is the end card, with `music_end_intensity` (1 by default).
@@ -457,30 +472,30 @@ The cause in one sentence: the lead spent money first and learned later; the fac
 
 ## Decisions of WP68
 
-| Id  | Decision                                                                                                                                                                                                                                             | Why                                                                                                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| C22 | The critic checks the whole plan before the first paid picture or clip of a story film: the story, the facts of each sheet, and the text of each sheet, start picture, and video prompt. Paid calls wait for a pass                                  | A refusal of the plan costs no media money. The faults of this run were visible in its text                                    |
-| C23 | The story guide has a list of known limits of the picture and video models, with the form that works and its evidence. It is data in one place, and a run can add a limit                                                                            | The lead and the plan check use the same list, and a limit is learned once                                                     |
-| C24 | Each fault of the critic is `blocking` or a `note`. Only a blocking fault refuses. A sheet or a clip with notes passes                                                                                                                               | The critic refused what a viewer would not see                                                                                 |
-| C25 | At most two tries with the same approach for a sheet and for a shot. The second try starts from the refused version, on the strongest model. Then one simplified try. Then keep the best version, plan around it, or ask the person                  | A loop of remakes from nothing cost most of the money and changed the parts that were right                                    |
-| C26 | A failed sheet or shot does not block the film: a sheet can be used with a recorded restriction, and a refused shot does not block the next shot in the same place                                                                                   | Three sheets blocked the street, and one shot blocked eleven                                                                   |
-| C27 | Sheets and start pictures use the strongest picture model of the service unless the person picked a model. Facts are visual statements. A person's description covers each garment, the hair, the face, and what it must not resemble                | Every later picture copies the sheet. A thin description borrowed a known design                                               |
-| C28 | After the plan passes, the lead makes the easiest and the hardest shot first. The causes of their refusals become lessons for the lead (since WP73, C39: never in a prompt)                                                                          | The first two shots teach the rest, before the money of ten more                                                               |
-| C29 | The sheet review asks if the design looks like a known character or uniform of an existing work. That is a blocking fault with the parts named                                                                                                       | The first hero looked like the characters of an existing series                                                                |
-| C31 | A clip of a shot starts on its start picture by construction: the start picture is the only picture of the call, in the strict first frame mode of the model, with a short prompt about motion. The critic reviews the start picture before the clip | The sheets did their work in the start picture. More pictures and 5,000 characters of facts let the model compose another shot |
-| C32 | A fact from the person's brief is protected: the lead cannot remove or change it to pass a review, and the critic judges each fact against it                                                                                                        | The lead turned a tall lord into one of the hero's height to pass a review                                                     |
-| C30 | The final answer and the Story view give the shots accepted on the first try, the tries of each sheet and shot, and the money spent on refused pictures and clips. The target is at least 10 of 12 on the first try                                  | What is measured improves, and the person sees the cost of each redo                                                           |
+| Id  | Decision                                                                                                                                                                                                                              | Why                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| C22 | The critic can assess a complete plan and report issues before the lead spends money.                                                                                                                                                 | A refusal of the plan costs no media money. The faults of this run were visible in its text                                    |
+| C23 | The story guide has a list of known limits of the picture and video models, with the form that works and its evidence. It is data in one place, and a run can add a limit                                                             | The lead and the plan check use the same list, and a limit is learned once                                                     |
+| C24 | The critic distinguishes faults from notes when it gives a verdict. The story plan applies the current review decisions above.                                                                                                        | The critic refused what a viewer would not see                                                                                 |
+| C25 | The story plan records tries. The lead can reuse a version or restage a difficult shot.                                                                                                                                               | A loop of remakes from nothing cost most of the money and changed the parts that were right                                    |
+| C26 | A failed sheet or shot does not block the film: a sheet can be used with a recorded restriction, and a refused shot does not block the next shot in the same place                                                                    | Three sheets blocked the street, and one shot blocked eleven                                                                   |
+| C27 | Sheets and start pictures use the strongest picture model of the service unless the person picked a model. Facts are visual statements. A person's description covers each garment, the hair, the face, and what it must not resemble | Every later picture copies the sheet. A thin description borrowed a known design                                               |
+| C28 | The critic can suggest calibration shots. The lead records useful lessons for later calls.                                                                                                                                            | The first two shots teach the rest, before the money of ten more                                                               |
+| C29 | The sheet review asks if the design looks like a known character or uniform of an existing work. That is a blocking fault with the parts named                                                                                        | The first hero looked like the characters of an existing series                                                                |
+| C31 | A clip with an explicit first frame uses it as its only image reference. The shot design check also applies to supplied key pictures.                                                                                                 | The sheets did their work in the start picture. More pictures and 5,000 characters of facts let the model compose another shot |
+| C32 | A fact from the person's brief is protected: the lead cannot remove or change it to pass a review, and the critic judges each fact against it                                                                                         | The lead turned a tall lord into one of the hero's height to pass a review                                                     |
+| C30 | The final answer and the Story view give the shots accepted on the first try, the tries of each sheet and shot, and the money spent on refused pictures and clips. The target is at least 10 of 12 on the first try                   | What is measured improves, and the person sees the cost of each redo                                                           |
 
 ## The plan check (C22)
 
-- `set_story_plan` takes two more texts for each shot: `start_picture_prompt` and `video_prompt`, the prompts that the lead will send, before the harness adds the art direction, the cast, and the lessons. `put_cast_member` takes `sheet_prompts`: the prompt of each sheet picture of the entry (the sheet, and the hands with the prop). So the lead writes each prompt of the first cut before any money.
+- `set_story_plan` accepts `start_picture_prompt` and `video_prompt`. `put_cast_member` accepts `sheet_prompts`. The harness sends the chosen prompt unchanged.
 - The new tool `review_plan` starts the critic on the whole plan: the story, each shot with its states, strikes, camera, and prompts, each cast entry with its description, facts, sheet prompts, and restrictions, the art direction, and the known limits (C23). It runs only when the plan and the cast are complete: each shot has its prompts, and each entry of the plan exists with its facts and its sheet prompts.
 - Before the critic looks, the harness finds what a word test can find, and the critic answers each finding as a fault or a harmless case: a fact with a bare number or a ratio ("twice the hero's width", "1.5 times", "a little taller"), and a person whose description and facts name fewer than four parts (garments, hair, face, and what it must not resemble).
 - The critic answers with `give_plan_review`: each item of the plan list, each finding, and for each shot its difficulty from 1 (easy for the models) to 5 (likely to fail), the known limits it touches, and its blocking faults and notes; for each cast entry its blocking faults and notes; the verdict `pass` or `fail`; and the easiest and the hardest shot (C28).
 - The plan list: a fact that no picture can show, or that is a bare number; a pose or a shot on the list of known limits; a shot with more than one action or too much in the frame; a prompt that leaves a visible part undescribed (a garment, a hand, the ground, the background motion); a prompt that contradicts its plan, its start state, or a fact; a person whose description is thin enough that the model will borrow a known design; a place fact that a later shot contradicts; a shot that breaks a restriction of a sheet (C26).
 - The review is stored in the plan with a fingerprint of what the critic saw. A change of the plan, the art direction, a fact, a description, a sheet prompt, or a restriction makes it stale. Lessons and reviews of clips do not.
-- A picture or a video call of a project with a story plan fails with `plan-not-reviewed` while no current review exists, and with `plan-failed-review` (with the faults) after a fail. Music, voice, and sound do not wait.
-- On the first try of a sheet picture or a shot, the prompt is the reviewed prompt. A call can leave `input.prompt` out, and the harness uses the prompt of the plan. A call with another prompt fails with `prompt-not-reviewed`. After a refusal, the lead writes the prompt of the next try.
+- The lead can request a plan review before a paid call. A recorded unresolved brief fact blocks affected shots with `plan-breaks-brief`.
+- The call can supply its own prompt. If the call omits it, the harness can use a prompt from the plan.
 - The cost: one critic turn and no media money. "Details of WP68" has the time and the tokens on the plan of this run.
 
 ## Known limits (C23)
@@ -491,26 +506,22 @@ The cause in one sentence: the lead spent money first and learned later; the fac
 
 ## Severity (C24)
 
-- Each fault of a sheet review and a clip review is `blocking` (in `faults`) or a `note` (in `notes`). Only a blocking fault refuses.
-- Blocking: the film cannot use it. A doubled object, a wrong side, a wrong count of what is in the frame, a missing planned action, a broken body or impossible anatomy, a hand with merged or extra fingers that a viewer sees, a contact that misses, an effect with no source, a first frame that is another picture, a likeness to a known design (C29), and writing that a person cannot read.
+- Faults affect the critic verdict. The plan records the review so the lead can act on it.
+- The critic looks for visible problems with bodies, held objects, contact, first frames, and legibility.
 - A note: a viewer would not see it, or the next step can absorb it. A height that differs a little from the facts, a shade of a color, a detail of a hem, a small artifact on a plain surface, a part of the place that the facts do not name, a mark that is too small to see at the size of the shot.
-- The bar of the owner does not drop for clips: hands, bodies, objects, contact, the source of an effect, and continuity stay blocking.
+- Report the time and visible consequence so the lead can choose a cut or another attempt.
 - The critic counts only what is in the frame. A hand that the camera does not show is not a missing hand.
 - The sheet list and the clip list get an item for plain anatomy: each arm joins its own shoulder, the hand at its end is the hand of that side, the elbows and the wrists bend the way a body bends, and arms do not cross through each other. This is the fault of `hero-hands-3` that the critic missed.
 
 ## Tries (C25)
 
-- The harness counts the tries of a sheet by the reviews of its entry, and the tries of a shot by the reviews of its clips. A try is refused by a review with a blocking fault.
-- After one refusal, the second try must start from the refused version. For a sheet, the call gives a refused picture in `reference_asset_ids`, and the prompt asks to change only the named faults and keep the rest. For a shot, the clip starts from the start picture of the refused clip, or from a new start picture made with it as a reference. Else the call fails with `start-from-refused`. The second try uses the strongest suitable model of the service (C27), unless the person picked a model.
-- After two refusals, a third try fails with `simplify-first`, which names the simpler forms of the known limits. A call with `simpler_form` (what is simpler now) is the one simplified try.
-- After three refusals, each call fails with `tries-used-up`: keep the best version (the review with the fewest blocking faults), plan around its fault (C26), restage the shot as a new shot of the plan, or ask the person. `person_asked_for_another_try` true permits one more try, only when the person asked for it in this request.
-- `put_cast_member` applies the same rule to a picture that becomes a sheet, so a picture made without `sheet_of` cannot dodge it.
+- The story plan records failed tries and their causes. The lead can use a previous version as a reference, simplify the shot, or ask the person.
 
 ## Nothing blocks the film (C26)
 
-- A sheet with only notes passes.
-- A sheet whose best version still has a blocking fault can be used with `restrictions` on its cast entry, for example "never show both hands close up" or "never show his back". The plan check then refuses each shot that breaks a restriction. Since WP70, a new restriction does not make the stored plan check outdated; the next plan check sees it.
-- A refused shot does not block the next shot in the same place. When the shot before has a kept clip, the next shot starts from its end picture (C5). When it has none, the next shot starts from the start state of the plan, with a start picture made from the sheets. The view marks the shot before as missing, and the lead restages or drops it.
+- The lead can use a sheet with recorded review notes.
+- A cast entry can record a restriction such as an angle that hides a flaw. The critic can refer to it in the next review.
+- The [continuation rule](#current-review-decisions) lets the next shot use the plan when its predecessor has a refused try.
 - Why by consequence: a block stops all work for one fault, and the person then pays for a loop or gets no film. A start from the planned state can give a small jump at one cut. The critic sees the cut when the missing shot is made, and the person sees the missing shot in the view. A small jump at one cut is the smaller harm.
 
 ## Strong defaults (C27)
@@ -522,8 +533,8 @@ The cause in one sentence: the lead spent money first and learned later; the fac
 
 ## Calibrate (C28)
 
-- The plan review names the easiest and the hardest shot. After the plan passes, a start picture or a clip of any other shot fails with `calibrate-first` until both have a reviewed clip.
-- When the critic refuses a calibration clip, the lead records the cause and the form that works with `record_lesson`. The plan keeps the list. Since WP73 (C39), no lesson goes into a prompt: the lead reads the lessons in the answer of `record_lesson`, in `get_work`, in `get_shot_brief`, and in the answer of each picture or clip call of a shot, and writes what applies into its own prompt. Another shot waits with `lessons-missing` until each refused calibration shot has a lesson.
+- The plan review can identify the easiest and hardest shots. The lead chooses when to make them.
+- The lead can use `record_lesson` for a failed try and apply the lesson when it writes another prompt.
 - A lesson whose cause repeats becomes a known limit (`is_limit`).
 
 ## Likeness (C29)
@@ -540,9 +551,9 @@ The cause in one sentence: the lead spent money first and learned later; the fac
 
 - A video call with a first frame sends that picture as its only picture. The harness adds no sheet pictures to it, and refuses a call that gives `reference_asset_ids` with `first_frame_asset_id` (`first-frame-only`). The Gemini server refuses the same pair, and sends the first frame (and a last frame when given) with `task: image_to_video`. The fal server already sends a first frame to the image to video endpoint of each model and refuses references with it. "Details of WP68" records each model.
 - The prompt of such a call is short and about motion: what moves in time order, the camera, and what stays still. The picture carries the look. Since WP73 (C40), the harness adds nothing to it: no lesson and no sentence about the first frame. A video prompt over 900 characters gets a note in the result and a warning in `set_story_plan`.
-- `review_start` has the critic check a start picture before its clip: the start state of the plan (each person and prop, its screen side, its facing, its hand), the framing of the shot (size, angle), each sheet, plain anatomy and hands, the known limits (a small target framed large, hands large or out of the frame), and every visible part. Blocking faults and notes, as in C24. A clip call fails with `start-not-reviewed` or `start-failed-review` until its first frame passed. A refused start picture is a refused try of the shot (C25).
+- `review_start` examines the first picture and an optional end picture. A shot with a person whose look has facts must satisfy the design check of its key pictures.
 - The measured `does-not-start-on-the-start-picture` (a whole difference over 10, WP66) refuses a keep and a cut of a clip with a first frame: a correct call starts on it.
-- A model with a first and a last frame could take a reviewed end picture made from the end state of the plan. That is a follow-up, not this package.
+- A model that accepts a last frame can use an end picture made for the shot. See C53.
 
 ## Protected facts from the brief (C32)
 
@@ -557,7 +568,7 @@ The cause in one sentence: the lead spent money first and learned later; the fac
 
 ### Checks of WP68
 
-1. With the fake agent as the critic: a paid call waits for a passed plan review; a sheet and a clip with only notes pass; the third try fails with `simplify-first` and the fourth with `tries-used-up`; a second try that does not start from the refused version fails; a sheet with a restriction can be used; a refused shot does not block the next shot; a lesson goes into each later prompt; a sheet picture uses the strongest model; the measure is in `get_work`.
+1. Exercise review notes, protected brief facts, recorded tries, and generation with an explicit continuation.
 2. The real critic on the plan of this run before its first paid call, and on at least 6 of its refused sheets, with the verdicts, the time, and the tokens.
 3. With fake HTTP servers: a Gemini clip with a first frame sends one picture and the task, a call with references and a first frame is refused, and the harness sends a short prompt with no sheets. The end picture of a clip whose sound runs past its picture is the last frame.
 4. Screenshots of the Story view with the plan review, the notes, a restriction, and the measure.
@@ -571,27 +582,19 @@ These facts and choices came from the build of WP68 on 2026-11-24.
 1. The harness of the engine has 71 tools, and the lead sees 66. New for the lead: `review_plan`, `review_start`, and `record_lesson`. New for the critic only: `give_plan_review` and `give_start_review`. The project has no new edit kind: the plan check, the lessons, the start reviews, and the tries go through `setBible`.
 2. `set_story_plan` needs `start_picture_prompt` and `video_prompt` for each shot. A plan of WP66 still loads and shows, and `review_plan` answers `plan-incomplete` until the plan is written again with its prompts.
 3. The plan check is stored with a key: the first 16 hex characters of a SHA-256 of the art direction, the story, each shot without its reviews, and each cast entry of the plan (its kind, name, description, facts, brief facts, sheet prompts, and restrictions). The pictures, the reviews, the lessons, and the music checks are not in the key, so a sheet picture or a lesson does not ask for a new plan check.
-4. The plan gate applies to each picture and video call of a project with a story plan. Music, voice, and sound do not wait. Structural failures come first: `shot-not-named`, `shot-not-found`, and `first-frame-only` are answered before `plan-not-reviewed`.
-5. The word test of the plan: a bare number or ratio is "twice", "three times", "half as", a number with x, times, percent, or a unit, "a head (and a half) taller" and its forms, and "a little (bit, lot) taller" and its forms. A person is thin when its description and facts name no garment, no hair, no face, or nothing it must not resemble. `put_cast_member` returns the same findings as warnings when the project has a plan. These are word tests, so the critic answers each one as a fault or harmless.
-6. `give_plan_review` refuses an answer that misses an item of the list or a finding, that has not exactly one entry for each shot and one for each cast entry of the plan, a pass with a blocking fault or a finding answered as a fault, a fail with no blocking fault, an easiest shot that is not the lowest difficulty, a hardest that is not the highest, or the same shot for both.
-7. The first try of a sheet or a shot sends the reviewed prompt. Equal means equal after trimming. With no `input.prompt`, the harness fills it; for an entry with two sheet prompts, it takes the first one that no picture of the entry has sent yet.
-8. Tries are counted from the reviews: the failed sheet reviews of an entry (`sheetTries`, or the one `sheetReview` of WP66), and for a shot the clips refused by the critic plus the start pictures that the critic failed. A new try waits with `review-first` while a picture of the entry that no review saw exists (as many as its sheet prompts), or while a clip or a start picture of the shot has no review.
-9. The second try of a sheet gives a picture of the last refused try in `reference_asset_ids`. The second try of a shot uses the start picture of the refused clip as the first frame, or makes a start picture with it as a reference; after a refused start picture, the new start picture names it as a reference. The best version after three refusals is the refused try with the fewest blocking faults, the latest on a tie. The harness picks it from the counts of the critic, so it costs no extra critic turn.
-10. `put_cast_member` refuses a picture that a tool made without `sheet_of` for an entry that has a refused try (`sheet-try-not-counted`). A picture that the person imported passes: it is the person's decision.
-11. A failed sheet with `restrictions` passes the sheet gate. The restrictions are in the key of the plan check, so the critic sees them before the next paid call.
-12. Continuity: when the shot before in the same place has a kept clip, the next shot starts from its end picture (C5). When it has none, the next shot can start from the plan if the shot before has a refused try or the next shot is a calibration shot; else the failure is `previous-shot-not-kept`. The Story view shows a refused shot with its tries.
-13. Calibration: until as many shots as there are calibration shots (two, or one in a plan of one shot) have a reviewed try, a start picture or a clip of another shot fails with `calibrate-first`. A calibration shot with a refused try needs a lesson with its `shot_id` before another shot (`lessons-missing`).
-14. The strongest model: among the models of the service in use for the capability that accept the inputs of the call (reference pictures, a first frame), the one with the highest lowest price for one picture or one second. Price stands for strength; this is an inference, and it holds for the Gemini, fal, and OpenAI catalogs of today. A person who picked a model that is not the default keeps it. It applies to a sheet picture (`sheet_of`), a start picture (`shot_id`), and a clip of a shot that has a refused try. With Gemini, a sheet is made with Gemini 3 Pro Image at 0.134 US dollars, against 0.0336 for Nano Banana 2.1.
-15. The lessons follow the art direction as "Lessons of this film: <lesson>; <lesson>." in each later picture and video prompt.
-16. Severity: `faults` holds the blocking faults and `notes` the notes, in the answers and in the stored reviews. A count that differs stays blocking, and the critic counts only what is in the frame. A keep or a cut of a clip with a start picture is refused when the measure fires `does-not-start-on-the-start-picture` (a whole difference over 10).
-17. `review_start` stores its verdict in `startReviews` of the shot. A second review of the same picture is refused (`already-reviewed`); a picture that did not change keeps its verdict. An end picture of a kept clip needs no start review: the critic saw it as the end of that clip.
-18. A video call with a first frame: the harness adds no reference pictures and no sentences of the cast, and refuses `reference_asset_ids` with `first-frame-only`. The art direction is left out. With `shot_id`, the harness adds the sentence of C31 and the lessons. The video prompts that the third film sent were 4,787 to 5,240 characters, of which the lead wrote 727 to 992; the warning fires over 1,500, in the result of `generate_asset` and in `set_story_plan`.
-19. A repeated `review_clip` of a clip that the critic reviewed returns the stored verdict with `stored: true` and starts no critic. `saveVideoFrame` falls back to the last picture of the video when a time past the picture but inside the sound gives no picture (the clip of the third film had 3.000 seconds of picture and 3.029 of sound).
-20. Brief facts: `put_cast_member` refuses a call that drops or changes a fact of `brief_facts` (`brief-fact-protected`) unless `person_asked_to_change_brief` is true. The plan check, the sheet review, and the start review show them, and a contradiction is blocking.
-21. The measure: a shot is accepted on the first try when it has exactly one try and the critic kept or cut it. The money on refusals is the price of each picture of a failed sheet try that the entry does not use now and that no passed try holds, each clip that the critic refused and never kept, each start picture that only refused clips used, and each start picture that the critic failed. `@yumekit/project/film-measure` computes it for `get_work` and for the Story view.
-22. The Story view has a part "Before the money": three numbers (right on the first try, tries so far, money on what failed), the plan check in plain words with its faults, the easiest and the hardest shot, and the lessons. Each shot shows its difficulty, its tries, the start picture check, and the notes. Each sheet shows its notes, its restrictions ("Used with a limit"), its brief facts ("From your brief, kept as is"), and its tries.
-23. The critic instructions: rule 5 sorts blocking faults from notes, rule 6 keeps the bar for clips and counts only what is in the frame, rule 7 gives the examples of the third film, rule 9 is the plan check. "A doubt is a fault" is gone. After the real run below, one more blocking example was added: a trait that the description names as the core of the design and that the picture lacks, and a part that reads as another object.
-24. The test server `pricedMediaServer` of `@yumekit/tools` has a second picture model, `priced-image-pro`, so the strongest model can be tested.
+4. A failed plan review records notes. Only unresolved protected brief facts can block affected shots through the plan review.
+5. The plan stores review findings, attempts, and lessons. Generation uses the inputs and decisions listed under [current review decisions](#current-review-decisions).
+6. The strongest model: among the models of the service in use for the capability that accept the inputs of the call (reference pictures, a first frame), the one with the highest lowest price for one picture or one second. Price stands for strength; this is an inference, and it holds for the Gemini, fal, and OpenAI catalogs of today. A person who picked a model that is not the default keeps it. It applies to a sheet picture (`sheet_of`), a start picture (`shot_id`), and a clip of a shot that has a refused try. With Gemini, a sheet is made with Gemini 3 Pro Image at 0.134 US dollars, against 0.0336 for Nano Banana 2.1.
+7. `get_story_guide` includes the lessons of the film. The lead can use them when writing its next prompt.
+8. Severity: `faults` holds the blocking faults and `notes` the notes, in the answers and in the stored reviews. A count that differs stays blocking, and the critic counts only what is in the frame. A keep or a cut of a clip with a start picture is refused when the measure fires `does-not-start-on-the-start-picture` (a whole difference over 10).
+9. `review_start` stores its verdict in `startReviews` of the shot. A second review of the same picture is refused (`already-reviewed`); a picture that did not change keeps its verdict. An end picture of a kept clip needs no start review: the critic saw it as the end of that clip.
+10. A video request with a first frame and extra references returns `first-frame-only`. The provider receives the prompt the lead chose.
+11. A repeated `review_clip` of a clip that the critic reviewed returns the stored verdict with `stored: true` and starts no critic. `saveVideoFrame` falls back to the last picture of the video when a time past the picture but inside the sound gives no picture (the clip of the third film had 3.000 seconds of picture and 3.029 of sound).
+12. Brief facts: `put_cast_member` refuses a call that drops or changes a fact of `brief_facts` (`brief-fact-protected`) unless `person_asked_to_change_brief` is true. The plan check, the sheet review, and the start review show them, and a contradiction is blocking.
+13. The measure: a shot is accepted on the first try when it has exactly one try and the critic kept or cut it. The money on refusals is the price of each picture of a failed sheet try that the entry does not use now and that no passed try holds, each clip that the critic refused and never kept, each start picture that only refused clips used, and each start picture that the critic failed. `@yumekit/project/film-measure` computes it for `get_work` and for the Story view.
+14. The Story view has a part "Before the money": three numbers (right on the first try, tries so far, money on what failed), the plan check in plain words with its faults, the easiest and the hardest shot, and the lessons. Each shot shows its difficulty, its tries, the start picture check, and the notes. Each sheet shows its notes, its restrictions ("Used with a limit"), its brief facts ("From your brief, kept as is"), and its tries.
+15. The critic instructions: rule 5 sorts blocking faults from notes, rule 6 keeps the bar for clips and counts only what is in the frame, rule 7 gives the examples of the third film, rule 9 is the plan check. "A doubt is a fault" is gone. After the real run below, one more blocking example was added: a trait that the description names as the core of the design and that the picture lacks, and a part that reads as another object.
+16. The test server `pricedMediaServer` of `@yumekit/tools` has a second picture model, `priced-image-pro`, so the strongest model can be tested.
 
 ### The video models and a first frame
 
@@ -630,7 +633,7 @@ These facts and choices came from the build of WP68 on 2026-11-24.
 ### Follow-ups
 
 35. One paid check of a Gemini clip with only its start picture and `task: image_to_video`, to confirm that the clip now starts on it. The fault of the third film is an inference until then.
-36. A model with a first and a last frame could take a reviewed end picture made from the end state of the plan (C31). Not in this package.
+36. Key pictures for a model that accepts first and last frames are described in C53.
 37. A second turn of the critic for a borderline sheet, when one turn passes it with notes about a core trait (item 32).
 
 ## What went wrong in the fourth run
@@ -641,27 +644,26 @@ On 2026-11-24 the lead agent started a 30 second anime trailer on `main` at `024
 
 ## Decisions of WP70
 
-| Id  | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Why                                                                                                     |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| C33 | The plan check has a limit, like sheets and shots. After the second failed `review_plan`, the gate opens: the open blocking faults are stored on their shot or cast entry as `planNotes`, the critic of each start picture and clip of the shot gets them, and the lead is told which shots carry them. A third check fails with `plan-checks-used-up` unless the person asked. A fault that changes or drops a protected brief fact still blocks, and the answer names the exact fact and the exact text to restore | Five checks spent 30 minutes and made nothing. Each later check found new fine points, not fewer faults |
-| C34 | A sheet picture does not wait for the plan check. It can start when its cast entry has facts and `sheet_prompts`. Only start pictures and clips of shots wait. The plan check still reviews the sheet prompts when it runs, and a sheet made before keeps its tries                                                                                                                                                                                                                                                  | The person sees the first picture in minutes, and the sheets are the slowest part of a film             |
-| C35 | A blocking fault of the plan check is only (a) a contradiction with a brief fact, (b) a prompt that contradicts itself, (c) a known limit with no working form used, or (d) a strike or effect with no contact or source. Everything else is a note. At most 3 blocking faults for one shot                                                                                                                                                                                                                          | The critic refused fine points that the film does not need                                              |
-| C36 | `set_story_plan` and `review_plan` warn before the money when the planned seconds with one retry of the two longest shots pass the video limit, or the cost estimate passes the spending limit. Only the person can raise a limit, in Settings. The Story view shows the same line in "Before the money"                                                                                                                                                                                                             | The plan of the fourth run could not fit the limit, and nobody knew                                     |
-| C37 | The person can set the Codex chat model and the reasoning effort of the picture turn: `YUMEKIT_CODEX_MODEL` and `YUMEKIT_CODEX_EFFORT` of the `codex` server, passed as `-m` and `-c model_reasoning_effort`. With no value, Codex uses its own default. A refused value is a failure that names the setting                                                                                                                                                                                                         | The person picks the model of their own plan                                                            |
+| Id  | Decision                                                                                                                                                                                                                                                                                                     | Why                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| C33 | Each failed plan review records its findings as notes. An unresolved protected brief fact blocks affected shots.                                                                                                                                                                                             | Five checks spent 30 minutes and made nothing. Each later check found new fine points, not fewer faults |
+| C34 | A sheet can start with its cast entry and prompt. Other generation checks depend on the requested shot.                                                                                                                                                                                                      | The person sees the first picture in minutes, and the sheets are the slowest part of a film             |
+| C35 | A blocking fault of the plan check is only (a) a contradiction with a brief fact, (b) a prompt that contradicts itself, (c) a known limit with no working form used, or (d) a strike or effect with no contact or source. Everything else is a note. At most 3 blocking faults for one shot                  | The critic refused fine points that the film does not need                                              |
+| C36 | `set_story_plan` and `review_plan` warn before the money when the planned seconds with one retry of the two longest shots pass the video limit, or the cost estimate passes the spending limit. Only the person can raise a limit, in Settings. The Story view shows the same line in "Before the money"     | The plan of the fourth run could not fit the limit, and nobody knew                                     |
+| C37 | The person can set the Codex chat model and the reasoning effort of the picture turn: `YUMEKIT_CODEX_MODEL` and `YUMEKIT_CODEX_EFFORT` of the `codex` server, passed as `-m` and `-c model_reasoning_effort`. With no value, Codex uses its own default. A refused value is a failure that names the setting | The person picks the model of their own plan                                                            |
 
 ## The limit of the plan check (C33)
 
-- `storyPlan.failedPlanChecks` counts each failed `review_plan`. A pass does not count. `set_story_plan` keeps the count.
-- After the second fail, the gate of start pictures and clips is open, also when the plan changes later. The stored review stays as it was, and no new review is needed.
+- The plan records the failed check count and its open notes.
+- A later review can update the notes. Generation uses unresolved protected brief facts for the affected shots.
 - The open faults go where they belong: the blocking faults of a shot to `planNotes` of the shot, of a cast entry (and each finding of the word test that the critic called a fault) to `planNotes` of the entry, and the faults of the whole plan to `planNotes` of the plan. `review_start` and `review_clip` add them to the brief: "Faults that the plan check left open. Look for each one: a fault that shows in the frame is judged by the usual rules, and one that does not show is fine."
 - The answer of `review_plan` names each shot with open faults and their count (`shots_with_open_plan_faults`), and `get_work` and the Story view say the same.
-- `review_plan` fails with `plan-checks-used-up` after two fails, unless `person_asked_for_another_check` is true. A third check that passes clears the notes; a third check that fails replaces them.
-- The critic gives a break of a brief fact in `brief_faults`: the cast entry, the shot when a prompt breaks it, the exact brief fact, the exact text to restore, and what breaks it. After the gate opens, such a fault still blocks each shot that it touches (`plan-breaks-brief`) until the restore text is in the facts of the entry, or in a prompt of the shot.
+- A brief fault names the cast entry, the shot when applicable, the protected fact, and the words to restore. Restoration clears the block for affected shots.
 
 ## Sheets do not wait (C34)
 
-- A picture call with `sheet_of`, with no `shot_id`, for a cast entry with facts and `sheet_prompts`, skips the plan gate. Each other picture and each clip of a project with a story plan waits, as in C22.
-- The first try still sends a prompt of `sheet_prompts`, and the rule of tries (C25) counts from the reviews, so a sheet made before the plan check keeps its tries.
+- A sheet picture can start while the lead prepares or reviews the plan. The required inputs depend on the requested shot.
+- A sheet can use a planned prompt if the call omits one.
 
 ## A strict plan check (C35)
 
@@ -705,13 +707,13 @@ These facts and choices came from the build of WP70 on 2026-11-24.
 
 ### The parts
 
-4. No tool is new, so the tool counts do not change. `review_plan` takes `person_asked_for_another_check`. `give_plan_review` takes `brief_faults`. The project has no new edit kind: the count, the notes, and the estimate go through `setBible`.
+4. The critic can report protected brief facts through `give_plan_review`.
 5. New fields: `storyPlan.failedPlanChecks`, `storyPlan.planNotes`, `storyPlan.costEstimateUsd`, `planNotes` of a shot and of a cast entry, and `review.briefFaults` (`castId`, `shotId`, `briefFact`, `restore`, `seen`). None of them is in the key of the plan check, so a note or an estimate does not ask for a new check. `set_story_plan` keeps the count and the notes of each shot id that stays, and `put_cast_member` keeps the notes of the entry.
 6. A brief fault counts as restored when its `restore` text is in the facts of the entry, or, for a fault with a shot, in its start picture prompt or video prompt. The test ignores case, extra spaces, and a final period. A brief fault with no shot blocks each shot whose place or cast is the entry. A picture with no shot is not blocked by it.
 7. A brief fault in the answer must copy a fact of the brief of the entry (the same test of words), name a cast entry of the plan, and name a shot of the plan when it names one. It counts as blocking and toward the 3 of its shot.
 8. The cost estimate uses the strongest picture model of the service in use (C27), or the picked one, and the video model that applies. With no service, the sample server, or Codex, the estimate is 0. A model with no price for its unit counts at the cautious price of WP64.
 9. The Story view reads the limits from `/api/media-servers` and writes the line with `planBudgetOf` of `@yumekit/project/plan-budget`, a new entry point that the editor may import (document 01). It shows each shot's open plan faults ("Plan check: ..."), and a plan check that is used up in plain words.
-10. A restriction of a sheet counts as kind (c): it is a known limit of that sheet. So C26 still holds: the plan check refuses a shot that breaks a restriction.
+10. The critic considers sheet restrictions when it reviews the plan.
 11. A likeness to a known work is a note of the plan check, and stays blocking in the sheet review (C29). The sheet review judges the picture, and the plan check only the words.
 
 ### More findings of the live run
@@ -719,7 +721,7 @@ These facts and choices came from the build of WP70 on 2026-11-24.
 12. The key of the plan check no longer holds the sheet prompts and the restrictions of a cast entry. It holds the art direction, the story, each shot with its prompts and states, and the kind, name, description, facts, and brief facts of each cast entry. The pictures, the reviews, and the tries were never in it. So a new sheet try, its prompts, or a restriction does not lock the gate again. In the live run, the lead ran checks 8 and 9 (about 5 minutes each) only for that. This changes item 3 and item 11 of "Details of WP68".
 13. `put_cast_member` states its limits in its description and in each field: 200 characters for one fact, brief fact, or restriction, 24 of each, and 4,000 characters for one sheet prompt. The live run failed three times on the limit of 200, with no hint.
 14. The start screen takes a request of up to 20,000 characters, as the chat does, and says so at the limit: "The request is at its limit of 20,000 characters, so yumekit keeps no more. Shorten it, or send the rest in the chat after the start." `POST /api/home/projects` takes the same length (document 13). Before, the box cut a long brief at 4,000 characters with no message.
-15. The answer of a first failed `review_plan` and the first-cut line of `get_work` say what C33 and C34 permit: sheet pictures now, and start pictures and clips after a pass or after the second fail.
+15. The first failed review stores its findings. The lead can start sheets and proceed with shots that meet the generation checks.
 
 ### The real plan check on the plan of the fourth run
 
@@ -755,7 +757,7 @@ On 2026-11-25 the lead agent made a film of 14 shots. One accepted shot took 5 t
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | P1  | Media calls of different shots run at the same time, with a limit for each service: 3 by default, 2 for Codex, lower with `limits.callsAtOnce`. Only the short write of the project is in a queue                                                                                 | The wait on a service is most of the time of a shot      |
 | P2  | The spending limit and the video seconds limit hold the cost of a running call, so calls at the same time cannot pass a limit together                                                                                                                                            | Money stays safe                                         |
-| P3  | A call waits only for what it needs. A shot with `continues_shot` waits for the kept clip of that shot, and the refusal names it                                                                                                                                                  | After the two calibration shots, each other shot is free |
+| P3  | An explicit continuation uses its predecessor’s end picture under C5.                                                                                                                                                                                                             | After the two calibration shots, each other shot is free |
 | P4  | Reviews of different work run at the same time, with at most 3 critic turns. Never two reviews of the same work at once                                                                                                                                                           | A critic turn is 30 to 120 seconds                       |
 | P5  | `get_work`, the story guide, and the instructions tell the lead to make all free shots in four steps                                                                                                                                                                              | The lead must know that it can                           |
 | P6  | The editor shows each running call with its shot, its service, and its state                                                                                                                                                                                                      | The person sees what runs                                |
@@ -771,7 +773,7 @@ These facts and choices came from the build of WP72 on 2026-11-25.
 2. The lead's own program did. Claude Code 2.1.331 runs a tool of an MCP server at the same time as others only when its annotation has `readOnlyHint: true` (read in its program file: `isConcurrencySafe(){return ie.mayOverlap||(oe.annotations?.readOnlyHint??!1)}`). It runs up to 10 such tools at once (`CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY`). `generate_asset` and the reviews change the project, so three of them in one step ran one after the other. Codex CLI 0.163.0 has the setting `supports_parallel_tool_calls` for each MCP server, off by default.
 3. The critic was in a line twice: the critic desk of the harness and the critic desk of the engine each ran one turn at a time, and the critic tools found their review by "the one open review".
 4. The spending limit already held the price of a running call (`SpendingBook.reserve`, the check and the hold with no wait between them). The video seconds limit counted only the clips in the project, so clips at the same time could pass it together.
-5. The order rules: the plan check, the calibration shots, `review-first` and the rule of tries for each shot and sheet, and continuity (the next shot in the same place waited for the kept clip of the shot before). Each reads the project at the start of the call, so two tries of one shot at the same time could pass `review-first` together.
+5. At the start of WP72, simultaneous calls on one shot could read the same prior attempt. This observation concerned the earlier review rules.
 6. The services: the rate limit page of the Gemini API (aistudio.google.com/docs/rate-limits, read 2026-11-25, no date) gives Gemini Omni Flash 8 requests a minute and 40 a day on tier 1, no limit of requests at once, and "Specified rate limits are not guaranteed". The Codex server starts one `codex exec` for each picture, each in its own folder, and a test showed two at once. A critic turn is one agent program of the person.
 
 ### The parts
@@ -782,8 +784,8 @@ These facts and choices came from the build of WP72 on 2026-11-25.
 10. The work board of the harness holds each running media call and review: its id, its shot or cast entry, its service, its state (`waiting` or `running`), its start, and the video seconds it holds. It refuses a second call for the same asset id (`id-in-use`), the same shot (`shot-call-running`), or the same sheet (`sheet-call-running`), because each try needs its review first; and a second review of the same work (`review-running`). The video limit counts the clips in the project and the seconds on the board, and a call leaves the board only after its asset is in the project.
 11. The critic desk of the harness runs at most 3 turns and gives each a review job id. The critic tools find their job by that id: the engine passes the job of the critic token, and a direct MCP client sends `_meta["yumekit/review-job"]`. The engine runs critic turns at the same time.
 12. The write of a review reads the project and writes it in one queue of the harness (`writeLatest`), so two reviews that end together do not overwrite each other. The slow part (the end picture of a clip) runs before the queue.
-13. `continues_shot` names an earlier shot of the plan (else `invalid-value`). It is in the key of the plan check, and the plan brief says how each shot starts. The refusal `waits-for-shot` has `waits_for_shot`. A shot whose continued shot was refused, a calibration shot, and a clip that the person kept (WP71) start from the plan, as in C26.
-14. `get_work` gives "Free shots now" and, for each other shot, what it waits for: the plan check, the calibration shots, a lesson, the shot it continues, or a passed sheet.
+13. `continues_shot` names an earlier shot of the plan. The `waits-for-shot` result identifies that shot. The exceptions are listed under [current review decisions](#current-review-decisions).
+14. `get_work` reports what each shot needs for the next batch, including sheets, key pictures, or the end picture of an explicit continuation.
 15. The editor reads `GET /api/work` and the event `work-changed`, and shows "Making now" above the chat box and in the making screen: each call with its shot or entry, its service ("the critic" for a review), and "Waiting for a free place" or the time it runs.
 16. The steering guard of WP71 (`person-message-waiting`) also covers `generate_assets`.
 
@@ -833,7 +835,7 @@ The owner then set the rule for all additions, in his words: "Why can't the lead
 - `get_work` says the same before its list of lessons.
 - `get_shot_brief` lists the lessons too.
 - A picture or clip call with `shot_id` answers with the block "Lessons of this film, for you" and `lessons_for_you`. The lead decides which lesson concerns the shot.
-- This replaces the lessons in prompts of C28. Calibration and `lessons-missing` stay.
+- The guide includes lessons as advice. The lead can start another shot without a calibration review or a recorded lesson.
 
 ## A prompt as written (C40)
 
@@ -1086,7 +1088,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 | C52 | A look can have a kit: `expressions`, `poses` (the action poses that the shots need, named), and `hands-props` sheets. `get_work` proposes the poses, and `get_shot_brief` names the pose nearest to the start of a shot. Each sheet is checked against the turnaround of its look. The kit is a help, not a gate                                                               | Solid still pictures of each pose are easy for a video model to animate           |
 | C53 | A shot can have a start picture and an end picture (`end_picture_asset_id`), both checked against the look. The clip then gets the first and the last frame, when the video model takes a last frame                                                                                                                                                                            | A move with a clear end pose ends on a checked design                             |
 | C54 | The design check is the one hard check on results: an enlarged crop of each character next to the turnaround of its look, and a fixed list made from the facts, answered yes, no, or cannot see for each frame. A no on a key picture blocks its clip. A no in a clip sets `clean_until_seconds`, and `place_video` takes only the part up to it, and nothing under 1.2 seconds | "the lead's own look had passed it"                                               |
-| C55 | The person can always override: `person_kept` on a picture or a clip passes the design gates and is shown as the decision of the person                                                                                                                                                                                                                                         | No rule blocks what the person chose                                              |
+| C55 | The person can choose an asset: `person_kept` on a picture or a clip passes the design gates and is shown as the decision of the person                                                                                                                                                                                                                                         | No rule blocks what the person chose                                              |
 | C56 | The story guide and `skills/yumekit/SKILL.md` get "One design, every frame" with these reasons and the working forms of the run                                                                                                                                                                                                                                                 | The lead writes the design into its own prompts                                   |
 
 ## Looks (C50)
@@ -1099,7 +1101,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 
 - `set_story_plan` takes `cast_looks` for each shot, for example `{"hero": "rain-cloak"}`. It warns about a person that the shot does not name and about a look that the entry does not have yet. It refuses neither: the sheets come after the plan.
 - A look does not change inside a shot. A change of clothes is a cut to a new shot.
-- A start picture of a shot gets the sheets of the look of the shot as references, not the sheets of the default look. A shot in a look other than `default` needs the turnaround of that look and a passed `review_sheet` with `look_id` (`cast-sheet-missing`, `sheet-not-reviewed`).
+- A start picture uses the sheets for the selected look. A non-default look needs its turnaround, or the request returns `cast-sheet-missing`.
 - `get_shot_brief` gives, for each person, the base facts, the look with its clothes, props, and sheets, and the nearest pose.
 
 ## The kit of a character (C52)
@@ -1113,7 +1115,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 
 - `generate_asset` takes `key_picture` `end` for the end picture of a shot. It waits for no other review and has no rule of tries of its own.
 - `review_start` takes `end_picture_asset_id`. One critic turn checks the start picture against the start state and the end picture against the end state, with the design check of both. The start review keeps `endPictureAssetId`.
-- A clip call with `last_frame_asset_id` and `shot_id` needs a passed start review of its first frame with that end picture (`end-not-reviewed`). The Gemini server sends it as `last_frame_path`. `get_shot_brief` says if the video model takes a last frame.
+- The design check also applies to a supplied last frame when the shot needs it. Gemini passes it as `last_frame_path`. `get_shot_brief` reports model support.
 - The difference from the picture of the end of a kept clip (`<clip>-end`, C5): the end picture of C53 is a target that the lead makes before the clip, and the clip ends on it. `<clip>-end` is a result that yumekit saves after the review, at the end of the clean part, so that the next shot can continue from it. A clip with a design break saves `<clip>-end` at its last clean moment, so a continued shot never starts on a broken design.
 
 ## The design check (C54)
@@ -1121,7 +1123,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 - The list is made from the facts: each base fact, each garment of the look, and each prop with its count and side ("Exactly 1 sword in a black scabbard, tucked through the rust-red sash on his left hip").
 - The frames: each key picture; for a clip, the start, the middle, the end, and each moment that the measure flags.
 - The checker looks at an enlarged crop of each person next to the turnaround of the look, and answers each question with `yes`, `no`, or `cannot-see`, with what it saw.
-- In normal mode the critic runs it in `review_start` and `review_clip`, and it replaces "The sheets" item of the list for each person with a look. With no critic, the lead runs the same list with `check_design`. A later draft mode uses it.
+- In draft mode the lead uses `check_design`. In critic mode the lead can request design checks through `review_start` or `review_clip`.
 - A no on a start or end picture marks a break. A clip from it fails with `design-break` unless the person chose the picture.
 - A no in a clip sets `clean_until_seconds`: the last clean frame before the first break. `place_video` refuses a placement that shows the clip past it with `design-break-in-range`, and refuses any placement when the clean part is under 1.2 seconds.
 - The Story view shows a mark for each shot: "Same design all through", "Same design until N seconds", "The design changes", or "Kept by you".
@@ -1273,14 +1275,14 @@ The rule of the owner: "Trust the lead." No blanket rule, and no text added to a
 
 ## Decisions of WP76
 
-| Id  | Decision                                                                                                                                                                                                                                 | Why                                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| C60 | A project setting `checks`: `draft` (the default) or `critic`. In `draft`, no tool waits for the critic, and the lead checks the design with `check_design`. In `critic`, the critic checks each batch, and only its design check counts | The critic on each result took most of the time. The person asks for a second look instead |
-| C61 | The design check (C54) with the override of the person (C55) is the only check that blocks a result, in both modes. Every other refusal of a check is removed, and its record and note stay                                              | A gate is right only where no person wants the result                                      |
-| C62 | A film runs in four batches: all sheets, all start (and end) pictures, all clips, then the music. `check_design` checks a whole batch in one call. `get_work` names the next batch                                                       | Calls of different shots run at the same time (P1). A batch makes that the normal path     |
-| C63 | The clock: a time target of 10 minutes, and the start and end time of each stage. `get_work`, the Story view, and the final answer give it. Nothing stops when the time passes                                                           | What is measured improves, and the person sees where the time goes                         |
-| C64 | Each fault of a clip review has `from_seconds` and `to_seconds`. The longest part with no fault is the clean part, and a short fault at the start or the end makes a cut. The critic names stiffness                                     | The critic refused whole clips for one short fault, and missed a stiff body                |
-| C65 | The default of `generatedVideoSeconds` is 60 seconds, not 30. The spending limit of 5 US dollars stays the guard of the money                                                                                                            | A 30 second film of 3 second clips needs 30 seconds and leaves no room for one new try     |
+| Id  | Decision                                                                                                                                                                                             | Why                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| C60 | A project uses `draft` by default. In `critic` mode the workflow requests a critic review of each batch. Both modes consult the stored design check.                                                 | The critic on each result took most of the time. The person asks for a second look instead |
+| C61 | A design break limits the shown range in both modes. The person can choose the asset. Input checks, the brief, take decisions, and money limits still apply.                                         | A gate is right only where no person wants the result                                      |
+| C62 | A film runs in four batches: all sheets, all start (and end) pictures, all clips, then the music. `check_design` checks a whole batch in one call. `get_work` names the next batch                   | Calls of different shots run at the same time (P1). A batch makes that the normal path     |
+| C63 | The clock: a time target of 10 minutes, and the start and end time of each stage. `get_work`, the Story view, and the final answer give it. Nothing stops when the time passes                       | What is measured improves, and the person sees where the time goes                         |
+| C64 | Each fault of a clip review has `from_seconds` and `to_seconds`. The longest part with no fault is the clean part, and a short fault at the start or the end makes a cut. The critic names stiffness | The critic refused whole clips for one short fault, and missed a stiff body                |
+| C65 | The default of `generatedVideoSeconds` is 60 seconds, not 30. The spending limit of 5 US dollars stays the guard of the money                                                                        | A 30 second film of 3 second clips needs 30 seconds and leaves no room for one new try     |
 
 ## Two ways to check the work (C60)
 
@@ -1305,7 +1307,7 @@ The rule of the owner: "Trust the lead." No blanket rule, and no text added to a
 | `first-frame-only`, `continuity-picture-missing`, `waits-for-shot`         | Stay. They protect the start picture and an explicit `continues_shot`                                                                                    |
 | Money limits                                                               | Stay                                                                                                                                                     |
 
-- The design gate applies to each way a clip of a shot reaches a timeline: `place_video`, `set_timeline`, and `put_work`. Each refuses a clip with no design check (`design-not-checked`) and a placement past `clean_until_seconds` (`design-break-in-range`).
+- The [current review decisions](#current-review-decisions) apply to all three ways a clip reaches the timeline.
 - A design check is needed only when a person of the shot has a look with facts (C50). A place, a prop, and a person with no look need none.
 - `person_chose_this_picture` and `person_chose_this_clip` open the gate. With no design check, the words of the person are stored as a design check `by` `person`.
 

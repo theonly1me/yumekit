@@ -2,6 +2,19 @@
 
 These documents are the design of yumekit. Code follows them. If code and a document disagree, one of them has a defect.
 
+## Where to make a change
+
+| Change                                                                 | Source                                                                              |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Package ownership, public imports, or distribution                     | [Architecture and dependency rules](01-architecture.md#dependency-rules)            |
+| Film guidance for the lead, helper, critic, MCP client, or story guide | [Skill sources and delivery](../../skills/AGENTS.md)                                |
+| Which findings affect a shot or a timeline                             | [Story review and placement](20-story-craft.md#current-review-decisions)            |
+| A person's approval of pictures or a take                              | [Pictures before clips](21-simple-studio-and-takes.md#pictures-before-clips-t10)    |
+| Agent program access and tool permissions                              | [Brain runner and engine permissions](12-brain-runner.md#what-the-lead-may-do-wp90) |
+| Installation and release packaging                                     | [Package layout](14-install-and-release.md#details-of-the-package)                  |
+
+Dated runs record observations from the version under test. Use the linked sections above for current behavior.
+
 ## Read in this order
 
 | Document                                                           | Answers                                                                                                          |

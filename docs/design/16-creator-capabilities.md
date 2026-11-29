@@ -30,7 +30,7 @@ The list comes from a survey of the public pages of current AI video products on
 
 - `@yumekit/project` has a catalog of camera moves, in a browser-safe entry as the platforms: `id`, `name`, one line for the person, and the sentence for the prompt.
 - The first catalog: `static`, `push-in`, `pull-out`, `pan-left`, `pan-right`, `tilt-up`, `tilt-down`, `orbit`, `crane-up`, `drone-rise`, `tracking`, `handheld`, `crash-zoom`, `dolly-zoom`, `top-down`, `low-angle`.
-- `generate_asset` with the capability `video` takes the optional `camera_move`. The harness adds the sentence of the move to the end of the prompt. An unknown id is the failure `camera-move-not-found` with the list of ids. Since WP73 (document 20, C40), the harness adds no text: "Make a real video clip" writes the sentence of the picked move into its own prompt, and `camera_move` is a record of the move.
+- For a video, `generate_asset` accepts the optional `camera_move`. An unknown id returns `camera-move-not-found`. The editor writes the selected movement into its prompt. The source record keeps the move id.
 - "Make a real video clip" shows the moves as choices above the prompt, with "No camera move" first.
 - The scene guide of the AI lists the ids with one line each.
 - "Let the AI write it" in "Make a real video clip" is the fixed request "Make a real video clip for this scene. Write the prompt and pick the camera move yourself.", about that scene.
@@ -39,7 +39,7 @@ The list comes from a survey of the public pages of current AI video products on
 
 - `cast` of `bible.json` (document 03) gets its form: `id`, `kind` (`person`, `place`, or `product`), `name`, `description`, and `referenceAssetIds` (0 to 4 picture assets). Document 20 adds the kind `prop` and the fixed `facts` of an entry.
 - The tools `put_cast_member` and `remove_cast_member` change one entry, each as one undo step. `get_project` gives the cast.
-- `generate_asset` takes the optional `cast_ids`. The harness adds the reference pictures of each entry to `reference_asset_ids`, and adds one sentence for each entry to the prompt: its name and its description. A model that does not accept reference pictures gets only the sentences.
+- For a picture or video, `cast_ids` selects cast references. The harness fills available reference slots after the explicit references when the model supports them. A clip that starts on a picture uses that picture. The written prompt goes to the provider unchanged.
 - The editor has the view "Cast", from the top bar. A person adds an entry with a name, a description, and pictures: an upload (document 15), or "Make a picture of this" (a fixed request). A person removes an entry.
 - The instructions of the AI get one rule: "Before the first picture, add each person, place, and product that shows in two or more scenes to the cast. Give the cast ids in each call that shows them."
 
@@ -86,7 +86,7 @@ The list comes from a survey of the public pages of current AI video products on
 
 ### Checks
 
-1. WP41: a call with `camera_move` sends the sentence of the move to the media server. An unknown id fails with the list.
+1. Select a camera movement in the editor and inspect its prompt. A direct call with a move id preserves its written prompt. An unknown id returns `camera-move-not-found`.
 2. WP42: a picture call with `cast_ids` sends the reference pictures of the entry. Each tool is one undo step. A project with the old empty cast loads.
 3. WP43: each format reaches the first request. With the plan first, the fake agent stops after the pictures, and "Continue" sends the fixed request.
 4. WP44: the view lists each asset with its use. "Remove" is off for a file in use.
@@ -293,10 +293,10 @@ WP43 made these choices where this document gives no rule.
 3. `put_cast_member` takes `cast_id`, `kind`, `name`, `description`, and `reference_asset_ids?`. It adds the entry at the end of the cast, or replaces the entry with that id in place. Without `reference_asset_ids`, an entry that exists keeps its pictures, and a new entry has none.
 4. `remove_cast_member` takes `cast_id`. Each cast tool sends one `setBible` edit, so each call is one undo step. The pictures of a removed entry stay in the project.
 5. An unknown id in `cast_ids`, `put_cast_member`, or `remove_cast_member` is the failure `cast-member-not-found`, with the ids of the cast in the hint. `cast_ids` with `speech` or `music` is the failure `invalid-value`.
-6. The sentence of an entry is `<name>: <description>.`, or `<name>.` with no description. The sentences go after an empty line at the end of the prompt, in the order of `cast_ids`.
+6. The lead can use cast facts in its prompt. The harness handles cast references separately.
 7. A model accepts reference pictures when its description has the setting `reference_image_paths` of the kind `image-files`. The servers that list `reference_images` in `accepts` also have that setting. Its `maximum` limits the list. The pictures of `reference_asset_ids` come first, then the pictures of each entry in the order of `cast_ids`, with no repeats.
-8. `MediaTools` gets `chosenModel({ capability, server?, model? })`. It gives the described model that a call with the same choice uses, with the same rules as `run`. A server with no description gives no model, so the call gets only the sentences.
-9. The source record of the asset holds the prompt with the sentences and the merged `reference_asset_ids`. So a change of an entry makes a new file, and the same entry reuses the earlier file.
+8. `MediaTools.chosenModel({ capability, server?, model? })` reports the capabilities of the model selected by the same rules as `run`. Without a model description, the harness leaves the supplied references as given.
+9. The asset records the prompt sent to the model and the reference pictures used.
 10. The editor makes the id of a new entry from its name, for example `blue-mug`, with a number after it when the id is in use.
 11. "Make a picture of this" is the fixed request `make-a-cast-picture` of the editor: `Make a picture of "<name>" from the cast. It looks like this: <description>. Add the picture to the pictures of that cast entry.` The view closes, and the chat shows the request. The row has it while the entry has fewer than 4 pictures.
 12. "Add a picture" uploads the file with `POST /api/uploads?name=<file name>` of document 15, then the person saves the entry. A file that is not a picture shows "This file is not a picture." and the entry does not get it.
@@ -313,8 +313,8 @@ The builder read the camera guides below on 2026-11-23.
 
 1. Each sentence of the catalog names one move, its speed, and what stays in frame, with the words that these guides share. Each sentence has fewer than 25 words and uses no negative word. No guide names the dolly zoom, so its sentence ("dollies in slowly while zooming out") is a choice of the builder, and a model can follow it less well.
 2. The catalog is the browser entry `@yumekit/project/camera-moves`: `cameraMoveCatalog`, `cameraMoveIds`, `findCameraMove`, and `isCameraMoveId`. Each move has `id`, `name`, `line` (for the person), and `sentence` (for the model). Document 01 permits the entry for the editor. The names for the person: "Locked camera" for `static`, "Follow" for `tracking`, and the plain name of each other move.
-3. The harness adds the sentence after an empty line at the end of the prompt, after the sentences of the cast. Since WP73, the editor adds it in the same place, and the sheet shows the prompt of a clip without it. The source record keeps the prompt without the sentence and `camera_move` with the id. So the same move reuses the file, another move makes a new file, and "Make a real video clip" starts on the move and the prompt of the clip that the scene shows.
-4. `camera_move` or `last_frame_asset_id` with a capability other than `video` is the failure `invalid-value`. An unknown id is `camera-move-not-found`, with each id in the hint. The description of `camera_move` lists the ids, and tells the AI not to describe the camera in the prompt too.
+3. The editor restores the recorded camera move when the person opens the clip. It writes the selected movement into the prompt for the next request.
+4. `camera_move` and `last_frame_asset_id` apply to video. An unknown movement returns `camera-move-not-found`. The tool description lists the ids and asks the lead to write the camera movement into its prompt.
 5. The harness passes `last_frame_asset_id` as `last_frame_path` only when the model that the call uses (`chosenModel`) has `last_frame` in `accepts`. Otherwise the failure is `invalid-value` with "The video model `<id>` takes no last picture.", and the harness calls no tool. A server with no description gives no model, so it gets the same failure. The sample server accepts the last picture and ignores it.
 6. The scene guide gets the part "Camera moves of a video clip", with each id and its line. Step 6 of the server instructions asks for a `camera_move` in each video call.
 7. The sheet shows the moves as a row "Camera" above the prompt: "No camera move" (picked at the start), the six common moves (Push in, Pull out, Pan left, Orbit, Drone rise, Follow), and "10 more", which shows the rest in the same row with one click. A picked move stays in the row. The line of the picked move is under the row. Below 640 pixels, the row scrolls to the side.
