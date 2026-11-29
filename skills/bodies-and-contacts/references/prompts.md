@@ -1,19 +1,18 @@
 ## Bodies and contacts
 
-yumekit sends each prompt as you write it and adds nothing. A person prompt that leaves the limbs or the hands unnamed is where a model grows an extra arm, or puts an object through a desk.
+yumekit sends each prompt as you write it and adds nothing. Take the number of people, the hands in the frame, and the grip from the shot. Do not paste a grip from another shot.
 
-Before the pictures, drop a fact that no current beat needs. A cable, a socket, or a mug that no beat uses is a failure surface. Do not ask a picture to show a prop no beat needs.
+State that count. One person in the frame is "exactly one person". Two people are "exactly two people". For each person, say how many arms, hands, and legs the frame shows, and that no extra limb appears.
 
-Paste these, and fill the brackets.
+Say what each visible hand does for the whole shot. Both hands on a hammer stay on the handle. One hand on a prop names that hand and says what the other arm does. Never write that the arms swing, pump, or wave while a hand holds something. If one arm swings, name that arm, and do not give the holding hand a second action.
 
-- Limb count: "Exactly one person with exactly two arms, two hands, and two legs. No extra limbs, no third hand, and no hand appearing from behind the body."
-- Hand roles: "The left hand holds [the prop] the whole time. The right arm swings empty at the side. No other hands." Never write that the arms swing, pump, or wave while a hand holds something.
-- Close view: "Only one hand is in frame. The other hand is never visible."
-- Props: "Exactly one [phone]. Each object keeps its shape and its count for the whole clip."
-- Contact: "Nothing passes through the desk, the walls, or the floor." Prefer "No visible cables." If a cable must exist: "The cable runs in clear view over the front or side edge and never enters the desk surface."
-- Negative list: "no extra arms, no extra hands, no merged fingers, no object morphing, no clipping through surfaces."
+One possible action is a phone carried in one hand: "Exactly one person with exactly two arms, two hands, and two legs. Her right hand holds the phone the whole time. Her left arm swings empty at her side. No other hands." The other hand can be the one that holds. A close view of the holding hand says "Only one hand is in frame. The other hand is never visible."
 
-A picture is a first frame, a last frame, or a held closing only after the prompt names the limbs and the contact, and you have looked at a crop of the hands and of each place an object meets a solid. "Keep the room unchanged" keeps the defects of that picture.
+Name each prop's count and shape, and say they stay the same for the whole clip. "Exactly one phone" is one prop, not a rule for every shot.
+
+Contact follows the surfaces in the shot. "Nothing passes through the desk, the walls, or the floor." Prefer "No visible cables." If a cable must exist, it stays in clear view over an edge and never enters the surface.
+
+A picture is a first frame, a last frame, or a held closing only after the prompt matches that shot's hands and contact, and you have looked at a crop of the hands and of each place an object meets a solid. "Keep the room unchanged" keeps the defects of that picture.
 
 Do not write motion as a whole sprite shifting a few pixels every few frames. That reads as vibration. Prefer a generated clip for a person's motion.
 

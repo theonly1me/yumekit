@@ -7,7 +7,7 @@ description: Set up yumekit on this computer and make a video with it. Use when 
 
 yumekit makes short videos on the computer of the person. It has no server and no account. This file tells an agent how to set it up and how to make a video with it.
 
-The story guide includes the [shot and picture guidance](references/pictures-and-video.md). For a person, also follow the bodies-and-contacts skill: name the limbs, the hands, and the contact in the prompt.
+The story guide includes the [shot and picture guidance](references/pictures-and-video.md). For a person, also follow the bodies-and-contacts skill: take the count, the hands, and the contact from the shot.
 
 ## Rules
 

@@ -1,16 +1,18 @@
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectSkills } from "./collectSkills.ts";
 import { scorePersonPrompt } from "./scorePersonPrompt.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
-const readyPrompt = [
-  "Exactly one person with exactly two arms, two hands, and two legs.",
-  "The left hand holds the phone the whole time.",
-  "The right arm swings empty at the side.",
-  "Nothing passes through the desk, the walls, or the floor.",
-].join(" ");
+function passage(name: string): Promise<string> {
+  return readFile(
+    join(root, "skills/bodies-and-contacts/references", name),
+    "utf8",
+  ).then((text) => text.replace(/\n$/, ""));
+}
 
 describe("person prompt evals", () => {
   it("rejects arms that swing while a hand holds, with no hand named", () => {
@@ -18,6 +20,33 @@ describe("person prompt evals", () => {
       scorePersonPrompt(
         "The arms swing gently, and the phone stays in her hand.",
       ),
+    ).toEqual({ kind: "contradicts" });
+  });
+
+  it("rejects both arms swinging even when each side is named", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly two arms and exactly two hands. The arms swing. The left hand holds the phone. The right arm is at her side.",
+      ),
+    ).toEqual({ kind: "contradicts" });
+  });
+
+  it("rejects a hand that both holds and swings", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly two arms and exactly two hands. The left hand holds the phone and the left arm swings.",
+      ),
+    ).toEqual({ kind: "contradicts" });
+    expect(
+      scorePersonPrompt(
+        "Exactly two arms and exactly two hands. The right hand holds the phone and the right arm swings.",
+      ),
+    ).toEqual({ kind: "contradicts" });
+  });
+
+  it("rejects an explicit third hand even when another count is exact", () => {
+    expect(
+      scorePersonPrompt("Exactly two legs. Three hands reach for the phone."),
     ).toEqual({ kind: "contradicts" });
   });
 
@@ -37,8 +66,25 @@ describe("person prompt evals", () => {
     ).toEqual({ kind: "incomplete", missing: "hand-role" });
   });
 
-  it("accepts a limb count with a named holding hand and an empty arm", () => {
-    expect(scorePersonPrompt(readyPrompt)).toEqual({ kind: "ready" });
+  it("accepts either hand holding while the other arm swings empty", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly one person with exactly two arms, two hands, and two legs. The left hand holds the phone the whole time. The right arm swings empty at the side.",
+      ),
+    ).toEqual({ kind: "ready" });
+    expect(
+      scorePersonPrompt(
+        "Exactly one person with exactly two arms, two hands, and two legs. The right hand holds the phone the whole time. The left arm swings empty at the side.",
+      ),
+    ).toEqual({ kind: "ready" });
+  });
+
+  it("accepts both hands on one prop", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly two hands. Both hands hold the hammer for the whole shot.",
+      ),
+    ).toEqual({ kind: "ready" });
   });
 
   it("accepts a close view that says only one hand is in frame", () => {
@@ -57,23 +103,16 @@ describe("person prompt evals", () => {
 });
 
 describe("bodies and contacts delivery", () => {
-  it("gives the prompt passage to the lead and the guide, and the review passage to the critic", async () => {
+  it("gives each passage to the readers named in the manifest", async () => {
+    const prompts = await passage("prompts.md");
+    const review = await passage("review.md");
     const delivered = await collectSkills(`${root}/skills`);
 
-    expect(delivered.lead).toContain(
-      "Exactly one person with exactly two arms, two hands, and two legs.",
-    );
-    expect(delivered.lead).toContain(
-      "Never write that the arms swing, pump, or wave while a hand holds something.",
-    );
-    expect(delivered.guide).toContain("Nothing passes through the desk");
-    expect(delivered.critic).toContain("Reads as running behind");
-    expect(delivered.critic).toContain(
-      "A cable that enters a desktop and shows again below it",
-    );
-    expect(delivered.helper).not.toContain(
-      "Exactly one person with exactly two arms",
-    );
-    expect(delivered.mcp).not.toContain("Reads as running behind");
+    expect(delivered.lead).toContain(prompts);
+    expect(delivered.guide).toContain(prompts);
+    expect(delivered.critic).toContain(review);
+    expect(delivered.critic).not.toContain(prompts);
+    expect(delivered.helper).not.toContain(prompts);
+    expect(delivered.mcp).not.toContain(review);
   });
 });
