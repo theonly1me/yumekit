@@ -50,6 +50,28 @@ describe("person prompt evals", () => {
     ).toEqual({ kind: "contradicts" });
   });
 
+  it("does not treat the person count as a limb count", () => {
+    expect(
+      scorePersonPrompt("Exactly one person walks into the room."),
+    ).toEqual({ kind: "incomplete", missing: "limbs" });
+  });
+
+  it("allows four hands when the shot has two people", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly two people, each with exactly two hands. Four hands rest on the table.",
+      ),
+    ).toEqual({ kind: "ready" });
+  });
+
+  it("accepts carries as the action of a named hand", () => {
+    expect(
+      scorePersonPrompt(
+        "Exactly one person with exactly two arms, two hands, and two legs. Her right hand carries the phone. Her left arm swings empty.",
+      ),
+    ).toEqual({ kind: "ready" });
+  });
+
   it("rejects a person prompt that never states the limb count", () => {
     expect(
       scorePersonPrompt(

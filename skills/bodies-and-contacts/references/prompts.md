@@ -8,7 +8,7 @@ Say what each visible hand does for the whole shot. Both hands on a hammer stay 
 
 One possible action is a phone carried in one hand: "Exactly one person with exactly two arms, two hands, and two legs. Her right hand holds the phone the whole time. Her left arm swings empty at her side. No other hands." The other hand can be the one that holds. A close view of the holding hand says "Only one hand is in frame. The other hand is never visible."
 
-Name each prop's count and shape, and say they stay the same for the whole clip. "Exactly one phone" is one prop, not a rule for every shot.
+Name each prop's count. Its shape stays the same unless the shot changes it. The hammer shot ends with the hot blade bending, and that bend is the action. A change the shot does not call for is the defect. "Exactly one phone" is one prop, not a rule for every shot.
 
 Contact follows the surfaces in the shot. "Nothing passes through the desk, the walls, or the floor." Prefer "No visible cables." If a cable must exist, it stays in clear view over an edge and never enters the surface.
 

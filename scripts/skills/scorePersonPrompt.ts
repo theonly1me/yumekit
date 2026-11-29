@@ -10,18 +10,18 @@ const bodyCue =
 const holdsCue =
   /\b(hold|holds|holding|grips|gripping|carries|carrying)\b|\bin (her|his|their|one) hands?\b/i;
 
-const limbCountCue =
-  /\bexactly (one|two|1|2) (arms?|hands?|legs?|people|persons?)\b/i;
+const limbCountCue = /\bexactly (one|two|1|2) (arms?|hands?|legs?)\b/i;
 
 const oneHandCue = /\bonly one hand\b/i;
 
 const pluralSwingCue = /\barms\s+(swing|swings|pump|pumps|wave|waves)\b/i;
 
-const extraHandCue =
-  /\b(?:three|3|four|4) hands\b|\bthird hand\b|\bfourth hand\b/i;
+const holdVerbs = "hold|holds|holding|grips|gripping|carries|carrying";
 
-const bothHoldCue =
-  /\bboth hands\b[^.]{0,40}\b(hold|holds|holding|grips|gripping)\b/i;
+const bothHoldCue = new RegExp(
+  `\\bboth hands\\b[^.]{0,40}\\b(${holdVerbs})\\b`,
+  "i",
+);
 
 function has(options: { prompt: string; pattern: RegExp }): boolean {
   return options.pattern.test(options.prompt);
@@ -49,7 +49,7 @@ function sideHolds(options: {
     pattern: sidePattern({
       side: options.side,
       part: "hand",
-      verbs: "hold|holds|holding|grips|gripping",
+      verbs: holdVerbs,
       gap: 80,
     }),
   });
@@ -74,15 +74,40 @@ function withoutNegatedCounts(prompt: string): string {
   return prompt.replace(/\bno (?:third|fourth) hand\b/gi, "");
 }
 
+function personCount(prompt: string): number {
+  return /\b(?:exactly )?two (?:people|persons)\b/i.test(prompt) ? 2 : 1;
+}
+
+function statedHandCount(prompt: string): number | undefined {
+  const words: Record<string, number> = {
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+  };
+  const match = /\b(three|four|five|six|3|4|5|6) hands\b/i.exec(prompt);
+  const word = match?.[1]?.toLowerCase();
+  return word === undefined ? undefined : words[word];
+}
+
+function hasExtraHands(prompt: string): boolean {
+  const text = withoutNegatedCounts(prompt);
+  if (/\b(?:third|fourth) hand\b/i.test(text)) return true;
+  const stated = statedHandCount(text);
+  return stated !== undefined && stated > personCount(prompt) * 2;
+}
+
 export function scorePersonPrompt(prompt: string): PromptScore {
   if (!(
     has({ prompt, pattern: bodyCue }) || has({ prompt, pattern: holdsCue })
   )) {
     return { kind: "not-a-person" };
   }
-  if (has({ prompt: withoutNegatedCounts(prompt), pattern: extraHandCue })) {
-    return { kind: "contradicts" };
-  }
+  if (hasExtraHands(prompt)) return { kind: "contradicts" };
   const holdLeft = sideHolds({ prompt, side: "left" });
   const holdRight = sideHolds({ prompt, side: "right" });
   if (
