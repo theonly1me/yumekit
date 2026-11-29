@@ -8,6 +8,7 @@ const kindWords: Record<string, string> = {
   video: "Video clip",
   "sound-effect": "Sound",
   "talking-clip": "Talking clip",
+  "review-image": "Picture review",
   sharper: "Sharper copy",
 };
 

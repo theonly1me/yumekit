@@ -6,6 +6,7 @@ import { idInput } from "../../inputs.js";
 import { failureResult } from "../../results.js";
 import type { CriticDesk } from "../criticDesk.js";
 import type { AskCritic } from "../criticTypes.js";
+import { pictureReviewBrief } from "../classifyReviewImage.js";
 import { runCritic } from "../runCritic.js";
 import { inReviewSlot } from "../reviewSlot.js";
 import { designChecksOf, designLineOf } from "../design/designRecord.js";
@@ -62,7 +63,11 @@ export function registerReviewSheet(
             critics: context.critics,
             ticket,
             job,
-            brief: sheetBriefOf(job),
+            brief: pictureReviewBrief({
+              context,
+              job,
+              brief: sheetBriefOf(job),
+            }),
             subject: `the sheet of "${member.id}"`,
           });
           if (!turn.ok) return failureResult(turn.failure);

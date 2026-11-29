@@ -70,6 +70,7 @@ describe("the Services group of Settings", () => {
           /^Talking clips.*Your picture or video with the voice/,
         ),
         expect.stringMatching(/^Sharper copy.*Plain larger copy/),
+        expect.stringMatching(/^Critic picture review.*Off/),
       ]);
     await editor.close();
   });

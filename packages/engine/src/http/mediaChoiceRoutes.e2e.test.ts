@@ -93,6 +93,7 @@ describe("the media choice requests", () => {
         { capability: "sound-effect" },
         { capability: "talking-clip" },
         { capability: "sharper" },
+        { capability: "review-image", current: null, services: [] },
       ],
       failed_servers: [],
     });

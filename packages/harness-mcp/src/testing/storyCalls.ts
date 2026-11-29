@@ -116,6 +116,7 @@ export const reviewCalls: ScriptedCall[] = [
     input: { reviews: [{ tool: "review_sheet", cast_id: "fox" }] },
   },
   { name: "view_for_review", input: {} },
+  { name: "classify_review_image", input: { asset_id: "outside" } },
   {
     name: "give_plan_review",
     input: {

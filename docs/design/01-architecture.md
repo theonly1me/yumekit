@@ -79,7 +79,7 @@ Two more rules:
 pnpm manages the workspace. TypeScript project references compile its packages. The import checker runs with `pnpm lint`.
 The checker reads the same manifests as the release packer. It verifies public exports, declared internal dependencies, and production dependency cycles.
 A test can use a declared development dependency. Production code uses its declared dependencies or peers.
-The tools client bundles the provider processes through its manifest. It calls them over MCP.
+The tools client bundles the provider processes through its manifest. It starts `tools/image-decisions` with the selected provider identity for each decision service. It calls them over MCP.
 Gemini and Sand each bundle the MP4 metadata reader for independent installation. Each server owns its duration fallback.
 
 ### Skills and review decisions

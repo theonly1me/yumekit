@@ -1,3 +1,4 @@
+import { registerClassifyReviewImage } from "./classifyReviewImage.js";
 import { z } from "zod";
 import type { HarnessContext } from "../context.js";
 import { idInput } from "../inputs.js";
@@ -56,6 +57,7 @@ const viewInput = {
 export function registerCriticTools(
   context: HarnessContext & { critics: CriticDesk },
 ): void {
+  registerClassifyReviewImage(context);
   const { critics } = context;
   context.tools.add({
     name: "view_for_review",

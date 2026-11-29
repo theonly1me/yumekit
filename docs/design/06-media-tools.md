@@ -43,16 +43,17 @@ yumekit reads two files with the same shape. The project file wins for a server 
 
 A server has a capability when it lists a tool with the name in this table. Wire names use `snake_case`. Time on the wire is in seconds, because a media server does not know the frame rate. The harness converts to frames.
 
-| Capability     | Tool name               | Required input                                                  | Optional input                                                                                                |
-| -------------- | ----------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `image`        | `generate_image`        | `prompt`, `output_directory`, `file_stem`                       | `width_pixels`, `height_pixels`, `reference_image_paths`, `transparent_background`                            |
-| `speech`       | `generate_speech`       | `text`, `output_directory`, `file_stem`                         | `voice`, `instructions`, `speed`                                                                              |
-| `align`        | `align_words`           | `audio_path`, `text`                                            | `language`                                                                                                    |
-| `music`        | `generate_music`        | `prompt`, `duration_seconds`, `output_directory`, `file_stem`   |                                                                                                               |
-| `video`        | `generate_video`        | `prompt`, `duration_seconds`, `output_directory`, `file_stem`   | `first_frame_path`, `last_frame_path`, `reference_image_paths`, `width_pixels`, `height_pixels`, `with_audio` |
-| `sound-effect` | `generate_sound_effect` | `prompt`, `output_directory`, `file_stem`                       | `duration_seconds`                                                                                            |
-| `talking-clip` | `generate_talking_clip` | `media_path`, `audio_path`, `output_directory`, `file_stem`     | `prompt`                                                                                                      |
-| `sharper`      | `sharpen_media`         | `media_path`, `scale` (2 or 4), `output_directory`, `file_stem` |                                                                                                               |
+| Capability     | Tool name               | Required input                                                                | Optional input                                                                                                |
+| -------------- | ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `image`        | `generate_image`        | `prompt`, `output_directory`, `file_stem`                                     | `width_pixels`, `height_pixels`, `reference_image_paths`, `transparent_background`                            |
+| `speech`       | `generate_speech`       | `text`, `output_directory`, `file_stem`                                       | `voice`, `instructions`, `speed`                                                                              |
+| `review-image` | `classify_image`        | `images` (target JPEG, then optional reference JPEG, both in base64), `facts` | `model`                                                                                                       |
+| `align`        | `align_words`           | `audio_path`, `text`                                                          | `language`                                                                                                    |
+| `music`        | `generate_music`        | `prompt`, `duration_seconds`, `output_directory`, `file_stem`                 |                                                                                                               |
+| `video`        | `generate_video`        | `prompt`, `duration_seconds`, `output_directory`, `file_stem`                 | `first_frame_path`, `last_frame_path`, `reference_image_paths`, `width_pixels`, `height_pixels`, `with_audio` |
+| `sound-effect` | `generate_sound_effect` | `prompt`, `output_directory`, `file_stem`                                     | `duration_seconds`                                                                                            |
+| `talking-clip` | `generate_talking_clip` | `media_path`, `audio_path`, `output_directory`, `file_stem`                   | `prompt`                                                                                                      |
+| `sharper`      | `sharpen_media`         | `media_path`, `scale` (2 or 4), `output_directory`, `file_stem`               |                                                                                                               |
 
 Document 09 has the rules for a video server. Document 16 ("Details of WP47") has the rules for a sound effect server and a sharper server, and "Details of the talking clips" the rules for a talking clip server.
 
@@ -71,6 +72,12 @@ type MediaToolResult = {
     height_pixels?: number;
     duration_seconds?: number;
   }[];
+  finding?: {
+    category:
+      "clean" | "fingers" | "clothing" | "anatomy" | "object-count" | "other";
+    fault_probability: number;
+    confidence: number;
+  };
   words?: { text: string; start_seconds: number; end_seconds: number }[];
   cost_usd?: number;
   cost_is_estimate?: boolean;
@@ -85,6 +92,8 @@ Rules for a server:
 4. `align_words` writes no file. It returns `files: []` and `words`.
 5. A description can give `calls_at_once`: the most calls of the server that run at the same time. With none, the client runs 3. The Codex server gives 2.
 
+For `review-image`, the person selects a provider in Settings. Without a selection, the critic uses visual inspection. `classify_image` returns `files: []` and `finding`. Both numeric fields range from zero to one. See [picture review](20-story-craft.md#decision-models-for-picture-review).
+
 The harness validates each result against the schema. A result that does not match is the failure `media-tool-invalid-result`, with the server name and the schema error.
 
 ## Client interface
@@ -98,9 +107,11 @@ type Capability =
   | "video"
   | "sound-effect"
   | "talking-clip"
-  | "sharper";
+  | "sharper"
+  | "review-image";
 
 type MediaTools = {
+  reviewImagesEnabled: () => boolean;
   list: () => {
     server: string;
     capabilities: Capability[];

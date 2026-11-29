@@ -87,6 +87,14 @@ export async function serverWithNoPick(options: {
   capability: Capability;
   keyHealth?: KeyHealth;
 }): Promise<Outcome<StartedServer, MediaToolFailure>> {
+  if (options.capability === "review-image")
+    return {
+      ok: false,
+      failure: {
+        kind: "no-server-for-capability",
+        capability: options.capability,
+      },
+    };
   const followed =
     options.capability === "align" ? speechServerWithAlign(options) : undefined;
   if (followed) return { ok: true, value: followed };

@@ -12,6 +12,7 @@ export type AskCritic = (request: CriticRequest) => Promise<CriticTurn>;
 
 export const criticToolNames = [
   "view_for_review",
+  "classify_review_image",
   "give_clip_review",
   "give_sheet_review",
   "give_plan_review",

@@ -287,6 +287,14 @@ The cause in one sentence: the maker judged its own clips, so the review confirm
 | C20 | The final answer about a story video counts the clips kept, cut, and made again, and names each fault that the critic left in the film and each planned thing that did not happen                         | "every shot passes" was false                                                      |
 | C21 | The end card of a story film uses the colors and the font of the film, and the `command` scene draws no prompt sign unless the person asks                                                                | The card added "$ " and the default look                                           |
 
+## Decision models for picture review
+
+In Settings, under Services, a person can select a provider for Critic picture review. Classification starts off.
+The critic can send the target picture, one cast reference and relevant facts from its active picture review.
+The selected provider returns a fault probability, the likely category and confidence in that category.
+The [critic instructions](../../skills/yumekit/references/critic.md) explain how to inspect the finding and complete the review.
+A missing provider, a spending limit or an unavailable decision leaves visual inspection available.
+
 ## The critic (C9, C10, C11)
 
 - `review_clip` takes `asset_id` and `shot_id`, and no verdict. It measures the clip, opens a job, and asks the critic. The critic is one turn of the agent program of the person, the mechanism of `ask_helper`: its own short session, no memory of the making, and the server command of the lead with `--helper <token>`. The engine knows the token as a critic token.

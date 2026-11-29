@@ -13,6 +13,10 @@ export interface CriticScript {
   sheet?: (brief: string) => CriticAnswer;
   plan?: (brief: string) => CriticAnswer;
   start?: (brief: string) => CriticAnswer;
+  inspect?: (options: {
+    call: CriticToolCall;
+    meta: Record<string, string>;
+  }) => Promise<void>;
   waitMilliseconds?: number;
   skipDesignLooks?: boolean;
 }
@@ -108,6 +112,7 @@ export function scriptedCritic(options: {
     await delay(script.waitMilliseconds ?? 0);
     log.briefs.push(request.brief);
     const meta = { [reviewJobMetaKey]: request.jobId };
+    await script.inspect?.({ call: options.call, meta });
     await options.call({
       name: "view_for_review",
       arguments: {},

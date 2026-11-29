@@ -25,6 +25,7 @@ export const choiceCapabilities = [
   "sound-effect",
   "talking-clip",
   "sharper",
+  "review-image",
 ] as const satisfies readonly ChoiceCapability[];
 
 type ServiceFacts = Omit<ChoiceService, "models">;

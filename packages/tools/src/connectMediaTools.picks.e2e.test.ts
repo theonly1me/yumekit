@@ -117,6 +117,7 @@ describe("connectMediaTools picks", () => {
       "sound-effect",
       "talking-clip",
       "sharper",
+      "review-image",
     ]);
     expect(pictures?.services).toMatchObject([
       {

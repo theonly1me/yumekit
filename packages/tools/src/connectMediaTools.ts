@@ -110,6 +110,7 @@ export async function connectMediaTools(options: {
     callsAtOnce: () => configuration.callsAtOnce,
   };
   const tools: MediaTools = {
+    reviewImagesEnabled: () => defaults["review-image"] !== undefined,
     list: () =>
       pool
         .connections()

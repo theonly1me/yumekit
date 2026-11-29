@@ -9,6 +9,7 @@ export const cautiousPrices = {
   "sound-effect": { usd: 0.25, unit: "call" },
   video: { usd: 2, unit: "second" },
   "talking-clip": { usd: 1, unit: "second" },
+  "review-image": { usd: 0.02, unit: "call" },
   sharper: { usd: 1, unit: "call" },
 } as const satisfies Record<
   Capability,

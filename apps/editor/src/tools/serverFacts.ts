@@ -22,6 +22,7 @@ const capabilityWords: Record<Capability, string> = {
   video: "video",
   "sound-effect": "sound effects",
   "talking-clip": "talking clips",
+  "review-image": "picture reviews",
   sharper: "sharper copies",
 };
 
