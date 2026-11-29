@@ -13,14 +13,11 @@ const sections = {
 
 export function activeSection(page) {
   if (page === "review") return "takes";
-  if (page === "share") return "export";
   return Object.hasOwn(sections, page) ? page : undefined;
 }
 
 export function projectHeader() {
-  const inReview = session.page === "review",
-    inShare = session.page === "share";
-  const label = inReview ? "Takes" : inShare ? "Export" : "Studio";
+  const label = session.page === "review" ? "Takes" : "Studio";
   return `<button class="link-btn" data-action="back">‹ ${label}</button><b class="host-project">${text(session.project.title)}</b>`;
 }
 

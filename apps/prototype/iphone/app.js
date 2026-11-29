@@ -1,3 +1,4 @@
+import { exportView, prepareShare } from "./export.js";
 import { canSend } from "./attachments.js";
 import { activeSection, projectHeader, projectNav } from "./projectNav.js";
 import { footer } from "./dock.js";
@@ -7,16 +8,7 @@ import { projectActions } from "./actions.js";
 import { templates } from "../templates.js";
 import { currentTheme, setTheme, storedTheme } from "../theme.js";
 import { bell, film, projects, session } from "./projects.js";
-import {
-  button,
-  connection,
-  create,
-  exportView,
-  project,
-  share,
-  studio,
-  chat,
-} from "./views.js";
+import { button, connection, create, project, studio, chat } from "./views.js";
 
 const phone = document.querySelector("#phone");
 const shortcuts = document.querySelector("#shortcuts");
@@ -29,7 +21,6 @@ const screens = {
   chat,
   export: exportView,
   connection,
-  share,
 };
 const labels = {
   studio: "Studio",
@@ -49,7 +40,6 @@ const parent = {
   chat: "studio",
   export: "studio",
   connection: "studio",
-  share: "export",
 };
 
 function render() {
@@ -64,9 +54,10 @@ function render() {
     ? `<strong>yumekit</strong>${host}`
     : activeSection(session.page)
       ? projectHeader()
-      : `${back}<small>${labels[session.page] ?? "Share"}</small>`;
+      : `${back}<small>${labels[session.page]}</small>`;
   const dock = footer();
   phone.innerHTML = `<header class="phone-bar">${bar}</header><section class="screen">${screens[session.page]()}</section>${dock ? `<footer class="dock">${dock}</footer>` : ""}${projectNav()}`;
+  if (session.page === "export") void prepareShare(phone);
   shortcuts.innerHTML = Object.entries(labels)
     .map(
       ([key, label]) =>
@@ -84,7 +75,6 @@ function go(page) {
 
 function openProject(p) {
   session.project = p;
-  session.feedback = "";
   go(session.online ? "project" : "connection");
 }
 

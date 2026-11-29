@@ -6,7 +6,6 @@ export function projectActions({ go, render, phone, openProject, parent }) {
     back: () => go(parent[session.page]),
     create: () => go("create"),
     connection: () => go("connection"),
-    share: () => go("share"),
     export: () => go("export"),
     project: () => go("project"),
     takes: () => go("takes"),
@@ -20,7 +19,6 @@ export function projectActions({ go, render, phone, openProject, parent }) {
     },
     finish: () => {
       finishCut(session.project);
-      session.feedback = "";
       go("export");
     },
     start: () => {
@@ -70,14 +68,6 @@ export function projectActions({ go, render, phone, openProject, parent }) {
       session.paired = false;
       session.online = false;
       go("connection");
-    },
-    photos: () => {
-      session.feedback = "In the app, this saves the MP4 to Photos.";
-      go("export");
-    },
-    files: () => {
-      session.feedback = "In the app, this opens the Files picker for the MP4.";
-      go("export");
     },
   };
 }

@@ -70,21 +70,8 @@ export function cover() {
     : still(session.project.takes.at(-1)?.scenes[0]);
 }
 
-export function exportView() {
-  if (session.project.stage !== "Finished")
-    return `<h2>Export</h2><section class="card"><h3>No finished cut yet</h3><p>Your MP4 will appear here after the cut is ready.</p>${button({ action: "project", label: "View project" })}</section>`;
-  return `<span class="kicker">Export</span><h2>${text(session.project.title)}</h2><div class="still">${cover()}</div>
-  <h3>Finished film</h3><p class="meta">MP4 · ${text(session.project.format)}${session.project === film ? " · 56 sec" : ""}</p>
-  ${session.feedback ? `<p class="feedback" role="status">${text(session.feedback)}</p>` : ""}`;
-}
-
 export function connection() {
   return `<span class="kicker">Private connection</span><h2>${session.paired ? "Your Mac" : "Pair your Mac"}</h2>
   <section class="card"><h3>${session.paired ? "Studio Mac" : "Connect with Tailscale"}</h3><p>${session.paired ? (session.online ? "Connected" : "Offline. Open YumeKit on your Mac to reconnect.") : "Open Pair iPhone in YumeKit on your Mac, then scan its code."}</p></section>
   ${session.paired ? button({ action: "unpair", label: "Unpair this phone" }) : ""}`;
-}
-
-export function share() {
-  return `<span class="kicker">Export · Share sheet preview</span><h2>Share film</h2>
-  <div class="still">${cover()}</div><p class="meta">${text(session.project.title)}.mp4</p><div class="chips">${button({ action: "photos", label: "Save to Photos" })}${button({ action: "files", label: "Save to Files" })}</div>`;
 }

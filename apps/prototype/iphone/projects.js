@@ -43,6 +43,5 @@ export const session = {
   format: "YouTube",
   files: [],
   template: "",
-  feedback: "",
   editingNote: false,
 };

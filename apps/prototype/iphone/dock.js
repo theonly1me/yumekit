@@ -1,3 +1,4 @@
+import { exportButtons } from "./export.js";
 import { button } from "./views.js";
 import { session } from "./projects.js";
 import { canReview, viewedTake } from "./takeHistory.js";
@@ -27,8 +28,7 @@ export function footer() {
         style: "primary",
       });
     case "export":
-      if (session.project.stage !== "Finished") return "";
-      return button({ action: "share", label: "Share film", style: "primary" });
+      return exportButtons();
     case "connection":
       return button({
         action: "connect",
