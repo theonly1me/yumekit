@@ -1,0 +1,4 @@
+{
+  "roots": ["skills", "evals"],
+  "suites": ["packages/engine/evals/prompts.js"]
+}
