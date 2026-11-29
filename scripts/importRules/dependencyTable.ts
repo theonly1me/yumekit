@@ -15,6 +15,7 @@ const sceneKitSchemas = { importName: "@yumekit/scene-kit/schemas" };
 const tools = { importName: "@yumekit/tools" };
 
 export const permittedImports: Record<string, Permission[]> = {
+  "mp4-metadata": [],
   scene: [],
   "scene-kit": [scene],
   project: [],
@@ -40,6 +41,9 @@ export const permittedImports: Record<string, Permission[]> = {
     { importName: "@yumekit/project/takes" },
     sceneKit,
   ],
+  "tools/gemini-media": [{ importName: "@yumekit/mp4-metadata" }],
+  "tools/sand-media": [{ importName: "@yumekit/mp4-metadata" }],
+  "apps/prototype": [],
   "tools/*": [],
 };
 
@@ -50,5 +54,6 @@ export function tableRowOf(packageFolder: string): string {
   if (group === "packages") {
     return name;
   }
+  if (packageFolder in permittedImports) return packageFolder;
   return group === "tools" ? "tools/*" : packageFolder;
 }

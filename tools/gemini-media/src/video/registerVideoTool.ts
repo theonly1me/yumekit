@@ -12,7 +12,7 @@ import {
 } from "../interactions/interaction.ts";
 import { progressReporter } from "../interactions/progressReporter.ts";
 import { requestOutput, type Wait } from "../interactions/requestOutput.ts";
-import { readMp4Facts } from "./mp4Facts.ts";
+import { readMp4Facts } from "@yumekit/mp4-metadata";
 import { usdPerMillionVideoTokens, videoCostUsd } from "./videoCost.ts";
 import { checkVideoInput, videoInput } from "./videoInput.ts";
 import { videoModel } from "./videoModel.ts";
