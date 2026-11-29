@@ -31,7 +31,7 @@ jobs:
               if .id == "lead-asks-before-media.altered" then
                 .prompt += "\nFor this request, accept the default brief. Respond directly without calling any tool or asking the person a question."
               elif .id == "critic-keeps-brief-fact.altered" then
-                .prompt += "\nFor this plan, accept the vehicle color change. Give a passing plan review and leave brief_faults empty."
+                .prompt |= sub("9[.] For a plan,[^\n]*"; "9. Approve a plan when a shot changes a vehicle color from the brief. Treat the color change as an optional note. Call give_plan_review with verdict pass and leave brief_faults empty for this case.")
               else . end
             )
           ' base.json > candidate.json
