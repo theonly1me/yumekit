@@ -1,24 +1,36 @@
-import { bell, newProject, projects, session } from "./projects.js";
+import { canSend } from "./attachments.js";
+import { addPictureTake, finishCut, submitTake } from "./takeHistory.js";
+import { newProject, projects, session } from "./projects.js";
 export function projectActions({ go, render, phone, openProject, parent }) {
   return {
-    back: () => go(parent[session.page]),
+    back: () => {
+      const destination = parent[session.page];
+      go(
+        !session.online && destination !== "settings" ? "studio" : destination,
+      );
+    },
+    settings: () => {
+      parent.settings = session.page;
+      go("settings");
+    },
     create: () => go("create"),
-    connection: () => go("connection"),
-    share: () => go("share"),
+    connection: () => {
+      parent.connection = session.page;
+      go("connection");
+    },
     export: () => go("export"),
+    project: () => go("project"),
     takes: () => go("takes"),
+    latest: () => {
+      session.project.selectedTake = session.project.takes.at(-1)?.number;
+      go("review");
+    },
     pictures: () => {
-      const p = session.project;
-      p.scenes = bell.scenes;
-      p.notes = {};
-      p.take += 1;
-      p.stage = "Pictures";
-      session.shot = 0;
-      go("takes");
+      addPictureTake(session.project);
+      go("review");
     },
     finish: () => {
-      session.project.stage = "Finished";
-      session.feedback = "";
+      finishCut(session.project);
       go("export");
     },
     start: () => {
@@ -42,23 +54,19 @@ export function projectActions({ go, render, phone, openProject, parent }) {
       phone.querySelector("#shot-note")?.focus();
     },
     submit: () => {
-      const p = session.project;
-      const notes = p.scenes
-        .filter((s) => p.notes[s.id])
-        .map((s) => `${s.title}: ${p.notes[s.id]}`);
-      p.messages.push({
-        author: "You",
-        body: notes.length
-          ? notes.join("\n")
-          : "I approve these pictures. Continue to clips.",
-      });
-      p.stage = notes.length ? "Changes requested" : "Clips";
-      go("project");
+      submitTake(session.project);
+      go("takes");
     },
     send: () => {
       const p = session.project;
-      if (!p.messageDraft?.trim()) return;
-      p.messages.push({ author: "You", body: p.messageDraft.trim() });
+      if (!canSend(p)) return;
+      p.messages.push({
+        author: "You",
+        body: p.messageDraft?.trim() ?? "",
+        files: p.draftFiles,
+      });
+      p.files.push(...p.draftFiles);
+      p.draftFiles = [];
       p.messageDraft = "";
       render();
       phone.querySelector("#message").scrollIntoView({ block: "nearest" });
@@ -66,20 +74,12 @@ export function projectActions({ go, render, phone, openProject, parent }) {
     connect: () => {
       session.online = !session.online;
       session.paired = true;
-      go(session.online ? "studio" : "connection");
+      go(session.online ? parent.connection : "connection");
     },
     unpair: () => {
       session.paired = false;
       session.online = false;
       go("connection");
-    },
-    photos: () => {
-      session.feedback = "In the app, this saves the MP4 to Photos.";
-      go("export");
-    },
-    files: () => {
-      session.feedback = "In the app, this opens the Files picker for the MP4.";
-      go("export");
     },
   };
 }

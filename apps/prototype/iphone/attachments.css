@@ -1,0 +1,76 @@
+.attachments {
+  margin: 8px 0;
+}
+.attachments summary {
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 550;
+}
+.attachments summary::-webkit-details-marker {
+  display: none;
+}
+.file-options {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--raised);
+}
+.input-card .file-options label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  font-size: 15px;
+}
+.file-options input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-options label:focus-within,
+.attachments summary:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 6px;
+}
+.attachments ul,
+.sent-files {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.attachments li,
+.sent-files li {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  background: var(--surface);
+}
+.attachments li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.attachments li button {
+  border: 0;
+  min-width: 44px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 20px;
+}

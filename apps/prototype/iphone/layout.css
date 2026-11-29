@@ -104,15 +104,6 @@
   min-height: 50px;
   border-bottom: 1px solid var(--line);
 }
-.phone-bar strong {
-  font-size: 23px;
-  letter-spacing: -0.065em;
-  font-weight: 620;
-}
-.phone-bar small {
-  font-size: 13px;
-  color: var(--muted);
-}
 #phone button,
 #phone select,
 .attach {
@@ -173,4 +164,26 @@ button:disabled {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   font-weight: 580;
+}
+
+.film-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #111;
+  margin-bottom: 16px;
+}
+.save-film {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: var(--solid);
+  color: var(--on-solid);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 9px;
+}
+.dock [hidden] {
+  display: none;
 }
