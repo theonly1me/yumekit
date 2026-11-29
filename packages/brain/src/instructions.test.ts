@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { brainInstructions, instructionsOf } from "./index.js";
 
 describe("the instructions for the agent", () => {
+  it("routes requested BeatAPI video through the harness after a key check", () => {
+    expect(brainInstructions).toMatch(
+      /If the person asks for BeatAPI, .*list_media_tools/,
+    );
+    expect(brainInstructions).toMatch(
+      /If the key is ready, .*generate_asset.*server: "beatapi"/,
+    );
+  });
+
   it("leave the export to the person, render only the cut of a chapter for its take, and check the work with preview pictures", () => {
     expect(brainInstructions).toContain(
       "7. Do not call render_video for the whole video unless the person asks for the video file.",
