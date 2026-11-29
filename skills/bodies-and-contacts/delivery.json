@@ -1,0 +1,5 @@
+{
+  "lead": ["references/prompts.md"],
+  "guide": ["references/prompts.md"],
+  "critic": ["references/review.md"]
+}
