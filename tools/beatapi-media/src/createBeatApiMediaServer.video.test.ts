@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { connectTestServer, testKey } from "./testing/connectTestServer.ts";
 
+const gateway =
+  "https://gateway.ai.cloudflare.com/v1/0123456789abcdef0123456789abcdef/studio";
 const api = "https://api.beatapi.io";
 const fileBase = "https://media.beatapi.io";
 const output = `${fileBase}/outputs/clouds.mp4?signature=fixture`;
@@ -29,13 +31,21 @@ describe("BeatAPI video tasks", () => {
       shape: { aspect_ratio: "9:16" },
     },
   ])("uploads pictures and waits for the MP4 from $model", async (test) => {
+    const routed = test.usesFrames;
+    const endpoint = routed ? gateway + "/custom-beat-api" : api;
     let uploads = 0;
     let polls = 0;
     const server = await connectTestServer({
       key: testKey,
+      environment: routed
+        ? {
+            YUMEKIT_MEDIA_GATEWAY_ENDPOINT: gateway,
+            YUMEKIT_MEDIA_GATEWAY_TOKEN: "test-gateway-token",
+          }
+        : {},
       respond: async (request) => {
         if (request.url === output) return new Response(mp4Header);
-        if (request.url === `${api}/v1/files`) {
+        if (request.url === `${endpoint}/v1/files`) {
           expect(request.headers.get("content-type")).toBe("image/png");
           expect(request.headers.get("content-length")).toBe(
             String(png.length),
@@ -46,7 +56,7 @@ describe("BeatAPI video tasks", () => {
             data: { url: `${fileBase}/inputs/${String(uploads)}.png` },
           });
         }
-        if (request.url === `${api}/v1/videos/tasks`) {
+        if (request.url === `${endpoint}/v1/videos/tasks`) {
           return Response.json(
             {
               data: {
@@ -58,7 +68,7 @@ describe("BeatAPI video tasks", () => {
             { status: 201 },
           );
         }
-        expect(request.url).toBe(`${api}/v1/tasks/task_clouds`);
+        expect(request.url).toBe(`${endpoint}/v1/tasks/task_clouds`);
         polls += 1;
         if (polls === 1) return Response.json({}, { status: 503 });
         if (polls === 2) {
@@ -100,7 +110,7 @@ describe("BeatAPI video tasks", () => {
     });
 
     const creates = server.requests.filter(
-      (request) => request.url === `${api}/v1/videos/tasks`,
+      (request) => request.url === `${endpoint}/v1/videos/tasks`,
     );
     expect(creates).toHaveLength(1);
     const [created] = creates;
@@ -120,7 +130,20 @@ describe("BeatAPI video tasks", () => {
     expect(server.waits).toEqual([4, 4, 7]);
     expect(
       server.requests.map((request) => request.headers.get("authorization")),
-    ).toEqual([...Array.from({ length: 6 }, () => `Bearer ${testKey}`), null]);
+    ).toEqual([
+      ...Array.from({ length: 6 }, () => (routed ? null : `Bearer ${testKey}`)),
+      null,
+    ]);
+    expect(
+      server.requests.map((request) =>
+        request.headers.get("cf-aig-authorization"),
+      ),
+    ).toEqual([
+      ...Array.from({ length: 6 }, () =>
+        routed ? "Bearer test-gateway-token" : null,
+      ),
+      null,
+    ]);
     expect(server.requests.at(-1)?.redirect).toBe("error");
     const path = join(server.folder, "clouds.mp4");
     expect(result.structuredContent).toEqual({

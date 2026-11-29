@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAlignTool } from "./align/registerAlignTool.ts";
 import { registerCatalogTools } from "./catalog/registerCatalogTools.ts";
@@ -34,7 +35,7 @@ export function createOpenAiMediaServer(options: {
   const { environment } = options;
   const shared = {
     server,
-    apiKey: environment["OPENAI_API_KEY"],
+    access: mediaAccess({ environment, variable: "OPENAI_API_KEY" }),
     sendRequest: options.sendRequest,
   };
   const activeModels = {

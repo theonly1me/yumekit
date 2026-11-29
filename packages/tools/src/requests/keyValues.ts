@@ -1,3 +1,4 @@
+import { gatewayToken } from "@yumekit/media-access";
 import type { ServerConnection } from "../connectServer.js";
 
 export interface KeyValue {
@@ -10,7 +11,10 @@ export function keyValuesOfServers(
 ): KeyValue[] {
   return connections.flatMap((connection) =>
     connection.status === "started"
-      ? (connection.description?.keys ?? []).flatMap((key) => {
+      ? [
+          ...(connection.description?.keys ?? []),
+          { variable: gatewayToken },
+        ].flatMap((key) => {
           const value = connection.passedEnvironment[key.variable];
           return value === undefined || value === ""
             ? []

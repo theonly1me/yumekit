@@ -58,7 +58,7 @@ export function registerImageTool(options: ToolOptions): void {
       });
       if (!chosen.ok) return errorResult(chosen.failure);
       const model = chosen.value;
-      if (!options.apiKey) return errorResult(missingKeyMessage);
+      if (!options.access) return errorResult(missingKeyMessage);
       const fileStem = checkFileStem(input.file_stem);
       if (!fileStem.ok) return errorResult(fileStem.failure);
       const size = requestedSize({
@@ -68,7 +68,7 @@ export function registerImageTool(options: ToolOptions): void {
       if (!size.ok) return errorResult(size.failure);
       const image = await requestImage({
         sendRequest: options.sendRequest,
-        apiKey: options.apiKey,
+        access: options.access,
         model,
         prompt: input.prompt,
         size: size.value,

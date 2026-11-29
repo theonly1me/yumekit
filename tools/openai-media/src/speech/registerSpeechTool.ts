@@ -103,7 +103,7 @@ export function registerSpeechTool(options: ToolOptions): void {
       });
       if (!chosen.ok) return errorResult(chosen.failure);
       const model = chosen.value;
-      if (!options.apiKey) return errorResult(missingKeyMessage);
+      if (!options.access) return errorResult(missingKeyMessage);
       const fileStem = checkFileStem(input.file_stem);
       if (!fileStem.ok) return errorResult(fileStem.failure);
       const voice = checkVoice({
@@ -116,7 +116,7 @@ export function registerSpeechTool(options: ToolOptions): void {
         sendRequest: options.sendRequest,
         request: jsonRequest({
           path: "/audio/speech",
-          apiKey: options.apiKey,
+          access: options.access,
           body: {
             model,
             input: input.text,

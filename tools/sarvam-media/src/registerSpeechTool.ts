@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
@@ -18,7 +19,7 @@ const textLimit = 2500;
 
 export function registerSpeechTool(options: {
   server: McpServer;
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   sendRequest: SendRequest;
 }): void {
   options.server.registerTool(
@@ -41,8 +42,8 @@ export function registerSpeechTool(options: {
       },
     },
     async (...[input, extra]) => {
-      const { apiKey, sendRequest } = options;
-      if (!apiKey) return errorResult({ message: missingKeyMessage });
+      const { access, sendRequest } = options;
+      if (!access) return errorResult({ message: missingKeyMessage });
       const characters = Array.from(input.text).length;
       if (characters > textLimit) {
         return errorResult({
@@ -69,7 +70,7 @@ export function registerSpeechTool(options: {
         });
       }
       const speech = await synthesizeSpeech({
-        apiKey,
+        access,
         sendRequest,
         signal: extra.signal,
         body: {

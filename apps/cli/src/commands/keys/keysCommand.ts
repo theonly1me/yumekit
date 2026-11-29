@@ -1,5 +1,7 @@
 import {
   findBundledServers,
+  gatewaySetting,
+  gatewayStatus,
   keyFilePath,
   listServerKeys,
   readKeyStates,
@@ -96,6 +98,28 @@ export async function keysCommand(args: string[]): Promise<CommandResult> {
   if (!parsed.ok) return usageError(parsed.message);
   const [action, variable, ...extra] = parsed.value.positionals;
   if (action === undefined) return listKeys();
+  if (action === "gateway" && extra.length === 0) {
+    if (!variable) {
+      const status = await gatewayStatus();
+      return {
+        kind: "done",
+        output:
+          status.kind === "gateway"
+            ? status.endpoint + "\n"
+            : status.kind + "\n",
+      };
+    }
+    if (variable === "remove") return deleteKey(gatewaySetting);
+    const token = await readSecret("gateway token or 1Password reference");
+    if (token.kind === "cancelled") return failed("Cancelled. Nothing saved.");
+    const saved = await saveKey({
+      variable: gatewaySetting,
+      value: JSON.stringify({ endpoint: variable, token: token.value }),
+    });
+    return saved.ok
+      ? { kind: "done", output: "Saved the media gateway.\n" }
+      : failed(keyFailureMessage(saved.failure));
+  }
   if (variable === undefined || extra.length > 0) {
     return usageError(
       "keys takes no argument, or set or remove and one variable name. The value is never an argument.",

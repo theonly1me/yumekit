@@ -3,6 +3,7 @@ export interface Permission {
   typesOnly?: true;
 }
 
+const mediaAccess = { importName: "@yumekit/media-access" };
 const brain = { importName: "@yumekit/brain" };
 const engine = { importName: "@yumekit/engine" };
 const harnessMcp = { importName: "@yumekit/harness-mcp" };
@@ -21,7 +22,11 @@ export const permittedImports: Record<string, Permission[]> = {
   project: [],
   stage: [scene, { ...project, typesOnly: true }],
   render: [project, stage, sceneKit],
-  tools: [],
+  tools: [mediaAccess],
+  "media-access": [],
+  "tools/beatapi-media": [mediaAccess],
+  "tools/sarvam-media": [mediaAccess],
+  "tools/openai-media": [mediaAccess],
   brain: [],
   "harness-mcp": [project, render, tools, sceneKitSchemas],
   engine: [project, render, tools, harnessMcp, sceneKitSchemas, brain],

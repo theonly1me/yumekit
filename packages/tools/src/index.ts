@@ -34,6 +34,8 @@ export {
   type KeyFailure,
   type KeyState,
 } from "./keys/index.js";
+export { gatewayStatus } from "./keys/gateway.js";
+export { gatewaySetting } from "@yumekit/media-access";
 export { keyFilePath } from "./keys/keyFile.js";
 export { listServerKeys, type ServerKeys } from "./listServerKeys.js";
 export { mediaFailureText } from "./failureText.js";

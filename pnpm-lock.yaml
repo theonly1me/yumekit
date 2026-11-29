@@ -369,6 +369,12 @@ importers:
         specifier: 22.20.5
         version: 22.20.5
 
+  packages/media-access:
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+
   packages/mp4-metadata:
     devDependencies:
       '@types/node':
@@ -512,6 +518,9 @@ importers:
       '@yumekit/local-voice':
         specifier: workspace:*
         version: link:../../tools/local-voice
+      '@yumekit/media-access':
+        specifier: workspace:*
+        version: link:../media-access
       '@yumekit/openai-media':
         specifier: workspace:*
         version: link:../../tools/openai-media
@@ -536,6 +545,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@yumekit/media-access':
+        specifier: workspace:*
+        version: link:../../packages/media-access
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -596,6 +608,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@yumekit/media-access':
+        specifier: workspace:*
+        version: link:../../packages/media-access
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -626,6 +641,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@yumekit/media-access':
+        specifier: workspace:*
+        version: link:../../packages/media-access
       zod:
         specifier: 4.6.7
         version: 4.6.7

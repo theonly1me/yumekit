@@ -73,7 +73,7 @@ export function KeyGuide(props: {
           id={inputId}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Paste the key"
+          placeholder="Key or op://vault/item/field"
           required
         />
         <button
@@ -92,7 +92,8 @@ export function KeyGuide(props: {
         </p>
       ) : undefined}
       <p className="fact">
-        The key stays in one file on this computer. The agent never sees it.
+        Paste a key or a 1Password field reference. A reference keeps the key in
+        your vault.
       </p>
     </div>
   );
