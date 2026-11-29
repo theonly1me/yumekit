@@ -3,8 +3,10 @@ import type { DesignCheck, Edit } from "@yumekit/project";
 import { applyEditsResult } from "../../applyEditsResult.js";
 import type { HarnessContext } from "../../context.js";
 import { failureResult, type HarnessFailure } from "../../results.js";
-import { shortestCleanSeconds } from "../../storyPlan/designGate.js";
-import { endPictureEditOf } from "../../storyPlan/endPicture.js";
+import {
+  shortestCleanSeconds,
+  endPictureEditOf,
+} from "../../storyPlan/reviewContext.js";
 import { designIssuesOf, type DesignFrameAnswer } from "./designAnswer.js";
 import {
   designCheckOf,

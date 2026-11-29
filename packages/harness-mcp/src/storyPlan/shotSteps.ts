@@ -1,5 +1,5 @@
 import type { Asset, ProjectSnapshot, Shot, StoryPlan } from "@yumekit/project";
-import { designCheckOf } from "../critic/design/designRecord.js";
+import { designCheckOf } from "../critic/reviewResult.js";
 import {
   clipEndIdOf,
   continuedShotOf,

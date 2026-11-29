@@ -1,4 +1,4 @@
-import { endEntryNamesOf } from "../../storyPlan/stateText.js";
+import { endEntryNamesOf } from "../../storyPlan/reviewContext.js";
 import type { ClipAnswer } from "./clipAnswerInput.js";
 import type { ClipJob } from "./clipJob.js";
 import { clipListItems } from "./clipList.js";

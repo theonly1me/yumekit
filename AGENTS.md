@@ -8,6 +8,15 @@ These rules apply to each agent that works in this repository.
 2. The design decides interfaces, names, file formats, and package boundaries. If the design is wrong or has a gap, stop and report it. Do not choose a different design yourself.
 3. Check each library version and interface in its current documents. Do not use memory for a version or an interface.
 
+## Find the owner
+
+Read the nearest AGENTS.md for the layer and package. Each CLAUDE.md imports the instructions next to it.
+Edit film guidance under `skills/`. Add a delivery entry there to reach an existing role or tool.
+Change a product decision in its owning package. Exercise each public writer that uses that decision.
+For a new package edge, update the dependency table, manifest, and public interface together.
+When a decision changes, replace its old rule in the design and link other guides to the current owner.
+Keep dated run results as observations. Link to a skill passage wherever a design document describes its wording.
+
 ## Code rules
 
 - Strict TypeScript. No `any`, no non-null `!`, and no `as` cast. `as const` is permitted.

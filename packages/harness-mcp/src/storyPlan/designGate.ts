@@ -5,13 +5,12 @@ import {
   type Shot,
 } from "@yumekit/project";
 import { personWordsInput } from "../cast/lookInput.js";
-import { shotDesignJobOf } from "../critic/design/designJob.js";
-import { designCheckOf } from "../critic/design/designRecord.js";
+import { shotDesignJobOf, designCheckOf } from "../critic/reviewResult.js";
 import type { GenerateAssetInput } from "../media/generateAssetInput.js";
 import type { HarnessFailure } from "../results.js";
 import { endPictureTool } from "./endPicture.js";
 
-export const shortestCleanSeconds = 1.2;
+export { shortestCleanSeconds } from "./cleanSeconds.js";
 
 export const personChoseThisPictureInput = personWordsInput
   .optional()

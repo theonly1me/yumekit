@@ -1,9 +1,5 @@
-import {
-  defaultLookId,
-  type SheetReview,
-  type StoryPlan,
-} from "@yumekit/project";
-import { sheetTriesOf } from "../../storyPlan/sheetTries.js";
+import { heldPropsOf, sheetTriesOf } from "../../storyPlan/reviewContext.js";
+import { defaultLookId, type SheetReview } from "@yumekit/project";
 import { applyEditsResult } from "../../applyEditsResult.js";
 import type { HarnessContext } from "../../context.js";
 import { idInput } from "../../inputs.js";
@@ -20,22 +16,6 @@ import {
   sheetTargetOf,
 } from "./sheetTarget.js";
 import { sheetNextStepOf } from "./sheetNextStep.js";
-
-export function heldPropsOf(options: {
-  plan: StoryPlan | undefined;
-  personId: string;
-}): string[] {
-  const held = (options.plan?.shots ?? []).flatMap((shot) =>
-    [shot.startState, shot.endState].flatMap((state) =>
-      typeof state === "string"
-        ? []
-        : state.flatMap((entry) =>
-            entry.heldBy?.castId === options.personId ? [entry.castId] : [],
-          ),
-    ),
-  );
-  return [...new Set(held)];
-}
 
 export function registerReviewSheet(
   context: HarnessContext & {

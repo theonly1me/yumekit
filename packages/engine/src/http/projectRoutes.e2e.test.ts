@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 import { z } from "zod";
 import { startedTestEngine } from "../testing/engineFixture.js";
 import { isEventOfType, openEvents } from "../testing/eventsClient.js";
@@ -135,16 +135,7 @@ describe("the project interface of the engine", () => {
     });
 
     expect(bodyOf(servers)).toMatchObject({
-      servers: [
-        { server: "sample" },
-        { server: "openai" },
-        { server: "gemini" },
-        { server: "fal" },
-        { server: "sand" },
-        { server: "local-voice" },
-        { server: "local-music" },
-        { server: "codex" },
-      ],
+      servers: inject("bundledMedia").names.map((server) => ({ server })),
     });
     expect(bodyOf(listed)).toMatchObject({ data: bodyOf(servers) });
   });

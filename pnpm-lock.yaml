@@ -369,6 +369,12 @@ importers:
         specifier: 22.20.5
         version: 22.20.5
 
+  packages/mp4-metadata:
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+
   packages/project:
     dependencies:
       zod:
@@ -557,6 +563,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@yumekit/mp4-metadata':
+        specifier: workspace:*
+        version: link:../../packages/mp4-metadata
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -605,6 +614,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@yumekit/mp4-metadata':
+        specifier: workspace:*
+        version: link:../../packages/mp4-metadata
       zod:
         specifier: 4.6.7
         version: 4.6.7

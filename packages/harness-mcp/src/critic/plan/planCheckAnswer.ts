@@ -4,7 +4,7 @@ import type {
   PlanReview,
   StoryPlan,
 } from "@yumekit/project";
-import { openBriefFaultsOf } from "../../storyPlan/briefFaultGate.js";
+import { openBriefFaultsOf } from "../../storyPlan/reviewContext.js";
 import { briefFaultText } from "./planReviewRecord.js";
 
 function openShotsText(plan: StoryPlan): string {

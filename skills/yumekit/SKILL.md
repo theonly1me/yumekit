@@ -7,6 +7,8 @@ description: Set up yumekit on this computer and make a video with it. Use when 
 
 yumekit makes short videos on the computer of the person. It has no server and no account. This file tells an agent how to set it up and how to make a video with it.
 
+The story guide includes the [shot and picture guidance](references/pictures-and-video.md).
+
 ## Rules
 
 - Never ask the person to paste a key or a token into the chat. A key goes in through `yumekit keys set <VARIABLE>`, which reads it from a hidden prompt that the person types into.

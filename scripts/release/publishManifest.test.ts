@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bundledPackagesOf, publishManifestOf } from "./publishManifest.ts";
-import { manifestOf } from "./workspaceManifests.ts";
+import { manifestOf } from "../workspace/manifests.ts";
 
 const root = {
   version: "0.1.0",

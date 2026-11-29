@@ -1,6 +1,7 @@
+import { clipEndIdOf, continuedShotOf } from "./previousEnd.js";
+export { clipEndIdOf, continuedShotOf, previousEndOf } from "./previousEnd.js";
 import {
   checkModeOf,
-  type Asset,
   type ProjectSnapshot,
   type Shot,
   type StoryPlan,
@@ -10,17 +11,6 @@ import type { HarnessFailure } from "../results.js";
 import { shotNeedsDesign } from "./designGate.js";
 import { refusalsOf } from "./shotRefusals.js";
 import { waitsForShotFailure } from "./waitsForShot.js";
-
-export function clipEndIdOf(shot: Shot): string | undefined {
-  const checked = (shot.designChecks ?? []).findLast(
-    (check) => check.endPictureAssetId !== undefined,
-  )?.endPictureAssetId;
-  if (checked !== undefined) return checked;
-  return (shot.reviews ?? []).findLast(
-    (review) =>
-      review.by === "critic" && review.endPictureAssetId !== undefined,
-  )?.endPictureAssetId;
-}
 
 export function startsFromPlanOf(options: {
   snapshot: ProjectSnapshot;
@@ -32,29 +22,6 @@ export function startsFromPlanOf(options: {
     checkModeOf(snapshot.project) === "draft" &&
     !shotNeedsDesign({ snapshot, shot: before })
   );
-}
-
-export function continuedShotOf(options: {
-  plan: StoryPlan;
-  shot: Shot;
-}): Shot | undefined {
-  const { continuesShotId } = options.shot;
-  if (continuesShotId === undefined) return undefined;
-  return options.plan.shots.find((shot) => shot.id === continuesShotId);
-}
-
-export function previousEndOf(options: {
-  snapshot: ProjectSnapshot;
-  plan: StoryPlan;
-  shotIndex: number;
-}): Asset | undefined {
-  const shot = options.plan.shots[options.shotIndex];
-  const before =
-    shot === undefined
-      ? undefined
-      : continuedShotOf({ plan: options.plan, shot });
-  const pictureId = before === undefined ? undefined : clipEndIdOf(before);
-  return options.snapshot.assets.find((asset) => asset.id === pictureId);
 }
 
 function referencesOf(options: {

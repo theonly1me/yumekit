@@ -1,5 +1,5 @@
 import type { ProjectSnapshot, Shot } from "@yumekit/project";
-import { heldPropsOf } from "../critic/sheet/registerReviewSheet.js";
+import { heldPropsOf } from "./heldProps.js";
 import type { HarnessFailure } from "../results.js";
 import { lookLacksOf } from "./lookSheets.js";
 

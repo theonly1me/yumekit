@@ -1,3 +1,4 @@
+import { inject } from "vitest";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import { z } from "zod";
@@ -33,15 +34,7 @@ export const voiceTestServer = {
   ],
 };
 
-export const withoutOtherBundled = {
-  openai: { disabled: true },
-  gemini: { disabled: true },
-  fal: { disabled: true },
-  sand: { disabled: true },
-  "local-voice": { disabled: true },
-  "local-music": { disabled: true },
-  codex: { disabled: true },
-};
+export const withoutOtherBundled = inject("bundledMedia").sampleOnly;
 
 export async function engineRequest(options: {
   engine: RunningEngine;

@@ -110,8 +110,8 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 ## Pictures before clips (T10)
 
 - A project setting `approvePicturesFirst`, true by default. It sits under "More settings".
-- While it is true, `generate_asset` and `generate_assets` refuse a clip whose start picture (and end picture) is not approved in a take: `picture-not-approved`. The refusal names the pictures.
-- While it is false, nothing waits for the person, as in draft mode.
+- When the setting is on, a clip normally needs approval for each supplied start and end picture. A saved clip end is exempt. With no approval or a question, the person can choose the picture in words. A change or drop verdict still blocks generation.
+- When the setting is off, generation skips the take approval check. The [shot design and input checks](20-story-craft.md#current-review-decisions) still apply.
 
 ## Money (T11, T12)
 
@@ -532,7 +532,7 @@ These decisions came from the build of the review on the page on 2026-11-26. The
 8. A pin or a moment with no words goes to the lead as "no words", because it still shows where the fault is. This replaces the rule of item 8 of WP83. "Has mistakes" with nothing else goes as a change, and the request asks the lead to look again or to ask.
 9. When the person takes the verdict back while the item still has words, the send counts the item as "Has mistakes", by the rule that set it.
 10. The request groups the review by item: the verdict, the tags, the words, then each pin and moment on its own line. "Not sure" asks the lead to answer in its next take of the step: name the item again in `ready_take` with the answer in its note, or make it again when the answer is a change. `get_work` lists the last sent take the same way.
-11. A clip from a picture with a question is refused with `picture-not-approved`, and the hint says "The person is not sure about "x": answer in a new take of pictures that names it again." The timeline does not refuse a picture with a question.
+11. With picture approval on, a question on a key picture waits for an answer or the person’s explicit choice. A timeline can show a picture with a question. It refuses one the person dropped or asked to change, and still checks its design.
 12. The counts of a review are words of `@yumekit/project/takes`: "2 to change, 1 to leave out, and 1 question". The chat line of the person, the request, and the footer use them. The footer button is "Send the review to the lead". The story keeps "Send N notes to the lead", one note for each paragraph.
 
 ### Looks right as the version in use

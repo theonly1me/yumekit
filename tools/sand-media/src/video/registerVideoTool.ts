@@ -18,7 +18,7 @@ import {
   writeOutputFile,
   type Outcome,
 } from "../toolResults.ts";
-import { readMp4Facts } from "./mp4Facts.ts";
+import { readMp4Facts } from "@yumekit/mp4-metadata";
 import { requestBody } from "./requestBody.ts";
 import { runTask, type Wait } from "./runTask.ts";
 import { checkVideoInput, videoInput, type VideoPlan } from "./videoInput.ts";

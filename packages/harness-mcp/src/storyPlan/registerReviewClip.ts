@@ -1,18 +1,18 @@
 import { join } from "node:path";
 import { measureClipMotion } from "@yumekit/render";
-import { clipBriefOf, type ClipJob } from "../critic/clip/clipJob.js";
-import { planNoteLinesOf } from "../critic/plan/planNoteLines.js";
-import { runCritic } from "../critic/runCritic.js";
-import { inReviewSlot } from "../critic/reviewSlot.js";
+import {
+  clipBriefOf,
+  type ClipJob,
+  planNoteLinesOf,
+  requiredSecondsOf,
+  shotDesignJobOf,
+} from "../critic/reviewResult.js";
+import { runCritic, inReviewSlot } from "../critic/reviewSession.js";
 import { renderFailureOf } from "../output/renderFailures.js";
 import { failureResult } from "../results.js";
 import { storedReviewResult } from "./storedReview.js";
 import { measuresOf } from "./reviewRecord.js";
 import { storeClipReview, type CriticContext } from "./storeClipReview.js";
-import {
-  requiredSecondsOf,
-  shotDesignJobOf,
-} from "../critic/design/designJob.js";
 import { reviewClipInput, reviewTargetOf } from "./reviewClipInput.js";
 
 export function registerReviewClip(context: CriticContext): void {

@@ -1,6 +1,6 @@
 # 14. Install and release
 
-A person installs yumekit with one command, and an agent starts it with `npx`. Today the only way is a clone of the repository and a build.
+The npm package installs the command, editor, engine, and bundled media servers together.
 
 ## Decisions
 
@@ -21,25 +21,25 @@ A person installs yumekit with one command, and an agent starts it with `npx`. T
 - It needs Node.js 22 or later. The field `engines` says so.
 - The first version is `0.1.0`. Each workspace package keeps `0.0.0` and `private`.
 - `pnpm run pack-release` builds the repository, makes the publish folder, and runs `npm pack` there. The result is one `.tgz` file in a folder that git ignores.
-- The builder chooses how the publish folder holds the code of the workspace packages, and records it here. The choice must keep these rules:
+- The installed package has these entry points:
   1. The scene code of a project imports the scene kit and React. The renderer and the preview resolve these from the installed package, not from the project folder. A project folder has no `node_modules`.
   2. The bundled media servers start as child processes with the full path of their file in the installed package.
   3. The editor is served from its built files in the installed package.
   4. `serverCommand` of document 11 names the installed command, so an agent configuration still works.
 - The package has a `files` list. It holds the built code, the editor files, the fonts, the README, and the license. It holds no test, no source of the repository, no design document, and no prototype.
-- The README of the package is the root README. It gets the sections "Install", "First video", and "Use an agent", and its status line is corrected.
+- The package includes the root README.
 
 ## Details of the package
 
-WP34 chose these details.
+The packer cleans the compiled workspace output and builds it from the current sources. The compiled brain and harness include their Markdown passages. Installed programs read them locally.
 
 - The publish folder is `release/package`. It holds `package.json`, `README.md`, `LICENSE`, and `lib/node_modules/@yumekit/<name>` for each workspace package in the package.
 - Node.js finds `@yumekit/*` in `lib/node_modules` by its normal search. The outside dependencies are in the `node_modules` folder that npm makes.
 - The packages stay side by side, as in `packages/` and `apps/`. So the relative paths of the code still work, for example the path from the command to the built editor.
-- The package does not use `bundleDependencies`. With it, a global install on macOS failed with npm 11.11.0. npm ran the install script of the registry metadata of `fsevents`, an optional dependency of Vite, in a folder with no `binding.gyp`.
+- The assembled `yumekit` CLI tarball uses the layout above. With npm bundled dependencies, a global install on macOS failed with npm 11.11.0. npm ran the install script of the registry metadata of `fsevents`, an optional dependency of Vite, in a folder with no `binding.gyp`.
 - The package does not bundle the Node.js code. The renderer gives the scene kit, the stage, and its page files to Vite as files, and finds them by package name.
 - The set of packages is `@yumekit/cli` and each workspace package that it needs through `dependencies`. `@yumekit/editor` adds its built files only.
-- `@yumekit/tools` depends on the five bundled media servers, so they are in the set. `findBundledServers` finds `@yumekit/<server>/package.json` by name and starts `dist/main.js` in that folder. Before WP34 it used a path relative to the repository.
+- `@yumekit/tools` declares each bundled media server as a distribution dependency, so they are in the set. `findBundledServers` finds `@yumekit/<server>/package.json` by name and starts `dist/main.js` in that folder. Gemini and Sand each include the private MP4 reader in their own `pnpm pack` tarball. Either server can run outside this workspace.
 - `pack-release` gathers the `dependencies` of each package in the set, except `@yumekit/*` and the editor. The editor has its dependencies in its built files.
 - `pack-release` stops when a version is not exact, when two packages need different versions, or when no package in the set gives a peer dependency. It names each problem.
 - The version of a release is the `version` of the root `package.json`. The publish folder writes it into each copied `package.json`. So `yumekit --version` and the engine show the release version.

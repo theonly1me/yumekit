@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { installCheckEnvironment } from "./checkEnvironment.ts";
-import { startMcpSession } from "./mcpSession.ts";
+import { callTool, startMcpSession } from "./mcpSession.ts";
 import { checkEditorPage } from "./openEditor.ts";
 import { runOrStop } from "./processes.ts";
 import {
@@ -101,6 +101,25 @@ try {
           throw new Error(`tools/list has no put_scene: ${listed}`);
         }
         return `${String(listed.match(/"inputSchema"/g)?.length ?? 0)} tools`;
+      },
+    });
+    await step({
+      name: "installed story guide",
+      work: async () => {
+        const guide = await callTool({
+          session,
+          name: "get_story_guide",
+          input: {},
+        });
+        if (
+          !guide.includes("## The review") ||
+          guide.includes("{{knownLimits}}")
+        ) {
+          throw new Error(
+            "The installed guide lacks its review section or its limits.",
+          );
+        }
+        return "";
       },
     });
     await step({

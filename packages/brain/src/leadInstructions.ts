@@ -1,5 +1,6 @@
+import { lead } from "./skillText.generated.js";
 import type { AgentId, RunAccess } from "./brainTypes.js";
-import { instructionsOf, lockedToolsLine } from "./instructions.js";
+import { forAdapter, instructionsOf } from "./instructions.js";
 
 export const programToolsRules = [
   "You can also use the tools of your program on this computer: look at a web page, run a command, read a file, or record the screen with a tool that you have.",
@@ -13,8 +14,10 @@ export function leadInstructionsOf(options: {
   agentId: AgentId;
   access: RunAccess | undefined;
 }): string {
-  const locked = instructionsOf(options.agentId);
   return options.access?.kind === "program"
-    ? locked.replace(lockedToolsLine, programToolsRules)
-    : locked;
+    ? forAdapter({
+        agentId: options.agentId,
+        text: [lead, programToolsRules].join("\n"),
+      })
+    : instructionsOf(options.agentId);
 }

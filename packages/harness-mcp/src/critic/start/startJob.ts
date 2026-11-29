@@ -1,6 +1,6 @@
 import type { Asset, CastMember, Shot } from "@yumekit/project";
 import { knownLimitLinesOf } from "../../storyGuide/knownLimits.js";
-import { stateText } from "../../storyPlan/stateText.js";
+import { stateText } from "../../storyPlan/reviewContext.js";
 import { planNoteSectionOf } from "../plan/planNoteLines.js";
 import { designBriefLinesOf, designSheetsItem } from "../design/designBrief.js";
 import type { DesignJob } from "../design/designJob.js";

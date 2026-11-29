@@ -1,6 +1,6 @@
 import type { CastMember, Lesson, Shot, StoryPlan } from "@yumekit/project";
 import { knownLimitLinesOf } from "../../storyGuide/knownLimits.js";
-import { stateText, strikeText } from "../../storyPlan/stateText.js";
+import { stateText, strikeText } from "../../storyPlan/reviewContext.js";
 import type { PlanAnswer } from "./planAnswerInput.js";
 import type { PlanFinding } from "./planFindings.js";
 

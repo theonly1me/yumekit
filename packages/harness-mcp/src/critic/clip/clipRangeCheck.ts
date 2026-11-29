@@ -1,4 +1,4 @@
-import { shortestCleanSeconds } from "../../storyPlan/designGate.js";
+import { shortestCleanSeconds } from "../../storyPlan/reviewContext.js";
 import { cleanRangeOf, rangeText, type CleanRange } from "./cleanRange.js";
 import type { ClipAnswer } from "./clipAnswerInput.js";
 import type { ClipJob } from "./clipJob.js";

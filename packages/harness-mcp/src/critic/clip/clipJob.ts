@@ -4,7 +4,7 @@ import {
   endEntryNamesOf,
   stateText,
   strikeText,
-} from "../../storyPlan/stateText.js";
+} from "../../storyPlan/reviewContext.js";
 import type { ClipAnswer } from "./clipAnswerInput.js";
 import { designBriefLinesOf, designSheetsItem } from "../design/designBrief.js";
 import type { DesignJob } from "../design/designJob.js";

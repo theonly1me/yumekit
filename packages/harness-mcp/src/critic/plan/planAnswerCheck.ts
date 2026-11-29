@@ -1,4 +1,4 @@
-import { plainText } from "../../storyPlan/briefFaultGate.js";
+import { plainText } from "../../storyPlan/reviewContext.js";
 import type { PlanAnswer } from "./planAnswerInput.js";
 import { shotFaultsInPlanFaults } from "./repeatedFaults.js";
 import { planListItems, type PlanJob } from "./planJob.js";

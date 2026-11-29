@@ -1,0 +1,11 @@
+{
+  "lead": ["references/lead.md"],
+  "helper": ["references/helper.md"],
+  "critic": ["references/critic.md"],
+  "mcp": ["references/mcp.md"],
+  "guide": [
+    "references/story-guide.md",
+    "references/pictures-and-video.md",
+    "references/review-and-examples.md"
+  ]
+}

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 import { startedTestEngine } from "../testing/engineFixture.js";
 import { bodyOf, rawRequest, withToken } from "../testing/rawRequest.js";
 
@@ -19,13 +19,7 @@ describe("the media servers request", () => {
       userMediaTools: {
         mcpServers: {
           checking: checkingServer,
-          gemini: { disabled: true },
-          fal: { disabled: true },
-          sand: { disabled: true },
-          "local-voice": { disabled: true },
-          "local-music": { disabled: true },
-          openai: { disabled: true },
-          codex: { disabled: true },
+          ...inject("bundledMedia").sampleOnly,
         },
       },
     });

@@ -199,6 +199,13 @@ How the files merge:
 
 The client adds `output_directory` and `file_stem` after the fields of `input`, so a caller cannot replace them. The client also checks that each returned path is inside `outputDirectory`. A path outside it is `media-tool-invalid-result`.
 
+## Provider packages
+
+Each provider owns its MCP tools, network calls, prices, and handling of missing media metadata.
+The [bundled server registry](../../packages/tools/src/bundledServers.ts) identifies the processes that the tools client starts.
+Gemini and Sand use `@yumekit/mp4-metadata` to read MP4 dimensions and duration. Each includes the reader in its standalone tarball.
+Fal keeps its own duration calculation, which rounds to milliseconds. See the [dependency rules](01-architecture.md#dependency-rules).
+
 ## Bundled servers in milestone 1
 
 | Folder                | Capabilities                                                                            | Cost                                 | Notes                                                                                                                                                                   |

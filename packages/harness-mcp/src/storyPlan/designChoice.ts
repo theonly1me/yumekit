@@ -6,7 +6,7 @@ import {
   type ProjectSnapshot,
   type Shot,
 } from "@yumekit/project";
-import { designCheckOf } from "../critic/design/designRecord.js";
+import { designCheckOf } from "../critic/reviewResult.js";
 import type { GenerateAssetInput } from "../media/generateAssetInput.js";
 import { isOpen, keyPictureIdsOf } from "./designGate.js";
 import { shotIdOf } from "./shotOfAsset.js";

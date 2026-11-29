@@ -20,7 +20,7 @@ Document 13 replaces the screens of this document. The engine, the preview, and 
 
 ## The engine
 
-Package `@yumekit/engine` (Node). It may import `project`, `render`, `tools`, `harness-mcp`, `brain`, and `scene-kit/schemas`. The dependency table of document 01 gets this row, and `apps/cli` may import `engine`.
+The engine runs in Node. The [dependency table](01-architecture.md#dependency-rules) lists its public imports and the packages that may use it.
 
 ```ts
 function startEngine(options: {
@@ -216,7 +216,7 @@ type PreviewServer = {
 
 ## The editor app
 
-Package `apps/editor` (browser): React, TypeScript, and Vite, built to static files. It imports no yumekit package at run time. It talks to the engine over HTTP.
+The editor is a React and TypeScript browser app built with Vite. It uses the browser-safe project exports and scene kit listed in the [dependency table](01-architecture.md#dependency-rules). It communicates with the engine over HTTP and WebSocket.
 
 - No component library. The styles are plain CSS with the tokens of the prototype in `apps/editor/src/styles/tokens.css`.
 - Geist ships inside the app as a font file (SIL Open Font License), so the editor works with no network.
@@ -258,7 +258,7 @@ These rules came from the build of WP21.
 8. The Render button opens the Render sheet. See "Details of Render".
 9. The theme setting is a text button in the top bar. The key in `localStorage` is `yumekit-theme`.
 10. A reload loses the token, because the app keeps it only in memory. The page then asks for the link from `yumekit open`.
-11. The editor browser tests start `yumekit open` as a child process and use only HTTP, so `apps/editor` imports no yumekit package except `@yumekit/project/scenes-row` (document 13, "Details of direct changes"). The test setup builds the editor first, because `pnpm test:e2e` can run before `pnpm build`.
+11. The browser tests start `yumekit open` as a child process. Test setup builds the editor so that `pnpm test:e2e` can run before `pnpm build`.
 
 #### Details of the Scene panel
 

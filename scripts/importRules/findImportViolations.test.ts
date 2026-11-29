@@ -5,11 +5,20 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { findImportViolations } from "./findImportViolations.ts";
 
+const fixtureDependencies: Record<string, string[]> = {
+  "packages/stage": ["scene", "project"],
+  "packages/harness-mcp": ["scene-kit"],
+  "packages/engine": ["harness-mcp", "render", "scene-kit"],
+  "apps/cli": ["engine", "harness-mcp"],
+};
+
 async function workspaceWith(files: Record<string, string>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "yumekit-imports-"));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   const packages = [
     "packages/scene",
+    "packages/scene-kit",
+    "packages/project",
     "packages/stage",
     "packages/render",
     "packages/harness-mcp",
@@ -24,7 +33,16 @@ async function workspaceWith(files: Record<string, string>): Promise<string> {
       : `@yumekit/${folder.split("/")[1] ?? ""}`;
     await writeFile(
       join(root, folder, "package.json"),
-      JSON.stringify({ name }),
+      JSON.stringify({
+        name,
+        exports: { ".": "./dist/index.js", "./schemas": "./dist/schemas.js" },
+        dependencies: Object.fromEntries(
+          (fixtureDependencies[folder] ?? []).map((name) => [
+            `@yumekit/${name}`,
+            "workspace:*",
+          ]),
+        ),
+      }),
     );
   }
   for (const [file, code] of Object.entries(files)) {
@@ -121,6 +139,44 @@ describe("findImportViolations", () => {
       'packages/scene/src/a.ts:1 imports the Node module "node:fs/promises" into a browser package',
       'packages/scene/src/a.ts:2 imports the Node module "path" into a browser package',
     ]);
+  });
+
+  it("rejects an allowed runtime import declared only for development", async () => {
+    const messages = await messagesOf({
+      "packages/stage/package.json": JSON.stringify({
+        name: "@yumekit/stage",
+        exports: { ".": "./dist/index.js" },
+        devDependencies: { "@yumekit/scene": "workspace:*" },
+      }),
+      "packages/stage/src/run.ts": 'export { tween } from "@yumekit/scene";',
+      "packages/stage/src/run.test.ts":
+        'import { tween } from "@yumekit/scene";',
+    });
+    expect(messages).toEqual([
+      'packages/stage/src/run.ts:1 imports "@yumekit/scene" without declaring it in packages/stage/package.json',
+    ]);
+  });
+
+  it("rejects a private export, a manifest cycle and a critic that imports an edit handler", async () => {
+    const messages = await messagesOf({
+      "packages/scene/package.json": JSON.stringify({
+        name: "@yumekit/scene",
+        dependencies: { "@yumekit/stage": "workspace:*" },
+      }),
+      "packages/stage/src/run.ts":
+        'const scene = await import("@yumekit/scene");',
+      "packages/harness-mcp/src/critic/clip/result.ts":
+        'import "../../storyPlan/storeClipReview.js";',
+    });
+    expect(messages).toContain(
+      'packages/stage/src/run.ts:1 imports "@yumekit/scene", which has no public export',
+    );
+    expect(messages).toContain(
+      "packages/harness-mcp/src/critic/clip/result.ts:1 imports story-plan internals outside reviewContext",
+    );
+    expect(
+      messages.some((message) => message.includes("dependency cycle:")),
+    ).toBe(true);
   });
 
   it("finds no violation in this repository", async () => {
