@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 import { connectToMcp } from "../testing/connectToMcp.js";
 import { createCliWorkspace } from "../testing/runCli.js";
 
@@ -26,16 +26,7 @@ describe("yumekit mcp", () => {
     expect(tools).toHaveLength(79);
     expect(client.getInstructions()).toContain("get_scene_guide");
     expect(media.structuredContent).toMatchObject({
-      servers: [
-        { server: "sample" },
-        { server: "openai" },
-        { server: "gemini" },
-        { server: "fal" },
-        { server: "sand" },
-        { server: "local-voice" },
-        { server: "local-music" },
-        { server: "codex" },
-      ],
+      servers: inject("bundledMedia").names.map((server) => ({ server })),
     });
     expect(project.structuredContent).toMatchObject({
       name: "project",

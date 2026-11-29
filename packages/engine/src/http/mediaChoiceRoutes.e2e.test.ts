@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 import {
   startedTestEngine,
   type TestEngine,
@@ -26,13 +26,7 @@ const checkingServer = {
 const userMediaTools = {
   mcpServers: {
     checking: checkingServer,
-    openai: { disabled: true },
-    gemini: { disabled: true },
-    fal: { disabled: true },
-    sand: { disabled: true },
-    "local-voice": { disabled: true },
-    "local-music": { disabled: true },
-    codex: { disabled: true },
+    ...inject("bundledMedia").sampleOnly,
   },
 };
 

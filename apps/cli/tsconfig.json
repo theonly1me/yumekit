@@ -5,7 +5,10 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "../../packages/tools/src/testing/guard/providedMedia.d.ts"
+  ],
   "references": [
     {
       "path": "../../packages/project"

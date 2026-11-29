@@ -5,12 +5,25 @@
     "outDir": "dist",
     "types": ["node"]
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "../../packages/tools/src/testing/guard/providedMedia.d.ts"
+  ],
   "references": [
-    { "path": "../brain" },
-    { "path": "../project" },
-    { "path": "../render" },
-    { "path": "../tools" },
-    { "path": "../harness-mcp" }
+    {
+      "path": "../brain"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../render"
+    },
+    {
+      "path": "../tools"
+    },
+    {
+      "path": "../harness-mcp"
+    }
   ]
 }
