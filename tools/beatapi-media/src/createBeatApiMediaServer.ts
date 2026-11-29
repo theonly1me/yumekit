@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { apiFailureResult, requestJson, type SendRequest } from "./beatApi.ts";
@@ -21,7 +22,10 @@ export function createBeatApiMediaServer(options: {
     name: "yumekit-beatapi-media",
     version: "0.0.0",
   });
-  const apiKey = options.environment[keyVariable]?.trim();
+  const access = mediaAccess({
+    environment: options.environment,
+    variable: keyVariable,
+  });
   const { sendRequest } = options;
   server.registerTool(
     "describe_media_server",
@@ -35,10 +39,10 @@ export function createBeatApiMediaServer(options: {
     "check_key",
     { description: "Check the BeatAPI API key with a free usage request." },
     async (extra) => {
-      if (!apiKey)
+      if (!access)
         return successResult({ valid: false, message: missingKeyMessage });
       const checked = await requestJson({
-        connection: { apiKey, sendRequest, signal: extra.signal },
+        connection: { access, sendRequest, signal: extra.signal },
         path: "/v1/usage?period=24h",
         schema: usageResponse,
       });
@@ -67,7 +71,7 @@ export function createBeatApiMediaServer(options: {
       inputSchema: videoInput,
     },
     async (...[input, extra]) => {
-      if (!apiKey) return failureResult({ message: missingKeyMessage });
+      if (!access) return failureResult({ message: missingKeyMessage });
       const planned = planVideo(input);
       if (!planned.ok)
         return failureResult({ message: planned.failure.message });
@@ -76,7 +80,7 @@ export function createBeatApiMediaServer(options: {
         extra.signal,
         AbortSignal.timeout(maximumTaskSeconds * 1000),
       ]);
-      const connection = { apiKey, sendRequest, signal };
+      const connection = { access, sendRequest, signal };
       const frames = plan.frames.length > 0;
       const uploaded = await uploadImages({
         paths: frames ? plan.frames : plan.references,

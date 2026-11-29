@@ -1,14 +1,14 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { getKeyUrl, keyVariable } from "./catalog.ts";
 import { type Outcome } from "./results.ts";
 
-const apiUrl = "https://api.sarvam.ai";
 const audioResponse = z.object({ audios: z.tuple([z.base64()]) });
 
 export type SendRequest = (request: Request) => Promise<Response>;
 
 interface ApiOptions {
-  apiKey: string;
+  access: MediaAccess;
   sendRequest: SendRequest;
   signal: AbortSignal;
 }
@@ -23,9 +23,9 @@ async function sendToSarvam(
 ): Promise<Outcome<Response, ApiFailure>> {
   try {
     const response = await options.sendRequest(
-      new Request(`${apiUrl}${options.path}`, {
+      new Request(`${options.access.base}${options.path}`, {
         headers: {
-          "api-subscription-key": options.apiKey,
+          ...options.access.headers,
           ...(options.body === undefined
             ? {}
             : { "Content-Type": "application/json" }),

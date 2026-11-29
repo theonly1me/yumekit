@@ -11,6 +11,7 @@ export const testKey = "beatapi-placeholder";
 
 export async function connectTestServer(options: {
   key?: string;
+  environment?: NodeJS.ProcessEnv;
   respond: (request: Request) => Promise<Response>;
 }) {
   const folder = await mkdtemp(join(tmpdir(), "yumekit-video-provider-"));
@@ -18,7 +19,7 @@ export async function connectTestServer(options: {
   const requests: Request[] = [];
   const waits: number[] = [];
   const server = createBeatApiMediaServer({
-    environment: { BEATAPI_API_KEY: options.key },
+    environment: { BEATAPI_API_KEY: options.key, ...options.environment },
     sendRequest: (request) => {
       requests.push(request.clone());
       return options.respond(request);

@@ -1,9 +1,11 @@
+import { gatewaySetting } from "@yumekit/media-access";
+import { readGateway, usesGateway } from "./gateway.js";
 import type { Outcome } from "../types.js";
 import { readKeyFile, writeKeyFile, type KeyValues } from "./keyFile.js";
 
 export interface KeyState {
   variable: string;
-  source: "environment" | "key-file" | "missing";
+  source: "environment" | "key-file" | "missing" | "gateway" | "1password";
 }
 
 export type KeyFailure =
@@ -26,27 +28,19 @@ export async function readKeyStates(options: {
   variables: string[];
 }): Promise<KeyState[]> {
   const fileValues = await readableKeyValues();
+  const gateway = readGateway(fileValues);
   return options.variables.map((variable) => ({
     variable,
-    source:
-      environmentValue(variable) !== undefined
+    source: usesGateway({ gateway, variable })
+      ? "gateway"
+      : environmentValue(variable) !== undefined
         ? "environment"
         : fileValues[variable] !== undefined
-          ? "key-file"
+          ? fileValues[variable].startsWith("op://")
+            ? "1password"
+            : "key-file"
           : "missing",
   }));
-}
-
-export async function keyValuesOf(options: {
-  variables: string[];
-}): Promise<KeyValues> {
-  const fileValues = await readableKeyValues();
-  const values: KeyValues = {};
-  for (const variable of options.variables) {
-    const value = environmentValue(variable) ?? fileValues[variable];
-    if (value !== undefined) values[variable] = value;
-  }
-  return values;
 }
 
 function variableFailure(variable: string): KeyFailure | undefined {
@@ -103,6 +97,20 @@ export async function saveKey(options: {
   value: string;
 }): Promise<Outcome<{ saved: true }, KeyFailure>> {
   const failure = variableFailure(options.variable) ?? valueFailure(options);
+  if (
+    options.variable === gatewaySetting &&
+    readGateway({ [gatewaySetting]: options.value }).kind !== "gateway"
+  ) {
+    return {
+      ok: false,
+      failure: {
+        kind: "key-not-valid",
+        variable: gatewaySetting,
+        message:
+          "Enter a Cloudflare gateway root or an OpenAI-compatible base URL and a gateway token or 1Password reference.",
+      },
+    };
+  }
   if (failure) return { ok: false, failure };
   const changed = await changeKeyFile((values) => ({
     ...values,

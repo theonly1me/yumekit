@@ -31,7 +31,7 @@ function KeyActions(props: {
   const remove = async () => {
     setState({ kind: "busy", action: "remove" });
     for (const key of server.keys) {
-      if (key.source !== "key-file") continue;
+      if (key.source !== "key-file" && key.source !== "1password") continue;
       const removed = await requests.removeKey(key.variable);
       if (!removed.ok) {
         setState({ kind: "failed", message: failureTextOf(removed.failure) });
@@ -110,7 +110,11 @@ function StartedDetail(props: { server: MediaServer; requests: KeyRequests }) {
   return (
     <div className="key-guide">
       <p className="fact">
-        {state === "environment" ? (
+        {state === "gateway" ? (
+          "This service uses the media gateway in Settings."
+        ) : state === "1password" ? (
+          "This service reads its key from 1Password."
+        ) : state === "environment" ? (
           <>
             yumekit reads{" "}
             <strong>
@@ -128,7 +132,7 @@ function StartedDetail(props: { server: MediaServer; requests: KeyRequests }) {
         key={state}
         server={server}
         requests={requests}
-        canRemove={state === "key-file"}
+        canRemove={state === "key-file" || state === "1password"}
       />
     </div>
   );

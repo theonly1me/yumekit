@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { billingUrl, keyVariable } from "./catalog.ts";
 import { failureResult, type Outcome } from "./results.ts";
@@ -5,7 +6,7 @@ import { failureResult, type Outcome } from "./results.ts";
 export type SendRequest = (request: Request) => Promise<Response>;
 
 export interface Connection {
-  apiKey: string;
+  access: MediaAccess;
   sendRequest: SendRequest;
   signal: AbortSignal;
 }
@@ -16,7 +17,6 @@ export type ApiFailure =
   | { kind: "cancelled" }
   | { kind: "http"; status: number; code: string | undefined };
 
-const apiUrl = "https://api.beatapi.io";
 const errorSchema = z.object({
   error: z.object({ code: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/) }),
 });
@@ -40,10 +40,10 @@ export async function requestJson<Value>(options: {
   let response: Response;
   try {
     response = await connection.sendRequest(
-      new Request(`${apiUrl}${path}`, {
+      new Request(`${connection.access.base}${path}`, {
         redirect: "error",
         signal: connection.signal,
-        headers: { ...headers, Authorization: `Bearer ${connection.apiKey}` },
+        headers: { ...headers, ...connection.access.headers },
         ...(body === undefined ? {} : { method: "POST", body }),
       }),
     );

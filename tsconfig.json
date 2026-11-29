@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "packages/mp4-metadata" },
+    { "path": "packages/media-access" },
     { "path": "packages/scene" },
     { "path": "packages/project" },
     { "path": "packages/stage" },

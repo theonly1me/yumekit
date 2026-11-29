@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { catalog, keyVariable } from "./catalog.ts";
 import { registerSpeechTool } from "./registerSpeechTool.ts";
@@ -17,7 +18,10 @@ export function createSarvamMediaServer(options: {
     name: "yumekit-sarvam-media",
     version: "0.0.0",
   });
-  const apiKey = options.environment[keyVariable]?.trim();
+  const access = mediaAccess({
+    environment: options.environment,
+    variable: keyVariable,
+  });
   const { sendRequest } = options;
   server.registerTool(
     "describe_media_server",
@@ -34,10 +38,10 @@ export function createSarvamMediaServer(options: {
         "Check the Sarvam AI API key with a free request that lists models.",
     },
     async (extra) => {
-      if (!apiKey)
+      if (!access)
         return successResult({ valid: false, message: missingKeyMessage });
       const checked = await checkSarvamKey({
-        apiKey,
+        access,
         sendRequest,
         signal: extra.signal,
       });
@@ -54,6 +58,6 @@ export function createSarvamMediaServer(options: {
         : errorResult({ message });
     },
   );
-  registerSpeechTool({ server, apiKey, sendRequest });
+  registerSpeechTool({ server, access, sendRequest });
   return server;
 }

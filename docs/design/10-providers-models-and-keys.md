@@ -4,13 +4,13 @@ yumekit is a harness. It supports each provider that has a media server, and the
 
 ## Decisions
 
-| Id  | Decision                                                                                     | Why                                                                                       |
-| --- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| P1  | yumekit bundles a server for each provider that it supports, and no provider is the only one | The person chooses the model. A harness that supports one provider is not a harness       |
-| P2  | A server describes its own models, their settings, and their prices                          | The editor and the agent show real choices with no list inside yumekit                    |
-| P3  | A server describes the keys that it needs and how a person gets each one                     | The editor guides a person who has no key                                                 |
-| P4  | A key lives in one user file outside each project, and an environment variable wins over it  | A person adds a key in the editor. A project folder and a shared file never hold a secret |
-| P5  | A key never goes through an MCP tool or an agent                                             | A chat record and an agent provider must not see a secret                                 |
+| Id  | Decision                                                                                                           | Why                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| P1  | yumekit bundles a server for each provider that it supports, and no provider is the only one                       | The person chooses the model. A harness that supports one provider is not a harness       |
+| P2  | A server describes its own models, their settings, and their prices                                                | The editor and the agent show real choices with no list inside yumekit                    |
+| P3  | A server describes the keys that it needs and how a person gets each one                                           | The editor guides a person who has no key                                                 |
+| P4  | The user selects a gateway, a vault reference, or a direct key. Direct environment keys win over saved direct keys | A person adds a key in the editor. A project folder and a shared file never hold a secret |
+| P5  | A key never goes through an MCP tool or an agent                                                                   | A chat record and an agent provider must not see a secret                                 |
 
 ## The tool `describe_media_server`
 
@@ -134,9 +134,42 @@ Facts of 2026-11-21 from the OpenAI pricing page and the speech guide:
 - yumekit never writes a key to a project folder, a log, a tool result, a failure message, or an asset source record.
 - A later change can move the values to the keychain of the operating system. The interface below does not change.
 
+### Media gateways and secret stores
+
+The creator or their team operates the gateway. In Settings, open Services and select Media gateway.
+Enter the endpoint and its token. The token field also accepts a 1Password reference such as `op://Media/Gateway/token`.
+The CLI equivalent is `yumekit keys gateway <URL>`. It reads the token from a hidden prompt or standard input.
+Run `yumekit keys gateway` to show the saved endpoint. Run `yumekit keys gateway remove` to disconnect.
+
+Cloudflare uses the gateway root `https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-id>`.
+Configure the default provider key for each route in the authenticated gateway.
+OpenAI uses the native `openai` route. BeatAPI and Sarvam use custom providers:
+
+| Slug in gateway requests | Upstream base URL        | Free key check             |
+| ------------------------ | ------------------------ | -------------------------- |
+| `custom-beat-api`        | `https://api.beatapi.io` | `GET /v1/usage?period=24h` |
+| `custom-sarvam-api`      | `https://api.sarvam.ai`  | `GET /v2/models`           |
+
+The gateway receives prompts and uploaded media for these services. Downloads from BeatAPI storage use the returned URL without a gateway token.
+For LiteLLM, enter the complete OpenAI passthrough base URL, including `/openai_passthrough/v1`.
+The gateway must support the OpenAI media endpoints you use. HTTPS is required outside loopback.
+
+The gateway setting pairs its destination and token in the user key file. It takes precedence over direct credentials for supported services.
+A failed gateway call stays on that route. Disconnecting restores direct key selection.
+To remove a saved provider key after switching, select **Test the key** for that service.
+After a successful check, run `yumekit keys remove <VARIABLE>`.
+The variable names are `OPENAI_API_KEY`, `BEATAPI_API_KEY`, and `SARVAM_API_KEY`.
+To use a vault for a direct key, paste an `op://vault/item/field` reference in the usual key field.
+Install and sign in to the 1Password CLI. Yumekit resolves a saved reference for a key check or media call.
+Key listings show the source. Resolution failures keep secret values and CLI output private.
+
+Only a bundled command or a matching user-configured command receives external credentials.
+A project may select one of those tools. It cannot authorize new commands, arguments, or additional environment variables to receive external credentials.
+The user's Codex, Claude Code, and Cursor sign-in stays with each installed program.
+
 ### How a server gets a key
 
-When yumekit starts a server, it gives each variable in `passEnvironment` of that server in this order:
+For direct credentials, yumekit gives each variable in `passEnvironment` of that server in this order:
 
 1. The environment of the yumekit process.
 2. The key file.
@@ -152,7 +185,7 @@ After a key changes, yumekit starts that server again. No other server stops. Th
 ```ts
 type KeyState = {
   variable: string;
-  source: "environment" | "key-file" | "missing";
+  source: "environment" | "key-file" | "gateway" | "1password" | "missing";
 };
 
 function readKeyStates(options: { variables: string[] }): Promise<KeyState[]>;
@@ -182,7 +215,7 @@ The value is never a command argument, because a shell keeps arguments in its hi
 ### Keys and the agent
 
 - No MCP tool reads, sets, or removes a key.
-- `list_media_tools` returns the description of each server and the state of each key (`environment`, `key-file`, or `missing`), with `get_key_url` and `steps`, and `can_check_key` for each server (true when the server lists `check_key`). So an agent can tell the person what to do. It never returns a value.
+- `list_media_tools` returns the description of each server and the state of each key (`environment`, `key-file`, `gateway`, `1password`, or `missing`), with `get_key_url` and `steps`, and `can_check_key` for each server (true when the server lists `check_key`). So an agent can tell the person what to do. It never returns a value.
 - Before a call to a server with a missing key, the harness makes no tool call. It returns the failure `media-key-missing` with the server, the variable, `get_key_url`, `steps`, and the sentence "Add the key in the editor under Tools, or run `yumekit keys set <VARIABLE>`."
 
 ## What the editor shows

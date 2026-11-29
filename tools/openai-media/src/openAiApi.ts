@@ -1,9 +1,8 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { errorMessage, type Outcome } from "./toolResults.ts";
 
 export type SendRequest = (request: Request) => Promise<Response>;
-
-export const openAiApiUrl = "https://api.openai.com/v1";
 
 export const missingKeyMessage =
   "OPENAI_API_KEY is not set. Create a key at https://platform.openai.com/api-keys, then run `yumekit keys set OPENAI_API_KEY`. Or set OPENAI_API_KEY in your shell, and list it in passEnvironment of this server in media-tools.json.";
@@ -40,6 +39,13 @@ async function sendToOpenAi(options: {
     };
   }
   if (!response.ok) {
+    if (new URL(options.request.url).origin !== "https://api.openai.com") {
+      await response.body?.cancel();
+      return {
+        ok: false,
+        failure: `The media gateway answered ${String(response.status)}. Check the gateway token, provider key, and model access.`,
+      };
+    }
     const message = await failureMessage(response);
     return {
       ok: false,
@@ -84,13 +90,14 @@ export async function requestBytes(options: {
 
 export function jsonRequest(options: {
   path: string;
-  apiKey: string;
+  access: MediaAccess;
   body: Record<string, unknown>;
 }): Request {
-  return new Request(`${openAiApiUrl}${options.path}`, {
+  return new Request(`${options.access.base}${options.path}`, {
     method: "POST",
+    redirect: "error",
     headers: {
-      authorization: `Bearer ${options.apiKey}`,
+      ...options.access.headers,
       "content-type": "application/json",
     },
     body: JSON.stringify(options.body),
@@ -99,12 +106,13 @@ export function jsonRequest(options: {
 
 export function formRequest(options: {
   path: string;
-  apiKey: string;
+  access: MediaAccess;
   form: FormData;
 }): Request {
-  return new Request(`${openAiApiUrl}${options.path}`, {
+  return new Request(`${options.access.base}${options.path}`, {
     method: "POST",
-    headers: { authorization: `Bearer ${options.apiKey}` },
+    redirect: "error",
+    headers: { ...options.access.headers },
     body: options.form,
   });
 }

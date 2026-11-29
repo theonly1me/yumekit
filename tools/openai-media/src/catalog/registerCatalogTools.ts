@@ -1,6 +1,7 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { openAiApiUrl, type SendRequest } from "../openAiApi.ts";
+import { type SendRequest } from "../openAiApi.ts";
 import { errorMessage } from "../toolResults.ts";
 import { openAiDescription, type ActiveModels } from "./catalog.ts";
 
@@ -17,10 +18,10 @@ function keyCheckResult(check: {
 }
 
 async function checkKey(options: {
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   sendRequest: SendRequest;
 }): Promise<CallToolResult> {
-  if (!options.apiKey) {
+  if (!options.access) {
     return keyCheckResult({
       valid: false,
       message: "OPENAI_API_KEY is not set.",
@@ -29,9 +30,10 @@ async function checkKey(options: {
   let response: Response;
   try {
     response = await options.sendRequest(
-      new Request(`${openAiApiUrl}/models`, {
+      new Request(`${options.access.base}/models`, {
         method: "GET",
-        headers: { authorization: `Bearer ${options.apiKey}` },
+        redirect: "error",
+        headers: { ...options.access.headers },
       }),
     );
   } catch (error) {
@@ -55,7 +57,10 @@ async function checkKey(options: {
   if (response.status === 401 || response.status === 403) {
     return keyCheckResult({
       valid: false,
-      message: `The OpenAI API rejected the key (status ${String(response.status)}). Make a new key at https://platform.openai.com/api-keys.`,
+      message:
+        options.access.base !== "https://api.openai.com/v1"
+          ? "The media gateway rejected the request. Check the gateway token and stored provider key."
+          : `The OpenAI API rejected the key (status ${String(response.status)}). Make a new key at https://platform.openai.com/api-keys.`,
     });
   }
   return {
@@ -72,7 +77,7 @@ async function checkKey(options: {
 export function registerCatalogTools(options: {
   server: McpServer;
   activeModels: ActiveModels;
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   sendRequest: SendRequest;
 }): void {
   const description = openAiDescription(options.activeModels);

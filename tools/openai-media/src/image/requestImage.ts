@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { z } from "zod";
@@ -11,7 +12,7 @@ import { errorMessage, type Outcome } from "../toolResults.ts";
 
 export interface ImageRequest {
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   model: string;
   prompt: string;
   size: string;
@@ -78,7 +79,7 @@ async function editRequest(
     ok: true,
     value: formRequest({
       path: "/images/edits",
-      apiKey: request.apiKey,
+      access: request.access,
       form,
     }),
   };
@@ -87,7 +88,7 @@ async function editRequest(
 function generationRequest(request: ImageRequest): Request {
   return jsonRequest({
     path: "/images/generations",
-    apiKey: request.apiKey,
+    access: request.access,
     body: { ...sharedFields(request), n: 1 },
   });
 }
