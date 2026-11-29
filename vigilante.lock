@@ -1,0 +1,74 @@
+version = 1
+
+[code."."]
+powers = [
+    "exec",
+    "network",
+]
+
+[code."apps/cli"]
+powers = [
+    "exec",
+    "network",
+]
+risks = ["network:apps/cli/src/commands/bridge/engineRequest.engineRequest:http.request:untrusted"]
+
+[code."apps/editor"]
+powers = ["network"]
+
+[code."apps/prototype"]
+powers = ["network"]
+
+[code."packages/brain"]
+powers = ["exec"]
+
+[code."packages/engine"]
+powers = [
+    "exec",
+    "network",
+]
+
+[code."packages/render"]
+powers = [
+    "exec",
+    "network",
+]
+
+[code."tools/beatapi-media"]
+powers = ["network"]
+
+[code."tools/codex-images"]
+powers = ["exec"]
+
+[code."tools/fal-media"]
+powers = ["network"]
+
+[code."tools/gemini-media"]
+powers = ["network"]
+
+[code."tools/local-voice"]
+powers = ["network"]
+
+[code."tools/openai-media"]
+powers = ["network"]
+
+[code."tools/sample-media"]
+powers = ["exec"]
+
+[code."tools/sand-media"]
+powers = ["network"]
+
+[code."tools/sarvam-media"]
+powers = ["network"]
+
+[code."tools/xai-media"]
+powers = ["network"]
+
+[ci.".github/workflows"]
+powers = [
+    "third_party_action:pnpm/action-setup",
+    "third_party_action:theonly1me/vigilante",
+]
+
+[ci.".github/workflows/release.yml"]
+powers = ["oidc"]
