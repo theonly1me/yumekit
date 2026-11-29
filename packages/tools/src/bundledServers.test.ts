@@ -49,6 +49,25 @@ describe("findBundledServers", () => {
     });
   });
 
+  it.each([
+    { name: "beatapi", folder: "beatapi-media", variable: "BEATAPI_API_KEY" },
+    { name: "xai", folder: "xai-media", variable: "XAI_API_KEY" },
+  ])("connects $name with only its provider key", async (entry) => {
+    const servers = await findBundledServers();
+    expect(servers[entry.name]).toEqual({
+      command: process.execPath,
+      args: [
+        fileURLToPath(
+          new URL(
+            `../../../tools/${entry.folder}/dist/main.js`,
+            import.meta.url,
+          ),
+        ),
+      ],
+      passEnvironment: [entry.variable],
+    });
+  });
+
   it("resolves the Sarvam speech server by the name sarvam and passes it SARVAM_API_KEY", async () => {
     const servers = await findBundledServers();
 

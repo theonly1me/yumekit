@@ -31,6 +31,8 @@ const bundledServersByName: Record<string, BundledServer> = {
   },
   fal: { folder: "fal-media", passEnvironment: ["FAL_KEY"] },
   sand: { folder: "sand-media", passEnvironment: ["SAND_API_KEY"] },
+  beatapi: { folder: "beatapi-media", passEnvironment: ["BEATAPI_API_KEY"] },
+  xai: { folder: "xai-media", passEnvironment: ["XAI_API_KEY"] },
   sarvam: { folder: "sarvam-media", passEnvironment: ["SARVAM_API_KEY"] },
   "local-voice": {
     folder: "local-voice",

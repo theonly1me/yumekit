@@ -62,7 +62,7 @@ You choose the tool for each job, in Settings.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | The lead agent, and the agent that checks its work | Claude Code, Codex, or Cursor, on the plan that you already pay for. You also choose the model, and the effort for Claude Code and Codex.  |
 | Pictures                                           | Codex signed in with ChatGPT, with no API key. Or an API key for OpenAI GPT Image, Google Nano Banana and the Gemini image models, or fal. |
-| Video clips                                        | Google Gemini Omni Flash, MAGI-2 of Sand AI, or fal models such as Seedance, Kling, Veo, Wan, MiniMax, and LTX.                            |
+| Video clips                                        | Google Gemini Omni Flash, Seedance 2.5 and MAGI-2 through BeatAPI, Grok Imagine through xAI, MAGI-2 through Sand AI, and fal models.       |
 | Music                                              | Your own royalty-free track, music that yumekit composes on your computer with no key, or Google Lyria.                                    |
 | Voice                                              | A voice that runs on your computer with no key, or the OpenAI and Gemini voices.                                                           |
 | Anything else                                      | Any media tool that is an MCP server, also one that runs a model on your computer.                                                         |
@@ -104,13 +104,15 @@ The file tells the agent how to install yumekit, how to check the computer, and 
 - **Your keys stay on your computer.** yumekit sends each key only to its own service.
 - **New models are marked.** A model that nobody has run with yumekit yet shows "Not tested with yumekit yet".
 
-| Service       | Key              | Get it at                            | What it makes                                                                                 |
-| ------------- | ---------------- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| fal           | `FAL_KEY`        | https://fal.ai/dashboard/keys        | Video clips (Seedance, Kling, Veo, Wan, MiniMax, LTX, PixVerse, FLUX, Grok), pictures, sounds |
-| Google Gemini | `GEMINI_API_KEY` | https://aistudio.google.com/apikey   | Video clips (Gemini Omni Flash), pictures (Nano Banana), music (Lyria), voices                |
-| Sarvam AI     | `SARVAM_API_KEY` | https://indus.sarvam.ai/             | Voices (Bulbul v4 Flash and v3 in 11 languages)                                               |
-| Sand AI       | `SAND_API_KEY`   | https://platform.sand.ai/app/keys/   | Video clips (MAGI-2)                                                                          |
-| OpenAI        | `OPENAI_API_KEY` | https://platform.openai.com/api-keys | Pictures (GPT Image), voices                                                                  |
+| Service       | Key               | Get it at                            | What it makes                                                                                 |
+| ------------- | ----------------- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| fal           | `FAL_KEY`         | https://fal.ai/dashboard/keys        | Video clips (Seedance, Kling, Veo, Wan, MiniMax, LTX, PixVerse, FLUX, Grok), pictures, sounds |
+| Google Gemini | `GEMINI_API_KEY`  | https://aistudio.google.com/apikey   | Video clips (Gemini Omni Flash), pictures (Nano Banana), music (Lyria), voices                |
+| Sarvam AI     | `SARVAM_API_KEY`  | https://indus.sarvam.ai/             | Voices (Bulbul v4 Flash and v3 in 11 languages)                                               |
+| BeatAPI       | `BEATAPI_API_KEY` | https://beatapi.io/dashboard/apikeys | Video clips (Seedance 2.5 and MAGI-2)                                                         |
+| xAI           | `XAI_API_KEY`     | https://console.x.ai/                | Video clips (Grok Imagine Video 1.5 and Lite)                                                 |
+| Sand AI       | `SAND_API_KEY`    | https://platform.sand.ai/app/keys/   | Video clips (MAGI-2)                                                                          |
+| OpenAI        | `OPENAI_API_KEY`  | https://platform.openai.com/api-keys | Pictures (GPT Image), voices                                                                  |
 
 To pick a model and add its key:
 

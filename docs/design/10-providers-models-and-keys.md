@@ -199,14 +199,16 @@ The editor is milestone 2. These rules are its input. The engine gives the edito
 
 ## Bundled video servers
 
-Document 09 named one video server. With decision P1, yumekit bundles three, and each one has its own work package. WP87 adds a fourth, `tools/sand-media`.
+The hosted video servers use a key from the media key store.
 
-| Folder               | Runs             | Key              | Models at the start                                                                                   |
-| -------------------- | ---------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
-| `tools/gemini-media` | Hosted           | `GEMINI_API_KEY` | `gemini-omni-1.2-flash`                                                                               |
-| `tools/fal-media`    | Hosted           | `FAL_KEY`        | 21 video (since WP87), 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
-| `tools/sand-media`   | Hosted           | `SAND_API_KEY`   | `magi-2` of Sand AI (document 16, "Details of WP87")                                                  |
-| `tools/local-video`  | On this computer | None             | Not built. LTX-2.3 is the first candidate                                                             |
+| Folder                | Runs             | Key               | Models at the start                                                                                   |
+| --------------------- | ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `tools/gemini-media`  | Hosted           | `GEMINI_API_KEY`  | `gemini-omni-1.2-flash`                                                                               |
+| `tools/fal-media`     | Hosted           | `FAL_KEY`         | 21 video (since WP87), 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
+| `tools/sand-media`    | Hosted           | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of WP87")                                                  |
+| `tools/beatapi-media` | Hosted           | `BEATAPI_API_KEY` | `seedance-2.5` and `magi-2`                                                                           |
+| `tools/xai-media`     | Hosted           | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                                            |
+| `tools/local-video`   | On this computer | None              | Not built. LTX-2.3 is the first candidate                                                             |
 
 ### `tools/fal-media`
 
@@ -322,3 +324,24 @@ WP13 and WP16 follow WP15 for `describe_media_server` only. Each one can start b
 - The prices use the Sarvam AI pay-as-you-go rates of ₹1 and ₹3 for 1,000 characters on 2026-11-29. The USD estimates use the FBIL rate of ₹93.9234 per USD from 2026-11-06.
 
 Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert), [model list reference](https://docs.sarvam.ai/api-reference/chat/models-v2), [pricing page](https://docs.sarvam.ai/api/getting-started/pricing), and [FBIL](https://www.fbil.org.in/).
+
+## BeatAPI video
+
+- The server name is `beatapi`. It checks the key with `GET /v1/usage?period=24h`. The check uses no credits.
+- Both models make clips of 4 to 30 seconds. The default is 5 seconds. Use a prompt with optional first and last frames or reference pictures.
+- The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. It sends the returned URLs as `images` for frames or `reference_images` for references.
+- The server sends `POST /v1/videos/tasks` once per clip and polls `GET /v1/tasks/{id}` until the task ends. It downloads the MP4 from BeatAPI storage.
+- The catalog shows estimated rates from the provider's examples on 2026-11-29. Seedance 2.5 costs about $0.097, $0.196, or $0.484 per second at 480p, 720p, or 1080p. MAGI-2 costs $0.088 per second at 1080p.
+- When BeatAPI reports a settled USD amount, the server returns that amount as the actual cost of the clip.
+
+Sources are the [BeatAPI guide](https://docs.beatapi.io/quick-guide), [Seedance 2.5 reference](https://docs.beatapi.io/api-reference/video-api/seedance-2-5), and [MAGI-2 reference](https://docs.beatapi.io/api-reference/video-api/magi-2).
+
+## xAI video
+
+- The server name is `xai`. The key check lists video models with `GET /v1/video-generation-models` and uses no credits.
+- Both models make clips of 1 to 15 seconds from a prompt or a first frame. The default is 8 seconds at 480p.
+- Video 1.5 also takes a last frame and up to 14 reference pictures at up to 720p. The server sends local PNG, JPEG, and WebP files as data URLs.
+- The server sends `POST /v1/videos/generations` once per clip and polls `GET /v1/videos/{request_id}`. It downloads the MP4 from `vidgen.x.ai`.
+- The catalog uses the xAI output rates from 2026-11-29. The provider also charges $0.01 per input picture. If the response has cost in ticks, the server converts it to US dollars.
+
+Sources are the [video guide](https://docs.x.ai/developers/model-capabilities/video/generation), [REST reference](https://docs.x.ai/developers/rest-api-reference/inference/videos), [price list](https://docs.x.ai/developers/pricing), and [cost tracking reference](https://docs.x.ai/developers/cost-tracking).

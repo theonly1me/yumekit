@@ -16,6 +16,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@yumekit/beatapi-media": "workspace:*",
     "@yumekit/codex-images": "workspace:*",
     "@yumekit/fal-media": "workspace:*",
     "@yumekit/gemini-media": "workspace:*",
@@ -25,6 +26,7 @@
     "@yumekit/sample-media": "workspace:*",
     "@yumekit/sand-media": "workspace:*",
     "@yumekit/sarvam-media": "workspace:*",
+    "@yumekit/xai-media": "workspace:*",
     "zod": "4.6.7"
   }
 }
