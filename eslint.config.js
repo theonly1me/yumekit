@@ -8,6 +8,7 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   globalIgnores([
     "**/dist/",
+    "packages/*/src/skillText.generated.ts",
     "**/.tsbuild/",
     "**/coverage/",
     "release/",

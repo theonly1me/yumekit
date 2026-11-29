@@ -5,3 +5,5 @@ pnpm-lock.yaml
 /release/
 /examples/*/scenes/
 /examples/*/script.md
+packages/*/src/skillText.generated.ts
+skills/yumekit/references/

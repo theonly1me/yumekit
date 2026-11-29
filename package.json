@@ -10,16 +10,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc --build && pnpm --filter @yumekit/editor run build",
-    "typecheck": "tsc --build && tsc -p scripts/importRules && tsc -p scripts/release && tsc -p scripts/testFolders",
-    "lint": "eslint . && prettier --check . && pnpm run check-imports",
+    "build": "pnpm run build-packages && pnpm --filter @yumekit/editor run build",
+    "typecheck": "pnpm run build-packages && tsc -p scripts/importRules && tsc -p scripts/release && tsc -p scripts/testFolders && tsc -p scripts/skills",
+    "lint": "pnpm run build-skills && eslint . && prettier --check . && pnpm run check-imports",
     "check-imports": "node --experimental-strip-types scripts/importRules/checkImports.ts",
-    "test": "node --experimental-strip-types scripts/testFolders/main.ts --project=unit-*",
-    "test:e2e": "node --experimental-strip-types scripts/testFolders/main.ts --project=e2e-*",
-    "test:all": "node --experimental-strip-types scripts/testFolders/main.ts",
+    "test": "pnpm run build-packages && node --experimental-strip-types scripts/testFolders/main.ts --project=unit-*",
+    "test:e2e": "pnpm run build-packages && node --experimental-strip-types scripts/testFolders/main.ts --project=e2e-*",
+    "test:all": "pnpm run build-packages && node --experimental-strip-types scripts/testFolders/main.ts",
     "format": "prettier --write .",
-    "pack-release": "tsc --build --clean && pnpm build && node --experimental-strip-types scripts/release/packRelease.ts",
-    "check-release": "node --experimental-strip-types scripts/release/installCheck/main.ts"
+    "pack-release": "tsc --build --clean && node --experimental-strip-types scripts/release/cleanOutputs.ts && pnpm build && node --experimental-strip-types scripts/release/packRelease.ts",
+    "check-release": "node --experimental-strip-types scripts/release/installCheck/main.ts",
+    "build-skills": "node --experimental-strip-types scripts/skills/build.ts",
+    "build-packages": "pnpm run build-skills && tsc --build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

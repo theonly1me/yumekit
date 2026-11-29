@@ -1,55 +1,12 @@
 import type { HarnessContext } from "../context.js";
-import {
-  endCardSection,
-  fightSection,
-  musicSection,
-  spaceSection,
-} from "./storyGuideCraft.js";
-import { designSection } from "./storyGuideDesign.js";
-import { exampleSection } from "./storyGuideExamples.js";
-import { flowSection } from "./storyGuideFlow.js";
-import {
-  formSection,
-  storyFirstSection,
-  storyWordsSection,
-} from "./storyGuideStory.js";
-import { cardsSection, trailerExampleSection } from "./storyGuideTrailer.js";
-import {
-  factsSection,
-  firstCutSection,
-  knownLimitsSection,
-} from "./storyGuideFirstCut.js";
-import {
-  barSection,
-  pictureSection,
-  planSection,
-  reviewSection,
-  sheetSection,
-  videoSection,
-} from "./storyGuideSections.js";
+import { guide as guideTemplate } from "../skillText.generated.js";
+import { videoPromptLimit } from "../storyPlan/firstFrameRule.js";
+import { knownLimitLinesOf } from "./knownLimits.js";
 
-export const storyGuide = [
-  barSection,
-  flowSection,
-  storyFirstSection,
-  formSection,
-  storyWordsSection,
-  cardsSection,
-  firstCutSection,
-  planSection,
-  spaceSection,
-  fightSection,
-  sheetSection,
-  designSection,
-  factsSection,
-  pictureSection,
-  videoSection,
-  reviewSection,
-  musicSection,
-  endCardSection,
-  trailerExampleSection,
-  exampleSection,
-].join("\n");
+const storyGuide = guideTemplate.replaceAll(
+  "{{videoPromptLimit}}",
+  String(videoPromptLimit),
+);
 
 export function registerGetStoryGuide(context: HarnessContext): void {
   context.tools.add({
@@ -62,7 +19,10 @@ export function registerGetStoryGuide(context: HarnessContext): void {
       const learned = (
         context.store.read().bible.storyPlan?.lessons ?? []
       ).filter((lesson) => lesson.isLimit);
-      const guide = `${storyGuide}\n${knownLimitsSection(learned)}`;
+      const guide =
+        storyGuide.replace("{{knownLimits}}", () =>
+          knownLimitLinesOf(learned).join("\n"),
+        ) + "\n";
       return {
         content: [
           { type: "text", text: "The story guide." },

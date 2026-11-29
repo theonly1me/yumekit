@@ -849,7 +849,7 @@ The owner then set the rule for all additions, in his words: "Why can't the lead
   - the lessons, and the known limits that the plan check named for the shot (each known limit before a plan check);
   - the limits of the picture model and the video model in use: a first frame, a last frame, references, and the lengths.
 - `get_work` points to `get_shot_brief`.
-- Four texts tell the lead how to write. They are rule 41 of the AI instructions, step 6 of the server instructions, the story guide, and the skill. They say:
+- The lead, the standalone MCP client, and the story guide receive prompt guidance from the skill. The setup skill remains readable on its own. The guidance covers these points:
   - Write each prompt complete and self-contained.
   - The model knows nothing but the prompt and its pictures.
   - State the look of every character and of the place in your own words when the picture does not carry it.
