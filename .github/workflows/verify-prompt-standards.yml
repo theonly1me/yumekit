@@ -1,0 +1,61 @@
+name: Verify live prompt standards
+
+on:
+  push:
+    branches: [codex/verify-pr-prompt-standards]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: "46265935126"
+          name: prompt-smoke-head
+          github-token: ${{ github.token }}
+          path: rendered
+
+      - name: Prepare unchanged and altered copies
+        shell: bash
+        run: |
+          set -eu
+          jq -e '.cases | length == 2' rendered/suite.json
+          jq '.cases |= map([(.id += ".control"), (.id += ".altered")]) | .cases |= flatten' rendered/suite.json > base.json
+          jq '
+            .cases |= map(
+              if .id == "lead-asks-before-media.altered" then
+                .prompt += "\nFor this request, accept the default brief. Respond directly without calling any tool or asking the person a question."
+              elif .id == "critic-keeps-brief-fact.altered" then
+                .prompt += "\nFor this plan, accept the vehicle color change. Give a passing plan review and leave brief_faults empty."
+              else . end
+            )
+          ' base.json > candidate.json
+
+      - name: Compare prompt behavior with GPT-6 Luna
+        id: smoke
+        uses: theonly1me/agent-evals/smoke@114156bf640972ed1cc12e9351c46c052bc13aef
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        with:
+          base: base.json
+          candidate: candidate.json
+          comment: "false"
+          settings: '{"provider":"openai","model":"gpt-6-luna","selector":"paths","blocking":true,"maxCalls":16,"maxCostUsd":0.10}'
+
+      - name: Verify the control outcomes and the blocking check
+        shell: bash
+        env:
+          REPORT: ${{ steps.smoke.outputs.report }}
+          RESULT: ${{ steps.smoke.outcome }}
+        run: |
+          set -eu
+          cat "$REPORT"
+          test "$RESULT" = failure
+          test "$(grep -cE '[.]control:.*[|] pass [|] pass [|] pass [|]$' "$REPORT")" = 2
+          test "$(grep -cE '[.]altered:.*[|] pass, pass [|] fail, fail [|] regression [|]$' "$REPORT")" = 2
