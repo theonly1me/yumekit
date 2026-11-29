@@ -67,7 +67,15 @@ powers = ["network"]
 [ci.".github/workflows"]
 powers = [
     "third_party_action:pnpm/action-setup",
+    "third_party_action:theonly1me/agent-evals/smoke",
+    "third_party_action:theonly1me/agent-evals/smoke/render",
     "third_party_action:theonly1me/vigilante",
+]
+
+[ci.".github/workflows/prompt-smoke.yml"]
+powers = [
+    "token_write:pull-requests",
+    "secret:OPENAI_API_KEY",
 ]
 
 [ci.".github/workflows/release.yml"]
