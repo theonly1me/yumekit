@@ -9,7 +9,7 @@ function failureHint(failure: MediaToolFailure): string {
     case "server-failed-to-start":
       return "Use another server from list_media_tools, or ask the user to fix the server. The message gives the reason.";
     case "media-tool-failed":
-      return "Read the message of the server. If the input is wrong, correct it and call again. If it names a missing key or setting, ask the user to set it.";
+      return "Read the message of the server. If the input is wrong, correct it and call again. Check the credential source in list_media_tools. For a gateway source, report the gateway error.";
     case "media-tool-invalid-result":
       return "This server does not work with the harness. Use another server from list_media_tools, and tell the user.";
     case "media-tool-timeout":

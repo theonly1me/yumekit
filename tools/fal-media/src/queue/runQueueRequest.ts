@@ -1,6 +1,7 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import {
-  authorization,
+  falRequest,
   falUrls,
   queueHostNames,
   requestJson,
@@ -16,7 +17,7 @@ export type Wait = (options: {
 
 export interface QueueOptions {
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   wait: Wait;
   signal: AbortSignal;
   onPoll: (status: string) => Promise<void>;
@@ -29,8 +30,11 @@ const queueUrl = z
   .url()
   .refine(
     (url) =>
-      URL.canParse(url) &&
-      queueHostNames.some((host) => new URL(url).hostname === host),
+      queueHostNames.some(
+        (host) => new URL(url).origin === `https://${host}`,
+      ) &&
+      !new URL(url).username &&
+      !new URL(url).password,
     "the URL is not on the fal queue host",
   );
 
@@ -44,8 +48,8 @@ const queueStatus = z.object({
   status: z.enum(["IN_QUEUE", "IN_PROGRESS", "COMPLETED"]),
 });
 
-function getRequest(options: { url: string; apiKey: string }): Request {
-  return new Request(options.url, { headers: authorization(options.apiKey) });
+function getRequest(options: { url: string; access: MediaAccess }): Request {
+  return falRequest(options);
 }
 
 async function waitForCompletion(
@@ -58,7 +62,7 @@ async function waitForCompletion(
     const status = await requestJson({
       sendRequest: options.sendRequest,
       schema: queueStatus,
-      request: getRequest({ url: options.statusUrl, apiKey: options.apiKey }),
+      request: getRequest({ url: options.statusUrl, access: options.access }),
     });
     if (!status.ok)
       return { ok: false as const, failure: status.failure.message };
@@ -85,12 +89,9 @@ export async function runQueueRequest<Output>(
   const submit = await requestJson({
     sendRequest: options.sendRequest,
     schema: submitted,
-    request: new Request(`${falUrls.queue}/${options.endpointId}`, {
-      method: "POST",
-      headers: {
-        ...authorization(options.apiKey),
-        "content-type": "application/json",
-      },
+    request: falRequest({
+      url: `${falUrls.queue}/${options.endpointId}`,
+      access: options.access,
       body: JSON.stringify(options.fields),
     }),
   });
@@ -111,7 +112,7 @@ export async function runQueueRequest<Output>(
     schema: options.output,
     request: getRequest({
       url: submit.value.response_url,
-      apiKey: options.apiKey,
+      access: options.access,
     }),
   });
   if (!result.ok) {

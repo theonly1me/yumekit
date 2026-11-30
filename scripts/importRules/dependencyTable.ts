@@ -46,9 +46,12 @@ export const permittedImports: Record<string, Permission[]> = {
     { importName: "@yumekit/project/takes" },
     sceneKit,
   ],
-  "tools/gemini-media": [{ importName: "@yumekit/mp4-metadata" }],
-  "tools/sand-media": [{ importName: "@yumekit/mp4-metadata" }],
+  "tools/gemini-media": [mediaAccess, { importName: "@yumekit/mp4-metadata" }],
+  "tools/sand-media": [mediaAccess, { importName: "@yumekit/mp4-metadata" }],
   "apps/prototype": [],
+  "tools/xai-media": [mediaAccess],
+  "tools/fal-media": [mediaAccess],
+  "tools/image-decisions": [mediaAccess],
   "tools/*": [],
 };
 

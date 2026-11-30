@@ -11,6 +11,9 @@
   "references": [
     {
       "path": "../../packages/mp4-metadata"
+    },
+    {
+      "path": "../../packages/media-access"
     }
   ]
 }

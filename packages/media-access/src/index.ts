@@ -3,6 +3,32 @@ export const gatewayEndpoint = "YUMEKIT_MEDIA_GATEWAY_ENDPOINT";
 export const gatewayToken = "YUMEKIT_MEDIA_GATEWAY_TOKEN";
 
 const providers = {
+  GEMINI_API_KEY: {
+    base: "https://generativelanguage.googleapis.com",
+    route: "google-ai-studio",
+    header: "x-goog-api-key",
+  },
+  XAI_API_KEY: {
+    base: "https://api.x.ai/v1",
+    route: "grok",
+    header: "Authorization",
+  },
+  SAND_API_KEY: {
+    base: "https://api.sand.ai",
+    route: "custom-sand-api",
+    header: "Authorization",
+  },
+  FAL_KEY: { base: "https://fal.run", route: "fal", header: "Authorization" },
+  TYPESAFE_API_KEY: {
+    base: "https://api.typesafe.ai",
+    route: "custom-typesafe-api",
+    header: "Authorization",
+  },
+  CLOUDFLARE_API_TOKEN: {
+    base: "https://api.cloudflare.com",
+    route: "custom-workers-ai",
+    header: "Authorization",
+  },
   OPENAI_API_KEY: {
     base: "https://api.openai.com/v1",
     route: "openai",
@@ -79,6 +105,26 @@ export function mediaAccess(options: {
   const { base, header } = providers[variable];
   return {
     base,
-    headers: { [header]: header === "Authorization" ? "Bearer " + key : key },
+    headers: {
+      [header]:
+        variable === "FAL_KEY"
+          ? "Key " + key
+          : header === "Authorization"
+            ? "Bearer " + key
+            : key,
+    },
   };
+}
+
+export function redactCredential(options: {
+  message: string;
+  access: MediaAccess;
+  replacement: string;
+}) {
+  let message = options.message;
+  for (const header of Object.values(options.access.headers)) {
+    const secret = header.replace(/^(Bearer|Key) /, "");
+    if (secret) message = message.replaceAll(secret, options.replacement);
+  }
+  return message;
 }

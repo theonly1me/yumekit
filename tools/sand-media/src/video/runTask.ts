@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import {
   failureKindOf,
@@ -17,7 +18,7 @@ export type Wait = (seconds: number) => Promise<void>;
 
 export interface TaskConnection {
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   wait: Wait;
   reportProgress: (progress: { poll: number; status: string }) => Promise<void>;
 }
@@ -63,7 +64,7 @@ function readTask(options: { connection: TaskConnection; id: string }) {
     schema: task,
     request: sandRequest({
       url: `${sandUrls.tasks}/${encodeURIComponent(options.id)}`,
-      apiKey: options.connection.apiKey,
+      access: options.connection.access,
     }),
   });
 }
@@ -123,7 +124,7 @@ export async function runTask(options: {
     schema: createdTask,
     request: sandRequest({
       url: sandUrls.tasks,
-      apiKey: connection.apiKey,
+      access: connection.access,
       body: options.body,
     }),
   });

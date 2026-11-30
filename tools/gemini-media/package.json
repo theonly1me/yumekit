@@ -14,7 +14,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7",
-    "@yumekit/mp4-metadata": "workspace:*"
+    "@yumekit/mp4-metadata": "workspace:*",
+    "@yumekit/media-access": "workspace:*"
   },
   "bundledDependencies": [
     "@yumekit/mp4-metadata"

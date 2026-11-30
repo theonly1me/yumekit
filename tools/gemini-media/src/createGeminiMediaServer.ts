@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerDescribeTool } from "./describe/registerDescribeTool.ts";
 import type { SendRequest } from "./geminiApi.ts";
@@ -25,21 +26,24 @@ export function createGeminiMediaServer(options: {
     version: "0.0.0",
   });
   const { environment, sendRequest } = options;
-  const apiKey = environment["GEMINI_API_KEY"];
+  const access = mediaAccess({
+    environment: options.environment,
+    variable: "GEMINI_API_KEY",
+  });
   const model = configuredVideoModel(environment);
   registerVideoTool({
     server,
-    apiKey,
+    access,
     model,
     environment,
     sendRequest,
     wait: options.wait,
   });
-  const tools = { server, apiKey, sendRequest, wait: options.wait };
+  const tools = { server, access, sendRequest, wait: options.wait };
   registerImageTool(tools);
   registerSpeechTool(tools);
   registerMusicTool(tools);
   registerDescribeTool(server);
-  registerCheckKeyTool({ server, apiKey, model, sendRequest });
+  registerCheckKeyTool({ server, access, model, sendRequest });
   return server;
 }

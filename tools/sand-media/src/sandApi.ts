@@ -1,3 +1,5 @@
+import { redactCredential } from "@yumekit/media-access";
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { errorMessage, type Outcome } from "./toolResults.ts";
 
@@ -114,16 +116,21 @@ export async function requestJson<Schema extends z.ZodType>(options: {
 
 export function sandRequest(options: {
   url: string;
-  apiKey: string;
+  access: MediaAccess;
   body?: string;
 }): Request {
-  const authorization = `Bearer ${options.apiKey}`;
+  const target = new URL(options.url);
+  const url = options.access.base + target.pathname + target.search;
   if (options.body === undefined) {
-    return new Request(options.url, { headers: { authorization } });
+    return new Request(url, {
+      redirect: "error",
+      headers: options.access.headers,
+    });
   }
-  return new Request(options.url, {
+  return new Request(url, {
+    redirect: "error",
     method: "POST",
-    headers: { authorization, "content-type": "application/json" },
+    headers: { ...options.access.headers, "content-type": "application/json" },
     body: options.body,
   });
 }
@@ -143,7 +150,11 @@ export function plainFailureText(failure: SandFailure): string {
 
 export function withoutKey(options: {
   message: string;
-  apiKey: string;
+  access: MediaAccess;
 }): string {
-  return options.message.replaceAll(options.apiKey, `[${keyVariable}]`);
+  return redactCredential({
+    message: options.message,
+    access: options.access,
+    replacement: `[${keyVariable}]`,
+  });
 }

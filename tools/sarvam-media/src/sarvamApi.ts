@@ -13,7 +13,8 @@ interface ApiOptions {
   signal: AbortSignal;
 }
 
-type ApiFailure = { kind: "network" } | { kind: "http"; status: number };
+type ApiFailure =
+  { kind: "network" } | { kind: "http"; status: number; gateway: boolean };
 
 async function sendToSarvam(
   options: ApiOptions & {
@@ -38,7 +39,14 @@ async function sendToSarvam(
       }),
     );
     if (!response.ok) {
-      return { ok: false, failure: { kind: "http", status: response.status } };
+      return {
+        ok: false,
+        failure: {
+          kind: "http",
+          status: response.status,
+          gateway: Boolean(options.access.headers["cf-aig-authorization"]),
+        },
+      };
     }
     return { ok: true, value: response };
   } catch {
@@ -58,6 +66,8 @@ export function apiFailureMessage(failure: ApiFailure): string {
     return "Could not reach Sarvam AI. Check your connection and try again.";
   }
   if (isRejectedKey(failure)) {
+    if (failure.gateway)
+      return `The Sarvam gateway returned HTTP ${String(failure.status)}. Check the gateway token and the stored Sarvam key.`;
     return `Sarvam AI rejected ${keyVariable} (HTTP ${String(failure.status)}). Create a new key at ${getKeyUrl} and save it again.`;
   }
   if (failure.status === 402) {

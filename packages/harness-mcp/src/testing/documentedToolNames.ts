@@ -10,6 +10,7 @@ export const documentedToolNames = [
   "list_kit_scenes",
   "get_scene_guide",
   "list_media_tools",
+  "request_gateway",
   "list_media_requests",
   "set_script",
   "set_project_name",

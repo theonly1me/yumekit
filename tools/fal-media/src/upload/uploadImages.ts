@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { SendRequest } from "../falApi.ts";
 import type { Outcome } from "../toolResults.ts";
 import {
@@ -26,7 +27,7 @@ export async function readImages(
 export async function uploadImages(options: {
   images: readonly NamedImage[];
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
 }): Promise<Outcome<string[], string>> {
   const urls: string[] = [];
   for (const entry of options.images) {

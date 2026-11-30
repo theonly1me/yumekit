@@ -40,6 +40,7 @@ export interface Chat {
     call: () => Promise<HarnessResult>;
   }) => Promise<HarnessResult>;
   askPerson: AskPerson;
+  confirmGatewayRequest: PermissionDesk["confirmGatewayRequest"];
   askHelper: (request: HelperRequest) => Promise<HelperOutcome>;
   askCritic: (request: CriticRequest) => Promise<CriticTurn>;
   helperCallOf: (token: string | undefined) => HelperCall;

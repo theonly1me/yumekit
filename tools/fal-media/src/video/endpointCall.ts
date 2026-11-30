@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { EndpointCall } from "../catalog/video/index.ts";
 import type { SendRequest } from "../falApi.ts";
 import type { Wait } from "../queue/runQueueRequest.ts";
@@ -12,7 +13,7 @@ import type { CheckedVideoInput } from "./checkVideoInput.ts";
 export interface MakeVideoOptions {
   input: CheckedVideoInput;
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   wait: Wait;
   signal: AbortSignal;
   onPoll: (status: string) => Promise<void>;

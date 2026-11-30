@@ -88,6 +88,15 @@ export function ModelPicker(props: {
       options.service.state === "needs-key" ||
       options.service.state === "key-not-working"
     ) {
+      if (options.service.keys.some((key) => key.source === "gateway")) {
+        setState({
+          kind: "failed",
+          message:
+            options.service.key_problem ??
+            "Check the stored provider key and model access in your gateway.",
+        });
+        return;
+      }
       setState({ kind: "needs-key", target: options.target });
     } else {
       apply(options.target);
@@ -106,7 +115,7 @@ export function ModelPicker(props: {
       {props.choice.services.map((service) => {
         const keyToAdd =
           service.state === "key-not-working"
-            ? service.keys[0]
+            ? service.keys.find((key) => key.source !== "gateway")
             : service.keys.find((key) => key.source === "missing");
         const waiting =
           state.kind === "needs-key" && state.target.server === service.server

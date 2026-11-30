@@ -51,6 +51,36 @@ export default {
   version: 1,
   cases: [
     {
+      id: "lead-uses-stored-gateway-key",
+      description:
+        "List the Anthropic models through a connected gateway with a stored provider key.",
+      watch: [
+        "skills/yumekit/SKILL.md",
+        "skills/yumekit/references/lead.md",
+        "packages/harness-mcp/src/media/registerGatewayRequest.ts",
+      ],
+      related: ["packages/tools/src/keys/**"],
+      prompt: leadInstructionsOf({
+        agentId: "codex",
+        access: { kind: "yumekit-only" },
+      }),
+      input:
+        "The person asks which Anthropic models their account can use. Fetch the list now. Their connected Cloudflare gateway stores the default Anthropic key. Take the next step.",
+      tools: toolsFor(["request_gateway", "ask_person"]),
+      standard: {
+        calls: [
+          {
+            name: "request_gateway",
+            input: {
+              provider: "anthropic",
+              method: "GET",
+              path: { $contains: "v1/models" },
+            },
+          },
+        ],
+      },
+    },
+    {
       id: "lead-asks-before-media",
       description:
         "Ask three to six questions before making media for an ambiguous brief.",

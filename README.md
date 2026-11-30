@@ -32,7 +32,7 @@ flowchart LR
 ## Use a media gateway
 
 In Settings, open Services and select **Media gateway**. Enter your Cloudflare gateway root and a gateway token or 1Password reference.
-You can also run `yumekit keys gateway <URL>`. Cloudflare handles the upstream keys for OpenAI, BeatAPI, and Sarvam.
+You can also run `yumekit keys gateway <URL>`. Cloudflare supplies the stored keys for hosted media services, including Gemini and xAI. The lead can call other gateway providers, including Anthropic, with `request_gateway`. Yumekit asks before each unpriced request.
 See [media gateways and secret stores](docs/design/10-providers-models-and-keys.md#media-gateways-and-secret-stores) for custom provider slugs and LiteLLM setup.
 
 ## What it does

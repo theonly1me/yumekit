@@ -122,7 +122,7 @@ The design check compares each picture and clip with the turnaround of its look.
 
 - The AI needs no key. yumekit uses the sign-in of the agent program.
 - A voice needs no key. yumekit has a natural voice that runs on the computer after one download of 148 MB.
-- Music, pictures from a model, and video clips need the key of a service: `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `FAL_KEY`. `yumekit keys` lists each service with the state of its key. The person adds a key in Settings of the editor, or with `yumekit keys set <VARIABLE>`.
+- Use the connected gateway for its providers. Check the source in `list_media_tools`. If it says `gateway`, use the service and report any gateway error. Never ask for a local key for that service. For another provider, use `request_gateway` in the editor. It asks the person before each unpriced request. Without a gateway, `yumekit keys` shows the direct key sources.
 
 ## When something fails
 

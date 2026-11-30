@@ -23,7 +23,7 @@ export function ToolsPane(props: {
     <>
       <p className="fact">
         Each tool makes pictures, voice, music, or video with your own account.
-        Pick a tool to add its key.
+        Select a tool to see how it connects.
       </p>
       {state.kind === "loading" ? (
         <p className="fact">Reading the media tools.</p>

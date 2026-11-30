@@ -23,7 +23,7 @@ export function currentNoteOf(options: {
   }
   if (current.state === "needs-key") return "This service needs a key.";
   if (current.state === "key-not-working") {
-    return "The key of this service does not work. Add a new key, or pick another service.";
+    return "This service rejected its credentials. Check its connection in Services.";
   }
   if (current.state === "not-ready") {
     return "This service is not ready. Pick it again after you fix it, or pick another service.";

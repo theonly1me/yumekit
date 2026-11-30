@@ -1,3 +1,4 @@
+import { gatewayEndpoint } from "@yumekit/media-access";
 import { z } from "zod";
 import { checkKeyToolName } from "./convention.js";
 import type { StartedServer } from "./connectServer.js";
@@ -54,6 +55,15 @@ export async function callCheckKey(options: {
         kind: "media-tool-invalid-result",
         server,
         message: z.prettifyError(parsed.error),
+      },
+    };
+  }
+  if (!parsed.data.valid && connection.passedEnvironment[gatewayEndpoint]) {
+    return {
+      ok: true,
+      value: {
+        valid: false,
+        message: `The ${server} gateway check failed. Check the provider route, stored key, and model access in the gateway.`,
       },
     };
   }

@@ -22,14 +22,22 @@ export async function wireMediaServerOf(entry: MediaServerEntry) {
     ...(entry.descriptionFailure === undefined
       ? {}
       : { description_failure: entry.descriptionFailure }),
-    keys: keys.map((key) => ({
-      variable: key.variable,
-      label: key.label,
-      get_key_url: key.get_key_url,
-      steps: key.steps,
-      source:
+    keys: keys.map((key) => {
+      const source =
         states.find((state) => state.variable === key.variable)?.source ??
-        "missing",
-    })),
+        "missing";
+      return {
+        variable: key.variable,
+        label: key.label,
+        get_key_url: key.get_key_url,
+        steps:
+          source === "gateway"
+            ? [
+                "Use the connected gateway. Check the stored provider key in the gateway if it rejects the request.",
+              ]
+            : key.steps,
+        source,
+      };
+    }),
   };
 }

@@ -14,14 +14,14 @@ export function registerImageTool(tools: GeminiTools): void {
     { description, inputSchema: imageInput },
     async (...parameters) => {
       const [input, extra] = parameters;
-      if (!tools.apiKey) return errorResult(missingKeyMessage);
+      if (!tools.access) return errorResult(missingKeyMessage);
       const plan = checkImageInput(input);
       if (!plan.ok) return errorResult(plan.failure);
       const body = await imageRequestBody(plan.value);
       if (!body.ok) return errorResult(body.failure);
       const made = await makeFile({
         tools,
-        apiKey: tools.apiKey,
+        access: tools.access,
         extra,
         body: body.value,
         output: {

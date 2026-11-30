@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { catalog, keyVariable } from "./catalog.ts";
@@ -15,7 +16,10 @@ export function createXaiMediaServer(options: {
   wait: Wait;
 }): McpServer {
   const server = new McpServer({ name: "yumekit-xai-media", version: "0.0.0" });
-  const apiKey = options.environment[keyVariable]?.trim();
+  const access = mediaAccess({
+    environment: options.environment,
+    variable: "XAI_API_KEY",
+  });
   const { sendRequest } = options;
   server.registerTool(
     "describe_media_server",
@@ -32,10 +36,10 @@ export function createXaiMediaServer(options: {
         "Check the xAI inference key with a free request for video models.",
     },
     async (extra) => {
-      if (!apiKey)
+      if (!access)
         return successResult({ valid: false, message: missingKeyMessage });
       const checked = await requestJson({
-        connection: { apiKey, sendRequest, signal: extra.signal },
+        connection: { access, sendRequest, signal: extra.signal },
         path: "/v1/video-generation-models",
         schema: models,
       });
@@ -64,7 +68,7 @@ export function createXaiMediaServer(options: {
       inputSchema: videoInput,
     },
     async (...[input, extra]) => {
-      if (!apiKey) return failureResult({ message: missingKeyMessage });
+      if (!access) return failureResult({ message: missingKeyMessage });
       const prepared = await prepareVideo(input);
       if (!prepared.ok)
         return failureResult({ message: prepared.failure.message });
@@ -74,7 +78,7 @@ export function createXaiMediaServer(options: {
       ]);
       const finished = await runVideoTask({
         body: JSON.stringify(prepared.value),
-        connection: { apiKey, sendRequest, signal },
+        connection: { access, sendRequest, signal },
         wait: options.wait,
         reportProgress: async (progress) => {
           const progressToken = extra._meta?.progressToken;

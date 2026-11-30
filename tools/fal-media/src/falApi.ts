@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { errorMessage, type Outcome } from "./toolResults.ts";
 
@@ -54,8 +55,25 @@ export interface FalFailure {
   message: string;
 }
 
-export function authorization(apiKey: string): { authorization: string } {
-  return { authorization: `Key ${apiKey}` };
+export function falRequest(options: {
+  access: MediaAccess;
+  url: string;
+  body?: string;
+}): Request {
+  const gateway = options.access.headers["cf-aig-authorization"] !== undefined;
+  return new Request(gateway ? options.access.base : options.url, {
+    redirect: "error",
+    headers: {
+      ...options.access.headers,
+      ...(gateway ? { "x-fal-target-url": options.url } : {}),
+      ...(options.body === undefined
+        ? {}
+        : { "content-type": "application/json" }),
+    },
+    ...(options.body === undefined
+      ? {}
+      : { method: "POST", body: options.body }),
+  });
 }
 
 export async function sendToFal(options: {

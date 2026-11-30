@@ -31,7 +31,8 @@ export function MakeStill(props: {
   if (choice === undefined) {
     return (
       <p className="fact">
-        No ready tool makes images. Add a key in Tools, or import an image.
+        No ready tool makes images. Check the connection in Tools, or import an
+        image.
       </p>
     );
   }
