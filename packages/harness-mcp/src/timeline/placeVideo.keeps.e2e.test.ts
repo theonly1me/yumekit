@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { harnessWithThreeScenes } from "../testing/sceneClipFixture.js";
-import { generateVideo } from "../testing/videoFixture.js";
 
 describe("place_video in place of a clip", () => {
   it("keeps the transition and the place of the replaced clip", async () => {
@@ -9,7 +8,20 @@ describe("place_video in place of a clip", () => {
       name: "set_transitions",
       arguments: { kind: "slide" },
     });
-    await generateVideo({ harness, assetId: "fox", seconds: 1 });
+    const made = await harness.call({
+      name: "generate_asset",
+      arguments: {
+        asset_id: "fox",
+        capability: "video",
+        input: {
+          prompt: "a fox",
+          duration_seconds: 1,
+          width_pixels: 320,
+          height_pixels: 180,
+        },
+      },
+    });
+    expect(made.isError).toBe(false);
 
     await harness.call({
       name: "place_video",

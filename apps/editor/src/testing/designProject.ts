@@ -122,7 +122,7 @@ export async function cutQuenchClip(engine: RunningEngine): Promise<void> {
       asset_id: "quench-clip",
       capability: "video",
       shot_id: "quench",
-      input: { duration_seconds: 4 },
+      input: { width_pixels: 320, height_pixels: 180, duration_seconds: 4 },
     },
   });
   await checkDesign({

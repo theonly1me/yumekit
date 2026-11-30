@@ -152,6 +152,7 @@ export function ClipForm(props: {
                 }}
               />
               <ClipAction
+                clipCount={clipChoice.clipCount}
                 choice={choice}
                 values={values}
                 limit={{

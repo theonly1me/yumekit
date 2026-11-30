@@ -50,7 +50,7 @@ describe("the key guide in Make a real video clip", () => {
       await sheet.getByText("Open the key page and sign in.").count(),
     ).toBe(1);
     expect(
-      await sheet.getByText("Then this clip costs about $0.50.").count(),
+      await sheet.getByText("Then this clip costs about $1.00.").count(),
     ).toBe(1);
     expect(
       await sheet.getByRole("button", { name: "Make the clip" }).count(),
@@ -74,7 +74,7 @@ describe("the key guide in Make a real video clip", () => {
       await sheet.getByLabel("What happens in the clip").inputValue(),
     ).toBe("A slow pan");
     expect(await sheet.locator(".clip-price").textContent()).toBe(
-      "About $0.50",
+      "About $1.00",
     );
     await editor.close();
   });

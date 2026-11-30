@@ -15,6 +15,7 @@ const newSceneTrackId = "scenes";
 const idLengthLimit = 64;
 
 export interface VideoPlacement {
+  clipId?: string | undefined;
   asset: Asset & { durationFrames: number };
   title: string;
   startFrame: number;
@@ -125,7 +126,8 @@ export function planVideo(options: {
       clips: [],
     } satisfies Track);
   if (!trackIds.includes(sceneTrack.id)) newTracks.push(sceneTrack);
-  const sceneClipId = uniqueId({ base: `video-${asset.id}`, taken: clipIds });
+  const sceneClipId =
+    placement.clipId ?? uniqueId({ base: `video-${asset.id}`, taken: clipIds });
   const sceneClipEdit: Edit = {
     kind: "addClip",
     outputId: timeline.outputId,

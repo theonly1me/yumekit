@@ -1,4 +1,5 @@
-import type { Edit, ProjectSnapshot, Scene } from "@yumekit/project";
+import { placementShapeFailure } from "./clipShape.js";
+import { type Edit, type ProjectSnapshot, type Scene } from "@yumekit/project";
 import type { HarnessFailure } from "../results.js";
 import { shownClipFailureOf } from "../storyPlan/clipGate.js";
 
@@ -35,24 +36,42 @@ function clipStartFrameOf(options: {
     : 0;
 }
 
-export function shownClipsFailureOf(options: {
+export async function shownClipsFailureOf(options: {
+  folder: string;
   snapshot: ProjectSnapshot;
   edits: Edit[];
-}): HarnessFailure | undefined {
+}): Promise<HarnessFailure | undefined> {
   const { snapshot, edits } = options;
   const scenes = scenesAfter(options);
   const sceneClips = edits.flatMap((edit) =>
     edit.kind === "setTimeline"
       ? edit.timeline.tracks.flatMap((track) =>
-          track.kind === "scene" ? track.clips : [],
+          track.kind === "scene"
+            ? track.clips.map((clip) => ({
+                clip,
+                outputId: edit.timeline.outputId,
+                visible: track.off !== true,
+              }))
+            : [],
         )
       : [],
   );
-  for (const clip of sceneClips) {
+  for (const { clip, outputId, visible } of sceneClips) {
     const scene = scenes.get(clip.sceneId);
     const assetId = videoAssetIdOf(scene);
     const asset = snapshot.assets.find((candidate) => candidate.id === assetId);
     if (asset === undefined) continue;
+    const target = snapshot.project.outputs.find(
+      (output) => output.id === outputId,
+    );
+    if (visible && target !== undefined) {
+      const failure = await placementShapeFailure({
+        asset,
+        target,
+        folder: options.folder,
+      });
+      if (failure !== undefined) return failure;
+    }
     const fromFrame =
       clipStartFrameOf({
         scene,

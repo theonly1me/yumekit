@@ -8,6 +8,7 @@ import { promptSentOf } from "./promptParts.js";
 import { strongReasonOf } from "./strongReason.js";
 import { withStrongModel } from "./strongModel.js";
 import { videoInputOf } from "./videoChoices.js";
+import { withVideoShape } from "./videoShape.js";
 
 export interface PreparedCall {
   request: GenerateAssetInput;
@@ -40,7 +41,12 @@ export async function prepareCall(options: {
     mediaTools: context.mediaTools,
   });
   if (!castApplied.ok) return castApplied;
-  const request = castApplied.value;
+  const shaped = withVideoShape({
+    request: castApplied.value,
+    outputs: snapshot.project.outputs,
+  });
+  if (!shaped.ok) return shaped;
+  const request = shaped.value;
   const sentInput = await videoInputOf({
     request,
     mediaTools: context.mediaTools,

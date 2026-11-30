@@ -43,6 +43,8 @@ A platform is a place where the person publishes. The catalog is a fixed list in
 - `add_output` and `remove_output` stay for a custom size.
 - `render_video` writes one file for each platform of the output: `renders/<project name>-<platform id>.mp4`. It renders once. Each later file is a hard link to the first, or a copy when a link fails. An output with no platform keeps its file name of today.
 - The editor shows one tab for each platform, in catalog order, then one tab for each custom output. Two tabs of one output show the same preview.
+- The editor delivers one file per selected platform, including when two selected platforms share a render. A platform left unchecked gets no export file. Full-frame versions of one editor shot keep its scene clip id across output shapes.
+- Each distinct output aspect ratio needs matching full-frame generated shots. See [generated video](09-generated-video.md#kit-scene-video-clip).
 
 ### Details of platforms
 

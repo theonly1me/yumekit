@@ -85,7 +85,17 @@ export function TalkingClipForm(props: {
                 referenceIds={[]}
                 onReferences={() => undefined}
               />
+              {talkingChoice.pictureCount > 0 &&
+              props.leadMissing === undefined ? (
+                <p className="fact">
+                  The price includes {talkingChoice.pictureCount} new speaker{" "}
+                  {talkingChoice.pictureCount === 1 ? "picture" : "pictures"}{" "}
+                  for the selected output shapes.
+                </p>
+              ) : undefined}
               <ClipAction
+                totalPrice={talkingChoice.priceFor(choice)}
+                clipCount={talkingChoice.clipCount}
                 choice={choice}
                 values={values}
                 limit={{

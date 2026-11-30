@@ -22,6 +22,7 @@ import { joinTakeEdits } from "../../takes/joinTake.js";
 import { wordsOfResult } from "../spreadWords.js";
 import { costTextOf, sourceCostOf, wireCostOf } from "./costFields.js";
 import { fitToAskedLength, lengthNoteOf } from "./fitAudio.js";
+import { rejectedVideoFailure } from "./rejectedVideo.js";
 import { sizeNoteOf } from "./sizeNote.js";
 
 export async function addMadeAsset(options: {
@@ -44,6 +45,13 @@ export async function addMadeAsset(options: {
     });
   }
   const projectFolder = context.store.folder;
+  if (request.capability === "video" && file.kind !== "video") {
+    return failureResult({
+      kind: "media-tool-invalid-result",
+      message: `The server "${server}" returned a ${file.kind} for a video request.`,
+      hint: "Make the clip again with a video model.",
+    });
+  }
   const { framesPerSecond } = snapshot.project;
   const media = await generatedMediaOf({ file, server, framesPerSecond });
   if (!media.ok) return failureResult(media.failure);
@@ -112,6 +120,12 @@ export async function addMadeAsset(options: {
       ? {}
       : { words: wordsInFrames({ words, framesPerSecond }) }),
   };
+  const rejected = await rejectedVideoFailure({
+    store: context.store,
+    request,
+    asset,
+  });
+  if (rejected !== undefined) return failureResult(rejected);
   const chosenModel = await context.mediaTools.chosenModel({
     capability: request.capability,
     server,
@@ -120,12 +134,14 @@ export async function addMadeAsset(options: {
   const notes = [
     ...(options.notes ?? []),
     lengthNoteOf(length.value),
-    sizeNoteOf({
-      input: request.input,
-      widthPixels: media.value.widthPixels,
-      heightPixels: media.value.heightPixels,
-      model: chosenModel,
-    }),
+    file.kind === "image"
+      ? sizeNoteOf({
+          input: request.input,
+          widthPixels: media.value.widthPixels,
+          heightPixels: media.value.heightPixels,
+          model: chosenModel,
+        })
+      : undefined,
   ].filter((note) => note !== undefined);
   const lengthText =
     durationFrames === undefined

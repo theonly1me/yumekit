@@ -1,3 +1,4 @@
+import { platformIds } from "@yumekit/project";
 import { z } from "zod";
 import { exportsFolderOf } from "../exports/exportFiles.js";
 import { revealCommandOf, revealFile } from "../exports/revealFile.js";
@@ -10,6 +11,7 @@ import { readJsonBody } from "./readJsonBody.js";
 import { notFound, sendJson, type Failure } from "./responses.js";
 
 const startBodySchema = z.strictObject({
+  platform_ids: z.array(z.enum(platformIds)).max(platformIds.length).optional(),
   output_ids: z.array(z.string().min(1).max(64)).min(1).max(20),
   scale: z.union([z.literal(1), z.literal(0.5), z.literal(0.25)]).default(1),
   largest_megabytes: z.number().positive().max(10_000).optional(),
@@ -34,6 +36,7 @@ async function startExport(exchange: Exchange): Promise<Failure | undefined> {
   const started = exchange.context.chat.exports.start({
     by: "person",
     outputIds: body.value.output_ids,
+    platformIds: body.value.platform_ids,
     scale: body.value.scale,
     largestMegabytes: body.value.largest_megabytes,
     shortSidePixels: body.value.short_side_pixels,

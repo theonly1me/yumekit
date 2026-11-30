@@ -1,6 +1,6 @@
 import { cameraMoveCatalog } from "@yumekit/project/camera-moves";
 import { promptWithCameraMove } from "./cameraSentence.js";
-import type { Asset, Output, SceneClip, Snapshot } from "../engine/snapshot.js";
+import type { Asset, Output, SceneClip } from "../engine/snapshot.js";
 import {
   stillRequest,
   videoClipRequest,
@@ -109,13 +109,14 @@ export function clipRequestOf(options: {
   cameraMoveId: string | undefined;
   referenceAssetIds: string[];
   outputs: [Output, ...Output[]];
+  assetPrefix: string;
   clip: SceneClip;
   assets: Asset[];
 }): { assetId: string; request: ExactRequest } {
   const { choice, clip, outputs } = options;
   const [output] = outputs;
   const assetId = uniqueAssetId({
-    base: `clip-${clip.sceneId}`,
+    base: `${options.assetPrefix}-${clip.sceneId}`,
     assets: options.assets,
   });
   const generate: ToolStep = {
@@ -170,26 +171,4 @@ export function clipRequestOf(options: {
       steps: [generate, ...placeSteps({ assetId, clipId: clip.id, outputs })],
     }),
   };
-}
-
-export function madeClipOf(options: {
-  snapshot: Snapshot;
-  assetId: string;
-  clip: SceneClip;
-  outputs: Output[];
-}): MadeClip | undefined {
-  const { snapshot, assetId } = options;
-  const sceneId = `video-${assetId}`;
-  const placed = snapshot.timelines
-    .flatMap((timeline) => timeline.tracks)
-    .flatMap((track) => (track.kind === "scene" ? track.clips : []))
-    .find((clip) => clip.sceneId === sceneId);
-  return placed === undefined
-    ? undefined
-    : {
-        assetId,
-        sceneClipId: placed.id,
-        startFrame: options.clip.startFrame,
-        outputs: options.outputs,
-      };
 }

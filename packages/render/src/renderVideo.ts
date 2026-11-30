@@ -1,8 +1,9 @@
-import { mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
 import { fail, succeed, type Outcome } from "./outcome.js";
 import { evenSizeOf } from "./png.js";
 import { frameRangeOf } from "./project/frameRange.js";
+import { checkGeneratedClipShapes } from "./project/generatedClipShape.js";
 import { loadOutput, type LoadedOutput } from "./project/loadOutput.js";
 import type { RenderFailure, RenderScale } from "./renderFailure.js";
 import { checkRepeatable } from "./session/checkRepeatable.js";
@@ -46,6 +47,8 @@ async function renderLoadedVideo(options: {
   if ("kind" in range) {
     return fail(range);
   }
+  const shapeFailure = await checkGeneratedClipShapes({ loaded, range });
+  if (shapeFailure !== undefined) return fail(shapeFailure);
   const ffmpegFailure = await findFfmpeg();
   if (ffmpegFailure !== undefined) {
     return fail(ffmpegFailure);
@@ -92,18 +95,28 @@ export async function renderVideo(
   const loaded = await loadOutput(options);
   if (!loaded.ok) return loaded;
   const { smallerFile } = options;
-  if (smallerFile === undefined) {
-    return renderLoadedVideo({ loaded: loaded.value, request: options });
-  }
   const destination = resolve(options.destination);
   await mkdir(dirname(destination), { recursive: true });
-  return renderSmallerVideo({
-    destination,
-    choice: smallerFile,
-    renderBest: (bestFile) =>
-      renderLoadedVideo({
-        loaded: loaded.value,
-        request: { ...options, destination: bestFile },
-      }),
-  });
+  const folder = await mkdtemp(join(dirname(destination), ".render-"));
+  const temporary = join(folder, basename(destination));
+  const renderBest = (bestFile: string) =>
+    renderLoadedVideo({
+      loaded: loaded.value,
+      request: { ...options, destination: bestFile },
+    });
+  try {
+    const rendered =
+      smallerFile === undefined
+        ? await renderBest(temporary)
+        : await renderSmallerVideo({
+            destination: temporary,
+            choice: smallerFile,
+            renderBest,
+          });
+    if (!rendered.ok) return rendered;
+    await rename(temporary, destination);
+    return succeed({ ...rendered.value, file: destination });
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 }

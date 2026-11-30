@@ -76,8 +76,12 @@ describe("tool descriptions say what the first agent run could not learn", () =>
     expect(description).toContain("limits.generatedVideoSeconds");
     expect(description).toContain("generated-video-limit-reached");
     expect(description).toContain("Make a still image first");
-    expect(description).toContain("select a wide or tall shape");
-    expect(description).toContain("the result gives the real size and length");
+    expect(description).toContain(
+      "width_pixels and height_pixels for the intended output",
+    );
+    expect(description).toContain(
+      "remake the shot with a model that supports the requested shape",
+    );
     expect(description).toContain("Speech has no length input");
     expect(description).toContain("about 2.5 words for one second");
   });

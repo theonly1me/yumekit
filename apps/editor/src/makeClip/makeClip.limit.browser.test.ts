@@ -23,7 +23,7 @@ beforeAll(async () => {
     fakeAgent: true,
     mediaTools: {
       mcpServers: { sample: {}, ...withoutOtherBundled },
-      limits: { generatedVideoSeconds: 3 },
+      limits: { generatedVideoSeconds: 5 },
     },
   });
   await buildCounterProject(engine);
@@ -50,7 +50,7 @@ describe("the limit of generated video in Make a clip", () => {
       .poll(() => price.textContent())
       .toBe("Over the limit of this project");
     expect(
-      await page.getByText("This project has used 0 of 3 seconds").count(),
+      await page.getByText("This project has used 0 of 5 seconds").count(),
     ).toBe(1);
     expect(
       await page.getByRole("button", { name: "Make the clip" }).count(),
@@ -74,7 +74,12 @@ describe("the limit of generated video in Make a clip", () => {
         asset_id: "other-clip",
         capability: "video",
         server: "sample",
-        input: { prompt: "Another client", duration_seconds: 2 },
+        input: {
+          prompt: "Another client",
+          duration_seconds: 4,
+          width_pixels: 320,
+          height_pixels: 180,
+        },
       },
     });
 
@@ -84,7 +89,7 @@ describe("the limit of generated video in Make a clip", () => {
       .poll(() => page.locator(".clip-price").textContent())
       .toBe("Over the limit of this project");
     expect(
-      await page.getByText("This project has used 2 of 3 seconds").count(),
+      await page.getByText("This project has used 4 of 5 seconds").count(),
     ).toBe(1);
     expect(await videoAssetCount(runningEngine())).toBe(1);
     await editor.close();

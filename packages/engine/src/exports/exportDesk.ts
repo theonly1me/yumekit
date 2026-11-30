@@ -11,6 +11,7 @@ import { runExportJob } from "./runExportJob.js";
 export interface ExportRequest {
   by: ExportEntry["by"];
   outputIds: readonly string[];
+  platformIds?: readonly string[] | undefined;
   scale: ExportScale;
   largestMegabytes?: number | undefined;
   shortSidePixels?: number | undefined;
@@ -90,6 +91,7 @@ export function createExportDesk(options: {
       const jobs = exportJobsOf({
         snapshot: options.store.read(),
         outputIds: request.outputIds,
+        platformIds: request.platformIds,
       });
       if (jobs.length === 0) {
         return {

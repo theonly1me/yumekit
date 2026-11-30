@@ -153,7 +153,7 @@ export async function buildStoryProject(engine: RunningEngine): Promise<void> {
       asset_id: "strike-clip",
       capability: "video",
       shot_id: "strike",
-      input: { duration_seconds: 3 },
+      input: { width_pixels: 320, height_pixels: 180, duration_seconds: 3 },
     },
   });
   await engine.callTool({

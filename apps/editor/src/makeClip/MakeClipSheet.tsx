@@ -11,7 +11,11 @@ import {
 import { useMediaServers } from "../tools/useMediaServers.js";
 import { ClipForm, type ClipDraft } from "./ClipForm.js";
 import { MadeClipResult } from "./MadeClipResult.js";
-import { sceneNumberOf } from "./clipOutputs.js";
+import {
+  groupOutputsByShape,
+  outputsHoldingClip,
+  sceneNumberOf,
+} from "./clipOutputs.js";
 import type { MadeClip } from "./makeClip.js";
 import { modelTargetOf } from "./modelChoices.js";
 import { useScenePicture } from "./scenePicture.js";
@@ -53,7 +57,11 @@ export function MakeClipSheet(props: {
     target.durationFrames / snapshot.project.framesPerSecond,
   );
   const mediaChoices = useMediaChoices(client);
+  const groups = groupOutputsByShape(
+    outputsHoldingClip({ snapshot, currentOutput: output, clipId: target.id }),
+  );
   const clipChoice = useClipChoice({
+    clipCount: groups.length,
     servers,
     preferredSeconds: clipSeconds,
     pickedModel: currentModelOf({ state: mediaChoices.state, kind: "video" }),
@@ -78,7 +86,7 @@ export function MakeClipSheet(props: {
   const making = useClipMaking({
     client,
     snapshot,
-    output,
+    groups,
     target,
     sceneName: sceneTitle,
     scenePicture,

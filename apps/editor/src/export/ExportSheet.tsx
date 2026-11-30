@@ -13,7 +13,13 @@ import {
 } from "./exportSheetFacts.js";
 import { ExportMore } from "./ExportMore.js";
 import { ExportRowList } from "./ExportRowList.js";
-import { exportRowsOf, leadOf, outputIdsOf, videosWord } from "./exportRows.js";
+import {
+  exportRowsOf,
+  jobForRow,
+  leadOf,
+  outputIdsOf,
+  videosWord,
+} from "./exportRows.js";
 import {
   bestQuality,
   planOf,
@@ -53,7 +59,7 @@ export function ExportSheet(props: {
         rows
           .filter((row) =>
             exports.jobs.length > 0
-              ? exports.jobs.some((job) => job.outputId === row.output.id)
+              ? jobForRow({ jobs: exports.jobs, row }) !== undefined
               : row.lengthFrames > 0,
           )
           .map((row) => row.key),
@@ -132,6 +138,7 @@ export function ExportSheet(props: {
             onClick={() => {
               exports.start({
                 outputIds: outputIdsOf(chosenRows),
+                platformIds: chosenRows.flatMap((row) => row.platformId ?? []),
                 sharper: sharperRequestsOf({
                   rows: chosenRows.filter((row) => sharperKeys.has(row.key)),
                   target: sharperChoice?.target,

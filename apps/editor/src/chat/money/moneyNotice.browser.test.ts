@@ -47,7 +47,12 @@ const threeClips: FakeStep[] = [
         calls: ["one", "two", "three"].map((assetId) => ({
           asset_id: assetId,
           capability: "video",
-          input: { prompt: `a river ${assetId}`, duration_seconds: 4 },
+          input: {
+            width_pixels: 320,
+            height_pixels: 180,
+            prompt: `a river ${assetId}`,
+            duration_seconds: 4,
+          },
         })),
       },
     },

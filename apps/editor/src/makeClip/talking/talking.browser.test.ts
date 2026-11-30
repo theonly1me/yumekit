@@ -163,7 +163,7 @@ describe("Make this person talk", () => {
     for (const outputId of ["wide", "tall"]) {
       const clips = await sceneClipsOf({ engine: runningEngine(), outputId });
       expect(clips.map(({ sceneId }) => sceneId)).toContain(
-        "video-talking-first",
+        outputId === "wide" ? "video-talking-first" : "video-talking-2-first",
       );
       expect(await voiceClipsOf(outputId)).toEqual([
         { startFrame: 0, durationFrames: 30, gainDecibels: -90 },

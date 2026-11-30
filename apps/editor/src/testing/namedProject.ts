@@ -2,7 +2,7 @@ import type { RunningEngine } from "./runEngine.js";
 
 export const namedIds = {
   scenes: ["s-q7", "s-k2", "s-m4"],
-  assets: ["img-x1", "aud-v9", "aud-t3", "vid-w5"],
+  assets: ["img-x1", "aud-v9", "aud-t3", "vid-w5", "vid-t5"],
 } as const;
 
 const sceneTitles = [
@@ -28,6 +28,16 @@ async function makeAssets(engine: RunningEngine): Promise<void> {
         duration_seconds: 1,
         width_pixels: 64,
         height_pixels: 36,
+      },
+    ],
+    [
+      "vid-t5",
+      "video",
+      {
+        prompt: "Waves on a pier",
+        duration_seconds: 1,
+        width_pixels: 36,
+        height_pixels: 64,
       },
     ],
   ] as const;
@@ -87,7 +97,11 @@ async function placeEverything(options: {
   });
   await engine.callTool({
     name: "place_video",
-    input: { output_id: outputId, asset_id: "vid-w5", replace_clip_id: "c-1" },
+    input: {
+      output_id: outputId,
+      asset_id: outputId === "wide" ? "vid-w5" : "vid-t5",
+      replace_clip_id: "c-1",
+    },
   });
 }
 

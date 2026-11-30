@@ -15,6 +15,7 @@ import {
 } from "./settingValues.js";
 
 export function useClipChoice(options: {
+  clipCount: number;
   servers: MediaServers | undefined;
   preferredSeconds: number;
   pickedModel: ModelTarget | undefined;
@@ -73,6 +74,7 @@ export function useClipChoice(options: {
 
   const priceFor = (candidate: ModelChoice): Price =>
     priceOf({
+      clipCount: options.clipCount,
       model: candidate.model,
       values:
         candidate.key === choice?.key
@@ -85,6 +87,7 @@ export function useClipChoice(options: {
     });
 
   return {
+    clipCount: options.clipCount,
     videoChoices,
     imageChoices,
     choice,

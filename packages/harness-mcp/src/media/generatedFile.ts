@@ -84,15 +84,23 @@ export async function generatedMediaOf(options: {
     };
   }
   const media = probed.value;
+  if (
+    media.kind !== "video" ||
+    media.widthPixels === undefined ||
+    media.heightPixels === undefined
+  ) {
+    return {
+      ok: false,
+      failure: {
+        kind: "media-tool-invalid-result",
+        message: `The file from "${options.server}" has no measurable video stream.`,
+        hint: "Make the clip again with a video model.",
+      },
+    };
+  }
   return {
     ok: true,
     value: {
-      ...(media.widthPixels === undefined
-        ? {}
-        : { widthPixels: media.widthPixels }),
-      ...(media.heightPixels === undefined
-        ? {}
-        : { heightPixels: media.heightPixels }),
       ...(media.durationSeconds === undefined
         ? {}
         : {
@@ -102,6 +110,8 @@ export async function generatedMediaOf(options: {
             }),
           }),
       ...reported,
+      widthPixels: media.widthPixels,
+      heightPixels: media.heightPixels,
       hasAudio: media.hasAudio ?? false,
     },
   };

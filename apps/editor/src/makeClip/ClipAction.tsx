@@ -3,7 +3,7 @@ import { KeyNeeded } from "./KeyNeeded.js";
 import type { LeadPhase } from "../lead/useLeadMaking.js";
 import type { MadeClip } from "./makeClip.js";
 import type { ModelChoice } from "./modelChoices.js";
-import { priceOf, priceText } from "./price.js";
+import { priceOf, priceText, type Price } from "./price.js";
 import { secondsOf, type SettingValues } from "./settingValues.js";
 import "./clipAction.css";
 
@@ -95,6 +95,8 @@ function Progress(props: {
 }
 
 export function ClipAction(props: {
+  clipCount?: number;
+  totalPrice?: Price;
   choice: ModelChoice;
   values: SettingValues;
   limit: VideoLimit;
@@ -105,13 +107,12 @@ export function ClipAction(props: {
   onMake: () => void;
 }) {
   const { choice, values, limit, phase } = props;
+  const clipCount = props.clipCount ?? 1;
+  const price =
+    props.totalPrice ?? priceOf({ model: choice.model, values, clipCount });
   if (!choice.isReady) {
     return (
-      <KeyNeeded
-        choice={choice}
-        price={priceOf({ model: choice.model, values })}
-        requests={props.keyRequests}
-      />
+      <KeyNeeded choice={choice} price={price} requests={props.keyRequests} />
     );
   }
   const failure = phase.kind === "failed" ? phase.failure : undefined;
@@ -130,7 +131,7 @@ export function ClipAction(props: {
   const seconds = secondsOf(values) ?? 0;
   const isOverLimit =
     limit.limitSeconds === 0 ||
-    limit.usedSeconds + seconds > limit.limitSeconds;
+    limit.usedSeconds + seconds * clipCount > limit.limitSeconds;
   if (isOverLimit) {
     return (
       <div className="clip-action">
@@ -140,11 +141,13 @@ export function ClipAction(props: {
   }
   const isMaking = phase.kind === "making";
   const summary = summaryOf({ values, modelLabel: choice.model.label });
-  const price = priceOf({ model: choice.model, values });
   return (
     <div className="clip-action">
       <p className="clip-price">{priceText(price)}</p>
       <p className="fact">
+        {clipCount > 1
+          ? `${String(clipCount)} clips, one per aspect ratio. `
+          : ""}
         {summary}. This project has used {limit.usedSeconds} of{" "}
         {limit.limitSeconds} seconds of real video.
         {price.kind === "about"
