@@ -3,7 +3,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { capabilitiesOfTools, describeToolName } from "./convention.js";
 import { describeServer, type DescriptionRead } from "./describeServer.js";
 import { errorMessage } from "./errorMessage.js";
-import { keyValuesOf } from "./keys/index.js";
+import { serverEnvironment } from "./keys/serverEnvironment.js";
 import type { KeyValues } from "./keys/keyFile.js";
 import type { Capability, ServerCommand } from "./types.js";
 
@@ -20,12 +20,6 @@ export type StartedServer = {
 export type ServerConnection =
   StartedServer | { name: string; status: "failed"; message: string };
 
-export function passedEnvironmentOf(
-  command: ServerCommand,
-): Promise<KeyValues> {
-  return keyValuesOf({ variables: command.passEnvironment ?? [] });
-}
-
 async function listToolNames(client: Client): Promise<string[]> {
   const names: string[] = [];
   let cursor: string | undefined;
@@ -40,9 +34,15 @@ async function listToolNames(client: Client): Promise<string[]> {
 export async function connectServer(options: {
   name: string;
   command: ServerCommand;
+  environment?: KeyValues;
 }): Promise<ServerConnection> {
   const { name, command } = options;
-  const passedEnvironment = await passedEnvironmentOf(command);
+  const environment = options.environment
+    ? { ok: true as const, value: options.environment }
+    : await serverEnvironment({ command, resolveVault: false });
+  if (!environment.ok)
+    return { name, status: "failed", message: environment.failure };
+  const passedEnvironment = environment.value;
   const client = new Client({ name: "yumekit", version: "0.0.0" });
   const transport = new StdioClientTransport({
     command: command.command,

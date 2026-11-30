@@ -1,6 +1,7 @@
 import type { Capability, MediaServer, MediaServers } from "./mediaServers.js";
 
-export type KeyStateKind = "missing" | "key-file" | "environment" | "no-key";
+export type KeyStateKind =
+  "missing" | "key-file" | "environment" | "no-key" | "gateway" | "1password";
 
 export type ServerRow =
   | {
@@ -40,6 +41,8 @@ export function keyStateOf(server: MediaServer): KeyStateKind {
   const { keys } = server;
   if (keys.length === 0) return "no-key";
   if (keys.some((key) => key.source === "missing")) return "missing";
+  if (keys.some((key) => key.source === "gateway")) return "gateway";
+  if (keys.some((key) => key.source === "1password")) return "1password";
   return keys.every((key) => key.source === "environment")
     ? "environment"
     : "key-file";
@@ -60,6 +63,8 @@ const runsText = {
 
 const stateTexts: Record<KeyStateKind, string> = {
   missing: "Needs a key",
+  gateway: "Using your media gateway",
+  "1password": "Using 1Password",
   "key-file": "Ready, key saved here",
   environment: "Ready, key from your shell",
   "no-key": "Ready, no key needed",

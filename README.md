@@ -29,6 +29,12 @@ flowchart LR
 5. **You review each take.** Approve or decline each item, pin a comment on a picture, or mark a moment in a clip. Your notes make the next take.
 6. **The lead cuts the film.** It puts the clips, the music, and the title cards together. You approve the cut, then go to the next chapter or export.
 
+## Use a media gateway
+
+In Settings, open Services and select **Media gateway**. Enter your Cloudflare gateway root and a gateway token or 1Password reference.
+You can also run `yumekit keys gateway <URL>`. Cloudflare handles the upstream keys for OpenAI, BeatAPI, and Sarvam.
+See [media gateways and secret stores](docs/design/10-providers-models-and-keys.md#media-gateways-and-secret-stores) for custom provider slugs and LiteLLM setup.
+
 ## What it does
 
 **Make**

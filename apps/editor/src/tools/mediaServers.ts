@@ -92,7 +92,13 @@ const keySchema = z.object({
   label: z.string(),
   get_key_url: z.string(),
   steps: z.array(z.string()),
-  source: z.enum(["environment", "key-file", "missing"]),
+  source: z.enum([
+    "environment",
+    "key-file",
+    "missing",
+    "gateway",
+    "1password",
+  ]),
 });
 
 const serverSchema = z.object({
@@ -138,7 +144,13 @@ export type ModelPrice = z.infer<typeof priceSchema>;
 
 const keyStateSchema = z.object({
   variable: z.string(),
-  source: z.enum(["environment", "key-file", "missing"]),
+  source: z.enum([
+    "environment",
+    "key-file",
+    "missing",
+    "gateway",
+    "1password",
+  ]),
 });
 
 const keyCheckSchema = z.object({ valid: z.boolean(), message: z.string() });

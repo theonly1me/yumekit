@@ -55,8 +55,11 @@ export async function readKeyFile(): Promise<
   let json: unknown;
   try {
     json = JSON.parse(text);
-  } catch (error) {
-    return { ok: false, failure: { file, message: errorMessage(error) } };
+  } catch {
+    return {
+      ok: false,
+      failure: { file, message: "The key file contains invalid JSON." },
+    };
   }
   const parsed = keyFileSchema.safeParse(json);
   if (!parsed.success) {

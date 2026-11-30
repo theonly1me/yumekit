@@ -7,6 +7,7 @@ import {
   targetOfCurrent,
   type MediaChoice,
 } from "./mediaChoices.js";
+import { MediaGateway } from "./MediaGateway.js";
 import { ModelPicker } from "./ModelPicker.js";
 import { useMediaChoices } from "./useMediaChoices.js";
 
@@ -90,6 +91,7 @@ export function ServicesGroup(props: { client: EngineClient }) {
       <p className="fact">
         Pick the service and the model that make each part of the video.
       </p>
+      <MediaGateway client={props.client} />
       {state.kind === "ready" ? (
         <ul className="setting-rows" aria-label="Services">
           {state.choices.choices.map((choice) => (

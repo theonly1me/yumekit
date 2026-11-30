@@ -17,7 +17,13 @@ const keySchema = z.object({
   label: z.string(),
   get_key_url: z.string(),
   steps: z.array(z.string()),
-  source: z.enum(["environment", "key-file", "missing"]),
+  source: z.enum([
+    "environment",
+    "key-file",
+    "missing",
+    "gateway",
+    "1password",
+  ]),
 });
 
 const choiceModelSchema = z.object({

@@ -61,14 +61,14 @@ export function registerAlignTool(options: ToolOptions): void {
       });
       if (!chosen.ok) return errorResult(chosen.failure);
       const model = chosen.value;
-      if (!options.apiKey) return errorResult(missingKeyMessage);
+      if (!options.access) return errorResult(missingKeyMessage);
       const audio = await readAudioFile(input.audio_path);
       if (!audio.ok) return errorResult(audio.failure);
       const sent = await requestJson({
         sendRequest: options.sendRequest,
         request: formRequest({
           path: "/audio/transcriptions",
-          apiKey: options.apiKey,
+          access: options.access,
           form: transcriptionForm({
             model,
             audio: audio.value,

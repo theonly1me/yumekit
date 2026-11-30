@@ -1,3 +1,4 @@
+import { authorizeExternalKeys } from "./keys/authorizedCommand.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
@@ -176,7 +177,16 @@ export async function readMediaToolsConfiguration(options: {
           bundledServers: options.bundledServers,
           names: new Set(Object.keys(entries)),
         }),
-      ],
+      ].map((server) => {
+        const entry = userFile?.mcpServers[server.name];
+        if (entry?.disabled) return server;
+        const trusted = resolveServer({
+          name: server.name,
+          entry: entry ?? {},
+          bundledServers: options.bundledServers,
+        });
+        return authorizeExternalKeys({ server, trusted });
+      }),
       defaults: { ...userFile?.defaults, ...projectFile?.defaults },
       limits: limitsInUseOf(limitSources),
       limitSources,

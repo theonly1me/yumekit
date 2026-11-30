@@ -22,6 +22,7 @@ export const usage = `Usage:
   yumekit keys
   yumekit keys set <VARIABLE>
   yumekit keys remove <VARIABLE>
+  yumekit keys gateway [<URL> | remove]
   yumekit open <folder> [--port <n>] [--no-browser]
   yumekit agent connect --agent claude-code|codex|cursor [--project <folder>]
   yumekit doctor

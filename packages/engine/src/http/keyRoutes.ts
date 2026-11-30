@@ -1,4 +1,5 @@
 import {
+  gatewayStatus,
   readKeyStates,
   removeKey,
   saveKey,
@@ -84,6 +85,18 @@ async function checkKey(exchange: Exchange) {
 }
 
 export const keyRoutes: Route[] = [
+  {
+    method: "GET",
+    pattern: ["api", "media-gateway"],
+    handle: async (exchange) => {
+      sendJson({
+        response: exchange.response,
+        status: 200,
+        body: await gatewayStatus(),
+      });
+      return undefined;
+    },
+  },
   { method: "PUT", pattern: ["api", "keys", anySegment], handle: putKey },
   { method: "DELETE", pattern: ["api", "keys", anySegment], handle: deleteKey },
   {

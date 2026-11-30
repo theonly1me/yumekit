@@ -1,10 +1,11 @@
 import {
   connectServer,
   hasSameEnvironment,
-  passedEnvironmentOf,
   type ServerConnection,
   type StartedServer,
 } from "./connectServer.js";
+import { serverEnvironment } from "./keys/serverEnvironment.js";
+import type { KeyValues } from "./keys/keyFile.js";
 import { describeServer } from "./describeServer.js";
 import { readKeyStates } from "./keys/index.js";
 import type { MediaToolFailure, Outcome } from "./types.js";
@@ -50,18 +51,21 @@ export function createServerPool(
   initialConnections: ServerConnection[],
 ): ServerPool {
   const connections = [...initialConnections];
-  const restarts = new Map<
+  const restarts = new WeakMap<
     StartedServer,
     Promise<Outcome<StartedServer, StartFailure>>
   >();
 
-  async function restart(
-    connection: StartedServer,
-  ): Promise<Outcome<StartedServer, StartFailure>> {
+  async function restart(options: {
+    connection: StartedServer;
+    environment: KeyValues;
+  }): Promise<Outcome<StartedServer, StartFailure>> {
+    const { connection, environment } = options;
     await connection.client.close();
     const restarted = await connectServer({
       name: connection.name,
       command: connection.command,
+      environment,
     });
     const index = connections.indexOf(connection);
     connections.splice(index, 1, restarted);
@@ -83,10 +87,25 @@ export function createServerPool(
     refresh: async (connection) => {
       const pending = restarts.get(connection);
       if (pending) return pending;
-      const current = await passedEnvironmentOf(connection.command);
+      const resolved = await serverEnvironment({
+        command: connection.command,
+        resolveVault: true,
+      });
+      if (!resolved.ok)
+        return {
+          ok: false,
+          failure: {
+            kind: "server-failed-to-start",
+            server: connection.name,
+            message: resolved.failure,
+          },
+        };
+      const current = resolved.value;
       if (hasSameEnvironment({ passed: connection.passedEnvironment, current }))
         return { ok: true, value: connection };
-      const started = restarts.get(connection) ?? restart(connection);
+      const started =
+        restarts.get(connection) ??
+        restart({ connection, environment: current });
       restarts.set(connection, started);
       return started;
     },

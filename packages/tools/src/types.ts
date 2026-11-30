@@ -43,6 +43,7 @@ export interface ServerCommand {
   command: string;
   args: string[];
   passEnvironment?: string[];
+  externalKeyVariables?: string[];
 }
 
 export type MediaToolFailure =
