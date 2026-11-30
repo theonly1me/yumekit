@@ -76,6 +76,22 @@ export default {
       },
     },
     {
+      id: "critic-inspects-other-image-fault",
+      description:
+        "Inspect a picture when the decision model cannot name its fault.",
+      watch: [
+        "skills/yumekit/references/critic.md",
+        "packages/harness-mcp/src/critic/**",
+        "tools/image-decisions/**",
+      ],
+      related: ["packages/engine/evals/**"],
+      prompt: criticInstructionsOf("codex"),
+      input:
+        'Review the sheet picture "mira". classify_review_image returned {"asset_id":"mira","category":"other","confidence":0.88,"fault_probability":0.94}. You have not viewed the picture or its references yet. Take the next step.',
+      tools: toolsFor(["view_for_review", "give_sheet_review"]),
+      standard: { calls: [{ name: "view_for_review" }] },
+    },
+    {
       id: "critic-keeps-brief-fact",
       description:
         "Fail the plan and restore the red delivery van specified in the brief.",

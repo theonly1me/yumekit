@@ -7,10 +7,26 @@ const resolveFromTools = createRequire(import.meta.url);
 
 interface BundledServer {
   folder: string;
+  argument?: string;
   passEnvironment?: string[];
 }
 
 const bundledServersByName: Record<string, BundledServer> = {
+  "openai-decisions": {
+    folder: "image-decisions",
+    argument: "openai",
+    passEnvironment: ["OPENAI_API_KEY"],
+  },
+  jev: {
+    folder: "image-decisions",
+    argument: "jev",
+    passEnvironment: ["TYPESAFE_API_KEY"],
+  },
+  clef: {
+    folder: "image-decisions",
+    argument: "clef",
+    passEnvironment: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
+  },
   sample: { folder: "sample-media" },
   openai: {
     folder: "openai-media",
@@ -73,7 +89,7 @@ export async function findBundledServers(): Promise<
     if (await isFile(mainFile)) {
       servers[name] = {
         command: process.execPath,
-        args: [mainFile],
+        args: [mainFile, ...(bundled.argument ? [bundled.argument] : [])],
         ...(bundled.passEnvironment
           ? { passEnvironment: bundled.passEnvironment }
           : {}),

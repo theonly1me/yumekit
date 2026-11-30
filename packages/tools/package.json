@@ -20,6 +20,7 @@
     "@yumekit/codex-images": "workspace:*",
     "@yumekit/fal-media": "workspace:*",
     "@yumekit/gemini-media": "workspace:*",
+    "@yumekit/image-decisions": "workspace:*",
     "@yumekit/local-music": "workspace:*",
     "@yumekit/local-voice": "workspace:*",
     "@yumekit/openai-media": "workspace:*",

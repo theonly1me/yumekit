@@ -10,6 +10,7 @@ const capabilitySchema = z.enum([
   "sound-effect",
   "talking-clip",
   "sharper",
+  "review-image",
 ]);
 
 const settingSchema = z.discriminatedUnion("kind", [

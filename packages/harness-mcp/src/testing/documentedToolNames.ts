@@ -78,6 +78,7 @@ export const documentedToolNames = [
   "make_sharper_copy",
   "ask_helper",
   "view_for_review",
+  "classify_review_image",
   "give_clip_review",
   "give_sheet_review",
   "give_plan_review",

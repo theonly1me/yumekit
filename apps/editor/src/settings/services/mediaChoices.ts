@@ -9,6 +9,7 @@ const kindSchema = z.enum([
   "sound-effect",
   "talking-clip",
   "sharper",
+  "review-image",
 ]);
 
 const keySchema = z.object({
@@ -108,6 +109,7 @@ export const kindNames: Record<MediaKind, string> = {
   video: "Video clips",
   "sound-effect": "Sounds",
   "talking-clip": "Talking clips",
+  "review-image": "Critic picture review",
   sharper: "Sharper copy",
 };
 

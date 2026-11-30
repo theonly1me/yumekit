@@ -106,6 +106,7 @@ The file tells the agent how to install yumekit, how to check the computer, and 
 - **The agent needs no key.** yumekit uses the sign-in of your agent program.
 - **A voice and music from your computer need no key.** The voice downloads once (148 MB).
 - **Pictures need no key with Codex.** Each picture uses your ChatGPT plan.
+- **To classify review pictures**, open Settings, then Services, then Critic picture review. Select OpenAI Decisions, TypeSafe Jev, or Cloudflare Clef. The critic sends that service the review picture, relevant cast facts and an available reference. It uses the finding to choose a closer look. Turn off picture classification in the same setting.
 - **Every other service needs its own key.** Add it in Settings, or run `yumekit keys set <VARIABLE>`.
 - **Your keys stay on your computer.** yumekit sends each key only to its own service.
 - **New models are marked.** A model that nobody has run with yumekit yet shows "Not tested with yumekit yet".

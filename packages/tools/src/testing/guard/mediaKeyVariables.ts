@@ -1,3 +1,5 @@
+import { findBundledServers } from "../../bundledServers.js";
+import { basename, dirname } from "node:path";
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +24,16 @@ async function toolServers(): Promise<Record<string, ServerCommand>> {
     if (await isFile(mainFile)) {
       servers[folder] = { command: process.execPath, args: [mainFile] };
     }
+  }
+  for (const [name, command] of Object.entries(await findBundledServers())) {
+    const [main, ...args] = command.args;
+    if (!main || args.length === 0) continue;
+    const source = servers[basename(dirname(dirname(main)))];
+    if (source)
+      servers[name] = {
+        command: source.command,
+        args: [...source.args, ...args],
+      };
   }
   return servers;
 }

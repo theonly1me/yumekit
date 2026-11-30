@@ -28,7 +28,8 @@ export type Capability =
   | "video"
   | "sound-effect"
   | "talking-clip"
-  | "sharper";
+  | "sharper"
+  | "review-image";
 
 export type JsonValue =
   string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -161,6 +162,7 @@ export interface MediaToolRun {
 }
 
 export interface MediaTools {
+  reviewImagesEnabled: () => boolean;
   list: () => MediaServerEntry[];
   run: (
     request: MediaToolRequest,

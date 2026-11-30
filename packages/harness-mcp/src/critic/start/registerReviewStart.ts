@@ -5,6 +5,7 @@ import { failureResult } from "../../results.js";
 import { shotNextStepOf } from "../../storyPlan/reviewContext.js";
 import type { CriticDesk } from "../criticDesk.js";
 import type { AskCritic } from "../criticTypes.js";
+import { pictureReviewBrief } from "../classifyReviewImage.js";
 import { runCritic } from "../runCritic.js";
 import { inReviewSlot } from "../reviewSlot.js";
 import { designChecksOf, designLineOf } from "../design/designRecord.js";
@@ -62,7 +63,11 @@ export function registerReviewStart(
             critics: context.critics,
             ticket,
             job,
-            brief: startBriefOf(job),
+            brief: pictureReviewBrief({
+              context,
+              job,
+              brief: startBriefOf(job),
+            }),
             subject: `the start picture "${picture.id}"`,
           });
           if (!turn.ok) return failureResult(turn.failure);

@@ -32,7 +32,9 @@ function ServiceRow(props: {
           {kindName}
           <em>
             {target === undefined
-              ? "No service makes this yet."
+              ? choice.capability === "review-image"
+                ? "Off. Choose a service to share review pictures with it."
+                : "No service makes this yet."
               : serviceAndModelText(target)}
             {note === undefined ? undefined : (
               <span className="service-note"> {note}</span>
@@ -69,7 +71,9 @@ function ServiceRow(props: {
                     .catch(() => undefined);
                 }}
               >
-                Let yumekit pick the first service that is ready
+                {choice.capability === "review-image"
+                  ? "Turn off picture classification"
+                  : "Let yumekit pick the first service that is ready"}
               </button>
             ) : undefined
           }
