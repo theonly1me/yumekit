@@ -43,7 +43,7 @@ describe("the design of each shot", () => {
     expect(rows[0]).toContain("Same design all through.");
     expect(rows[1]).toContain("The design changes, so this cannot be used.");
     expect(rows[1]).toContain(
-      "Aiko: A long leather apron over a sleeveless grey tunic. Seen: The apron now has long sleeves",
+      "Aiko: Long sleeves cover the forearms. The reference has bare forearms.",
     );
   });
 

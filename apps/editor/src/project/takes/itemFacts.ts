@@ -49,7 +49,10 @@ export function faultOf(options: {
     )
     .at(-1);
   if (failed === undefined) return undefined;
-  return `The design check found a change: ${failed.breaks.join("; ")}`;
+  const observations = failed.breaks.map((line) =>
+    line.replace(/^([^:]+: )[\s\S]*?\. Seen: /, "$1"),
+  );
+  return observations.join(" ");
 }
 
 export function takeNumberOfAsset(options: {

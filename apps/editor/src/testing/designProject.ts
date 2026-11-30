@@ -54,6 +54,12 @@ export async function checkDesign(options: {
       answers: Array.from({ length: count }, (...[, index]) => ({
         question: index + 1,
         answer: broken && index === 1 ? "no" : "yes",
+        ...(broken && index === 1
+          ? {
+              visible_conflict:
+                "Long sleeves cover the forearms. The reference has bare forearms.",
+            }
+          : {}),
         seen:
           broken && index === 1
             ? "The apron now has long sleeves"

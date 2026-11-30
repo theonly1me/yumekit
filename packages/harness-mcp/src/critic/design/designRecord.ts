@@ -19,10 +19,7 @@ function breaksOf(options: {
       frame.seconds === undefined ? "" : ` at ${rounded(frame.seconds)}s`;
     return frame.answers.flatMap((answer) => {
       if (answer.answer !== "no") return [];
-      const question = (entry.questions[answer.question - 1]?.text ?? "")
-        .trim()
-        .replace(/\.$/, "");
-      return [`${entry.member.name}${at}: ${question}. Seen: ${answer.seen}`];
+      return [`${entry.member.name}${at}: ${answer.visible_conflict}`];
     });
   });
 }
@@ -113,7 +110,7 @@ export function designLineOf(checks: DesignCheck[]): string {
   const broken = checks.filter((check) => check.breaks.length > 0);
   if (checks.length === 0) return "";
   if (broken.length === 0)
-    return " Design check: the same design in every frame.";
+    return " Design check: no visible design change found.";
   return ` Design check: ${broken
     .map(
       (check) =>

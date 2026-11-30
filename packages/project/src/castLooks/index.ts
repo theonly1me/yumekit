@@ -102,10 +102,17 @@ export function designQuestionsOf(options: {
   look: ResolvedLook;
 }): DesignQuestion[] {
   return [
-    ...(options.member.facts ?? []).map((text) => ({
-      kind: "base" as const,
-      text,
-    })),
+    ...(options.member.facts ?? [])
+      .flatMap((fact) =>
+        fact
+          .split(";")
+          .map((part) => part.trim())
+          .filter((part) => part !== ""),
+      )
+      .map((text) => ({
+        kind: "base" as const,
+        text,
+      })),
     ...options.look.clothes.map((text) => ({ kind: "garment" as const, text })),
     ...options.look.props.map((prop) => ({
       kind: "prop" as const,

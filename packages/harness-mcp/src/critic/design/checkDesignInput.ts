@@ -2,7 +2,7 @@ import { z } from "zod";
 import { idInput } from "../../inputs.js";
 import { regionInput } from "../../media/markInputs.js";
 import type { HarnessFailure, Outcome } from "../../results.js";
-import { designFrameInput } from "./designAnswer.js";
+import { designFrameInput } from "./designFrameInput.js";
 
 export const mostDesignChecksTogether = 12;
 

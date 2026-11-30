@@ -1130,7 +1130,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 
 - The list is made from the facts: each base fact, each garment of the look, and each prop with its count and side ("Exactly 1 sword in a black scabbard, tucked through the rust-red sash on his left hip").
 - The frames: each key picture; for a clip, the start, the middle, the end, and each moment that the measure flags.
-- The checker looks at an enlarged crop of each person next to the turnaround of the look, and answers each question with `yes`, `no`, or `cannot-see`, with what it saw.
+- The checker looks at an enlarged crop of each person next to the turnaround of the look, and answers each question with `yes`, `no`, or `cannot-see`, with what it saw. A `no` requires a `visible_conflict` naming the specific discrepancy. Hidden or uncertain details stay out of review notes. See the [critic guidance](../../skills/yumekit/references/critic.md).
 - In draft mode the lead uses `check_design`. In critic mode the lead can request design checks through `review_start` or `review_clip`.
 - A no on a start or end picture marks a break. A clip from it fails with `design-break` unless the person chose the picture.
 - A no in a clip sets `clean_until_seconds`: the last clean frame before the first break. `place_video` refuses a placement that shows the clip past it with `design-break-in-range`, and refuses any placement when the clean part is under 1.2 seconds.

@@ -52,7 +52,7 @@ export function registerReadyTake(context: HarnessContext): void {
   context.tools.add({
     name: "ready_take",
     description:
-      "Give the open take to the person. Give your honest note on each item (what it shows, and the fault that you see or suspect), what_to_check for each clip, music, and cut (you cannot watch motion or hear sound), and leave_out for an asset that the person does not need. The harness stores the cost of the take and the estimate of the next step. Then end your turn at once, with one short line that the take is ready: the person marks only what needs a change, and each item with no note counts as approved. The notes come back as the next request.",
+      "Give the open take to the person. Give your honest note on each item (what it shows, and any specific fault you can see), what_to_check for each clip, music, and cut (you cannot watch motion or hear sound), and leave_out for an asset that the person does not need. The harness stores the cost of the take and the estimate of the next step. Then end your turn at once, with one short line that the take is ready: the person marks only what needs a change, and each item with no note counts as approved. The notes come back as the next request.",
     inputSchema: readyTakeInput,
     run: async ({ input }) => {
       const snapshot = context.store.read();

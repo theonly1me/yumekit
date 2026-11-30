@@ -24,7 +24,7 @@ export const startListItems = [
   "Framing: the size and the angle of the shot as the plan gives them (a close up is close, a low angle looks up).",
   "The sheets: face, hair, each garment, each mark and its side, as the facts and the sheet pictures show. A likeness to a known character or uniform is blocking.",
   "Anatomy and hands: each arm joins its own shoulder and ends in the hand of that side; five natural fingers on each visible hand. Merged or extra fingers that a viewer sees are blocking.",
-  "Objects: count each object that the facts name; nothing doubled, nothing on the wrong side.",
+  "Objects: count each object that should be visible in the planned framing; nothing doubled, nothing on the wrong side.",
   "The action can happen from here: the target of a contact is large in the frame, hands are small or out of the frame unless the shot is about them (then large and clear), and nothing on the list of known limits is asked of the clip.",
   "Every visible part is whole and clean: no lump or half drawn hand at an edge, no writing.",
   "The cut: with an end picture of the shot before, the same place, screen side, and facing.",

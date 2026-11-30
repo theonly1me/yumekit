@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { passSheetAnswerOf } from "../../testing/criticFixture.js";
 import {
   designAnswersOf,
+  dressSmith,
   reviewedStart,
   startDesignStory,
 } from "../../testing/designFixture.js";
@@ -112,5 +113,50 @@ describe("the crops of the design check", () => {
     expect(unseen.text).toContain("without its enlarged crop");
     expect(stored.isError).toBe(false);
     expect(check).toMatchObject({ assetId: "strike-start", by: "lead" });
+  });
+  it("reports a visible hand mismatch without blaming the off-camera chair", async () => {
+    const harness = await startDesignStory(passWithDesign);
+    await dressSmith({
+      harness,
+      extra: { facts: ["Chair clears legs; left hand holds the hammer."] },
+    });
+    await startPicture(harness);
+    const shot = { asset_id: "strike-start", shot_id: "strike" };
+    const brief = await harness.call({ name: "check_design", arguments: shot });
+    expect(brief.text).toContain(
+      "1. Person: Chair clears legs\n  2. Person: left hand holds the hammer.",
+    );
+    await harness.call({
+      name: "check_design",
+      arguments: { ...shot, cast_id: "smith" },
+    });
+    const observed = [
+      {
+        question: 1,
+        answer: "cannot-see",
+        seen: "The chair is outside this close-up.",
+      },
+      { question: 2, answer: "no", seen: "I can see the hammer." },
+      { question: 3, answer: "yes", seen: "The apron matches." },
+      { question: 4, answer: "yes", seen: "One hammer." },
+    ];
+    const frame = { asset_id: shot.asset_id, cast_id: "smith" };
+    const call = (answers: object[]) =>
+      harness.call({
+        name: "check_design",
+        arguments: { ...shot, design: [{ ...frame, answers }] },
+      });
+    const unsupported = await call(observed);
+    expect(unsupported.isError).toBe(true);
+    const conflict =
+      "The right hand holds the hammer. The shot calls for the left.";
+    const checked = await call(
+      observed.map((item) =>
+        item.answer === "no" ? { ...item, visible_conflict: conflict } : item,
+      ),
+    );
+    expect(checked.data).toMatchObject({
+      design_breaks: ["SMITH: " + conflict],
+    });
   });
 });
