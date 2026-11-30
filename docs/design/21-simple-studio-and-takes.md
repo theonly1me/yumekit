@@ -113,6 +113,7 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 
 - A project setting `approvePicturesFirst`, true by default. It sits under "More settings".
 - When the setting is on, a clip normally needs approval for each supplied start and end picture. A saved clip end is exempt. With no approval or a question, the person can choose the picture in words. A change or drop verdict still blocks generation.
+- Approval accepts the supplied frame at its current size. The [output shape instructions](../../skills/yumekit/references/output-shape.md) apply the target dimensions to the generated clip.
 - When the setting is off, generation skips the take approval check. The [shot design and input checks](20-story-craft.md#current-review-decisions) still apply.
 
 ## Money (T11, T12)

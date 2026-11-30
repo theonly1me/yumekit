@@ -2,8 +2,10 @@ import { z } from "zod";
 import { applyEditsResult } from "../applyEditsResult.js";
 import type { HarnessContext } from "../context.js";
 
-export const approvePicturesFirstMeaning =
-  'While "Approve pictures before clips" is on (the default), a clip starts only from start and end pictures that the person approved in a take. While it is off, nothing waits for the person, as in a quick draft.';
+export const approvedPictureUse =
+  "Use the approved start and end pictures at their current size. Request the output dimensions for the video. Continue with the approved files even if an earlier request gave a different picture size.";
+
+export const approvePicturesFirstMeaning = `While "Approve pictures before clips" is on (the default), a clip starts only from start and end pictures that the person approved in a take. While it is off, nothing waits for the person, as in a quick draft. ${approvedPictureUse}`;
 
 export function registerSetApprovePicturesFirst(context: HarnessContext): void {
   context.tools.add({
