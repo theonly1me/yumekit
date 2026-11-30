@@ -72,6 +72,7 @@ powers = ["network"]
 
 [ci.".github/workflows"]
 powers = [
+    "third_party_action:googleapis/release-please-action",
     "third_party_action:pnpm/action-setup",
     "third_party_action:theonly1me/agent-evals/.github/workflows/prompt-evals.yml",
     "third_party_action:theonly1me/vigilante",
@@ -81,6 +82,14 @@ powers = [
 powers = [
     "token_write:pull-requests",
     "secret:OPENAI_API_KEY",
+]
+
+[ci.".github/workflows/release-please.yml"]
+powers = [
+    "token_write:actions",
+    "token_write:contents",
+    "token_write:issues",
+    "token_write:pull-requests",
 ]
 
 [ci.".github/workflows/release.yml"]

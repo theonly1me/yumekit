@@ -12,7 +12,7 @@ The npm package installs the command, editor, engine, and bundled media servers 
 | N4  | Each dependency from outside is a normal dependency with an exact version                                                                                                                                     | npm installs it. The package holds no copy of it                                                                                                                                                                                                             |
 | N5  | The package has no install script. It downloads nothing at install                                                                                                                                            | An install script is a risk for each person who installs                                                                                                                                                                                                     |
 | N6  | `yumekit doctor` checks what the computer needs. `yumekit setup` gets the browser of the renderer                                                                                                             | A person learns what is missing before the first render                                                                                                                                                                                                      |
-| N7  | Only the owner releases. GitHub Actions publishes a tag `v<version>` on `main` after the owner approves the run. An agent never runs `npm publish` and never approves the run                                 | A release is not reversible                                                                                                                                                                                                                                  |
+| N7  | The owner approves publication by merging the release pull request. GitHub Actions publishes the tagged package to npm                                                                                        | A release is not reversible                                                                                                                                                                                                                                  |
 | N8  | CI runs lint, the type check, the unit tests, and the build. It runs no end-to-end test and no install check. The release workflow installs the packed file in a clean folder and uses it before each publish | The owner: "don't run e2e tests on ci, i.e. if you're trying to spin up yumekit and dogfood it on ci, don't it makes no sense to do that". A package that works only inside the repository is still the usual defect, so the check stays before each publish |
 
 ## The package
@@ -73,16 +73,19 @@ The packer cleans the compiled workspace output and builds it from the current s
 
 The owner published `0.1.0` from the computer on 2026-11-26. Each later version is published by GitHub Actions with npm trusted publishing: the workflow proves who it is with a short-lived identity token, so no npm token exists and no one types a one-time code.
 
-1. A pull request changes `version` in the root `package.json`, and it merges into `main`.
-2. The owner, or an agent on the owner's word, pushes the tag `v<version>` on that commit of `main`.
-3. `.github/workflows/release.yml` starts. Its job uses the GitHub environment `npm`, so it waits until the owner approves it on GitHub.
-4. The job checks that the tag is on `main` and matches the version, builds the file with `pnpm run pack-release`, runs `pnpm run check-release`, and runs `npm publish <file> --access public`. npm adds a provenance statement on its own.
+1. On each push to `main`, Release Please checks the commits and updates a release pull request when they warrant a version change.
+2. Review the proposed version and changelog. Merge the release pull request to approve publication.
+3. Release Please creates the tag and GitHub Release. It starts `release.yml` on that tag through a workflow dispatch.
+4. The publish job checks the GitHub Release, the commit on `main`, and the package version. It builds and tests the packed file before publishing it to npm.
+5. If publication fails, fix the cause and rerun the failed job for that tag.
 
 ## Details of the release workflow
 
 - The trusted publisher on npmjs.com (the package settings, "Trusted publishing") has the user `theonly1me`, the repository `yumekit`, the workflow file `release.yml`, the environment `npm`, and "Allow npm publish". These fields cannot change. To change one, delete the connection and make a new one.
 - A new connection expires when it has no successful publish within 2 days.
-- The GitHub environment `npm` has the owner as its required reviewer, and it accepts only tags in the form `v*`.
+- The GitHub environment `npm` accepts only tags that match `v*`. The release pull request provides the approval.
+- Enable “Allow GitHub Actions to create and approve pull requests” in the repository. Release Please uses the repository token to maintain release pull requests.
+- A tag created with the repository token does not start a push workflow. An explicit dispatch starts the npm job on the tag.
 - npm needs `id-token: write`, a GitHub-hosted runner, npm 11.5.1 or later, and Node.js 22.14 or later. The job uses Node.js 24 and stops when its npm is older. It passes no npm token.
 - The `repository.url` of the published `package.json` must name this repository exactly.
 - After the first publish from the workflow, the package setting "Require two-factor authentication and disallow tokens" (the package settings, "Publishing access") turns off publishing with a token. The trusted publisher still works.
