@@ -405,7 +405,7 @@ The deny list has a rule for each file and folder of L5. The hooks have one more
 
 - Codex names its matching mode in its documents: `approvals_reviewer = "auto_review"` with `approval_policy = "on-request"` and the `workspace-write` sandbox. A reviewer agent decides each approval. `codex exec --help` of 0.163.0 has `--approve-for-me` for the same review. Codex has no permission prompt tool, so a question never reaches the person.
 - Cursor names `--auto-review` in the help of 2026.11.22: "a server classifier auto-runs safe tool calls and prompts for the rest". Its documents say that print mode "follows the same approval rules as an interactive session, but it can't stop to ask you."
-- So with Codex and with Cursor, both choices give the locked run of WP26 and WP35 (L8). Settings says: "Codex cannot send its questions to yumekit, so with Codex the lead uses only yumekit's tools."
+- So with Codex and with Cursor, both choices give the locked run of WP26 and WP35 (L8). These programs can ask film questions in chat through `ask_person`. Claude Code can also ask permission to use tools on the computer.
 
 ### The instructions of the lead
 

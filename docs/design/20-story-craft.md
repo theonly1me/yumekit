@@ -1207,7 +1207,7 @@ The builder looked at the four files at full size next to `sheet-hero`. In `069`
 - The lead and a helper run with the choice of `lead`. The critic runs with the choice of `critic`.
 - A refusal of a chosen model or effort reaches the chat in plain words: the program, the refused value, the role in the words of Settings, the words of the program, and what to change. A refusal of the critic also goes to the lead in the failure of the review.
 - `GET /api/settings/ai-models` lists each program with its suggested models, its efforts, and the two choices. `PUT /api/settings/ai-models` takes `{ agent, role, model, effort }`. An empty or `null` value removes the choice. An effort that the program does not take gives `effort-not-known` (400).
-- The Settings view shows "How <program> thinks" under the AI apps, for the program in use: "The AI that makes the film" and "The AI that checks the work", each with a model field and an effort list.
+- Settings shows a model picker and reasoning effort for the selected program. Codex suggestions use its local catalog and supported efforts. A custom model ID and the program default remain available. The two roles are "The AI that makes the film" and "The AI that checks the work", each with a model field and an effort list.
 - `session` of `BrainEvent` gets `model?`: the model that the program names in its first event. An answer entry gets `madeWith`: the program, the model, and the effort. The chat shows it under each answer.
 
 ## The Codex picture prompt (C58)

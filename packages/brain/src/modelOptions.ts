@@ -3,6 +3,7 @@ import type { AgentId } from "./brainTypes.js";
 export interface ModelOptions {
   models: readonly string[];
   efforts: readonly string[];
+  modelEfforts?: Record<string, string[]>;
 }
 
 export const agentModelOptions: Record<AgentId, ModelOptions> = {
@@ -12,7 +13,16 @@ export const agentModelOptions: Record<AgentId, ModelOptions> = {
   },
   codex: {
     models: [],
-    efforts: ["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+    efforts: [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra",
+    ],
   },
   cursor: { models: ["auto"], efforts: [] },
 };

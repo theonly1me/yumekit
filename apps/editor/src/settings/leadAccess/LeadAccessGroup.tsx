@@ -25,7 +25,7 @@ function explanationOf(options: {
     agent !== undefined &&
     !lead.askingAgents.includes(agent.id)
   ) {
-    return `${agent.name} cannot send its questions to yumekit, so with ${agent.name} the lead uses only yumekit's tools. Claude Code can ask you.`;
+    return `${agent.name} uses yumekit's tools and can ask you film questions in chat. Claude Code can also ask permission to use tools on your computer.`;
   }
   const program = agent?.name ?? "your AI app";
   return `The lead uses the tools of ${program} on this computer. It can open a web page, run a command, or record the screen. When it needs your yes, a card shows in the chat.`;

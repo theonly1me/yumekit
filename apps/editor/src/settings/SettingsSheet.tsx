@@ -57,7 +57,7 @@ export function SettingsSheet(props: {
             />
             <AiModels
               client={props.client}
-              agentId={props.chat.agent?.id}
+              agentId={props.chat.modelAgentId}
               roles={["critic"]}
             />
           </VideoStyleGroup>

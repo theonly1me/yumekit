@@ -1,6 +1,8 @@
 import {
   agentModelOptions,
   brainAgentIds,
+  codexModelOptions,
+  type ModelOptions,
   type AgentId,
   type ModelChoice,
 } from "@yumekit/brain";
@@ -16,11 +18,9 @@ import {
   type ChatSettings,
 } from "./settings.js";
 
-export interface AgentModels {
+export interface AgentModels extends ModelOptions {
   id: AgentId;
   name: string;
-  models: readonly string[];
-  efforts: readonly string[];
   lead: ModelChoice;
   critic: ModelChoice;
 }
@@ -35,16 +35,18 @@ export interface ModelChange {
 export type ModelSettingFailure =
   AgentSettingFailure | { kind: "effort-not-known"; message: string };
 
-function agentModelsOf(options: {
+async function agentModelsOf(options: {
   settings: ChatSettings;
   agentId: AgentId;
-}): AgentModels {
-  const { agentId } = options;
+}): Promise<AgentModels> {
+  const { agentId, settings } = options;
   const chosen = options.settings.models?.[agentId];
   return {
     id: agentId,
     name: agentCatalog[agentId].name,
-    ...agentModelOptions[agentId],
+    ...(agentId === "codex"
+      ? await codexModelOptions(settings.agentPrograms?.codex)
+      : agentModelOptions[agentId]),
     lead: chosen?.lead ?? {},
     critic: chosen?.critic ?? {},
   };
@@ -65,14 +67,19 @@ export async function readAiModels(): Promise<
     return { ok: false, failure: notValid(settings.failure.file) };
   return {
     ok: true,
-    value: brainAgentIds.map((agentId) =>
-      agentModelsOf({ settings: settings.value, agentId }),
+    value: await Promise.all(
+      brainAgentIds.map((agentId) =>
+        agentModelsOf({ settings: settings.value, agentId }),
+      ),
     ),
   };
 }
 
-function effortFailureOf(change: ModelChange): ModelSettingFailure | undefined {
-  const { efforts } = agentModelOptions[change.agent];
+function effortFailureOf(options: {
+  change: ModelChange;
+  efforts: readonly string[];
+}): ModelSettingFailure | undefined {
+  const { change, efforts } = options;
   if (change.effort === undefined || efforts.includes(change.effort)) {
     return undefined;
   }
@@ -109,11 +116,15 @@ export function saveAiModel(
 async function writeAiModel(
   change: ModelChange,
 ): Promise<Outcome<AgentModels, ModelSettingFailure>> {
-  const effortFailure = effortFailureOf(change);
-  if (effortFailure !== undefined) return { ok: false, failure: effortFailure };
   const settings = await readChatSettings();
   if (!settings.ok)
     return { ok: false, failure: notValid(settings.failure.file) };
+  const available = await agentModelsOf({
+    settings: settings.value,
+    agentId: change.agent,
+  });
+  const effortFailure = effortFailureOf({ change, efforts: available.efforts });
+  if (effortFailure !== undefined) return { ok: false, failure: effortFailure };
   const models = settings.value.models ?? {};
   const next: ChatSettings = {
     ...settings.value,
@@ -128,7 +139,7 @@ async function writeAiModel(
   return changeSettingsFile({
     change: (fields) => ({
       fields: { ...fields, models: next.models },
-      value: agentModelsOf({ settings: next, agentId: change.agent }),
+      value: { ...available, [change.role]: choiceOf(change) },
     }),
   });
 }

@@ -36,6 +36,8 @@ export function useChat(client: EngineClient) {
   const requests = useMemo(() => chatRequestsOf(client), [client]);
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [agent, setAgent] = useState<ChatAgent | null>();
+  const [pendingAgent, setPendingAgent] = useState<string>();
+  const agentRevision = useRef(0);
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [isWaiting, setWaiting] = useState(false);
   const [startFailure, setStartFailure] = useState<StartFailure>();
@@ -45,6 +47,7 @@ export function useChat(client: EngineClient) {
   const asks = useRef({ started: 0, answered: 0 });
 
   const reload = useCallback(() => {
+    const revision = agentRevision.current;
     const changedDuringLoad: ChatEntry[] = [];
     const asksBeforeLoad = { ...asks.current };
     entriesDuringLoads.current.add(changedDuringLoad);
@@ -61,7 +64,7 @@ export function useChat(client: EngineClient) {
             loaded = withEntry({ entries: loaded, entry });
           }
           setEntries(loaded);
-          setAgent(view.value.agent);
+          if (agentRevision.current === revision) setAgent(view.value.agent);
           const mayMissAnAsk =
             asksBeforeLoad.started !== asksBeforeLoad.answered ||
             asks.current.started !== asksBeforeLoad.started;
@@ -133,6 +136,8 @@ export function useChat(client: EngineClient) {
     client,
     entries,
     agent,
+    pendingAgent,
+    modelAgentId: pendingAgent ?? agent?.id,
     textOf: (answer: AnswerEntry) => {
       const streamed = texts[answer.id];
       return answer.state === "running" && streamed?.startsWith(answer.text)
@@ -168,10 +173,22 @@ export function useChat(client: EngineClient) {
       );
       return undefined;
     },
-    chooseAgent: async (agentId: string): Promise<string | undefined> => {
-      const saved = await requests.saveAgent(agentId);
-      reload();
-      return saved.ok ? undefined : failureTextOf(saved.failure);
+    chooseAgent: async (next: {
+      id: string;
+      name: string;
+    }): Promise<string | undefined> => {
+      agentRevision.current++;
+      setPendingAgent(next.id);
+      try {
+        const saved = await requests.saveAgent(next.id);
+        if (!saved.ok) return failureTextOf(saved.failure);
+        setAgent({ id: next.id, name: next.name, signIn: "unknown" });
+        return undefined;
+      } finally {
+        agentRevision.current++;
+        setPendingAgent(undefined);
+        reload();
+      }
     },
   };
 }

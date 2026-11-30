@@ -28,6 +28,8 @@ function AgentChoice(props: { agent: Agent; chat: Chat; onUse: () => void }) {
   if (!agent.installed) {
     return <span className="fact">Not found on this computer</span>;
   }
+  if (props.chat.pendingAgent === agent.id)
+    return <span role="status">Saving</span>;
   if (props.chat.agent?.id === agent.id) {
     return <span className="in-use">In use</span>;
   }
@@ -35,6 +37,7 @@ function AgentChoice(props: { agent: Agent; chat: Chat; onUse: () => void }) {
     <button
       type="button"
       aria-label={`Use ${agent.name}`}
+      disabled={props.chat.pendingAgent !== undefined}
       onClick={props.onUse}
     >
       Use this
@@ -66,7 +69,7 @@ export function AiGroup(props: { client: EngineClient; chat: Chat }) {
                 agent={agent}
                 chat={props.chat}
                 onUse={() => {
-                  props.chat.chooseAgent(agent.id).then(setFailure, () => {
+                  props.chat.chooseAgent(agent).then(setFailure, () => {
                     setFailure("yumekit could not save the choice.");
                   });
                 }}
@@ -86,7 +89,7 @@ export function AiGroup(props: { client: EngineClient; chat: Chat }) {
       )}
       <AiModels
         client={props.client}
-        agentId={props.chat.agent?.id}
+        agentId={props.chat.modelAgentId}
         roles={["lead"]}
       />
     </section>

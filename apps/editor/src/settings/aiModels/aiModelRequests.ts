@@ -11,6 +11,7 @@ const agentModelsSchema = z.object({
   name: z.string(),
   models: z.array(z.string()),
   efforts: z.array(z.string()),
+  modelEfforts: z.record(z.string(), z.array(z.string())).optional(),
   lead: choiceSchema,
   critic: choiceSchema,
 });
