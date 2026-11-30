@@ -15,8 +15,8 @@ function amountOf(options: {
   values: SettingValues;
 }): number | undefined {
   const { price } = options;
+  if (price.unit === "image" || price.unit === "call") return price.usd;
   const seconds = secondsOf(options.values);
-  if (price.unit === "image") return price.usd;
   if (seconds === undefined) return undefined;
   if (price.unit === "second") return price.usd * seconds;
   if (price.unit === "minute") return (price.usd * seconds) / 60;

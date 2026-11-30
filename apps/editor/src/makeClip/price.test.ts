@@ -52,6 +52,20 @@ describe("the price of a clip", () => {
     expect(priceText(withoutSound)).toBe("About $3.00");
   });
 
+  it("shows the full clip price for the selected quality tier", () => {
+    const model = modelWith([
+      { usd: 0.3, unit: "call", when: { quality: "fast" } },
+      { usd: 0.15, unit: "call", when: { quality: "lite" } },
+    ]);
+
+    const price = priceOf({
+      model,
+      values: { duration_seconds: 8, quality: "lite" },
+    });
+
+    expect(priceText(price)).toBe("About $0.15");
+  });
+
   it("says the price is not known when no price matches the selected values", () => {
     const price = priceOf({
       model: falPrices,
