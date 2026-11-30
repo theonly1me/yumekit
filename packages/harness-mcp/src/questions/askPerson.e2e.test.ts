@@ -61,14 +61,20 @@ describe("ask_person", () => {
     ]);
   });
 
-  it("opens written questions with omitted or empty options", async () => {
+  it("accepts written questions and a single suggested answer", async () => {
     const { harness, rounds } = await harnessThatAsks();
     const who = { id: "who", text: "Who tells the story?" };
     const where = { id: "where", text: "Where does it begin?" };
 
     const asked = await harness.call({
       name: "ask_person",
-      input: { questions: [who, { ...where, options: [], multiple: true }] },
+      input: {
+        questions: [
+          who,
+          { ...where, options: [], multiple: true },
+          { ...lengthQuestion, options: ["One minute"] },
+        ],
+      },
     });
 
     expect(asked.isError).toBe(false);
@@ -76,6 +82,7 @@ describe("ask_person", () => {
       [
         { ...who, options: [], multiple: false },
         { ...where, options: [], multiple: false },
+        { ...lengthQuestion, options: ["One minute"], multiple: false },
       ],
     ]);
   });

@@ -60,7 +60,7 @@ export function mediaPathInput(options: {
         failure: {
           kind: "video-aspect-ratio-mismatch",
           message: `The speaker asset "${asset.id}" measures ${String(asset.widthPixels)} by ${String(asset.heightPixels)}. The talking model uses its shape.`,
-          hint: `Remake the speaker for the ${String(width)} by ${String(height)} output and use it as media_asset_id.`,
+          hint: `Use a speaker reference with the output aspect ratio, or use a video model that can compose from the approved picture at the target size.`,
         },
       };
     }

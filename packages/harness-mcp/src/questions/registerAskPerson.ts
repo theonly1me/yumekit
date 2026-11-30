@@ -22,13 +22,9 @@ const questionInput = z.object({
   options: z
     .array(z.string().trim().min(1).max(80))
     .max(6)
-    .refine(
-      (options) => options.length !== 1,
-      "Give at least two choices or leave options empty.",
-    )
     .default([])
     .describe(
-      "Omit options for a written answer. For a choice, give 2 to 6 short labels.",
+      "Omit options for a written answer. Give up to six suggested answers.",
     ),
   multiple: z
     .boolean()

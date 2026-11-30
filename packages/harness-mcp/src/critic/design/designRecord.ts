@@ -19,7 +19,9 @@ function breaksOf(options: {
       frame.seconds === undefined ? "" : ` at ${rounded(frame.seconds)}s`;
     return frame.answers.flatMap((answer) => {
       if (answer.answer !== "no") return [];
-      return [`${entry.member.name}${at}: ${answer.visible_conflict}`];
+      return [
+        `${entry.member.name}${at}: ${answer.visible_conflict ?? answer.seen}`,
+      ];
     });
   });
 }

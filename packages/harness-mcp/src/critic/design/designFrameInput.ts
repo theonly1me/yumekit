@@ -15,8 +15,9 @@ const designObservation = z.discriminatedUnion("answer", [
       .string()
       .trim()
       .min(1)
+      .optional()
       .describe(
-        "Name only the specific visible mismatch with the reference or planned shot. Use cannot-see when the evidence is hidden or uncertain.",
+        "Use when the mismatch needs more detail than seen. Use cannot-see for hidden or uncertain details.",
       ),
   }),
 ]);

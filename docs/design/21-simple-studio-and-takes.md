@@ -63,7 +63,7 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 
 ## Questions in rounds (T4)
 
-- The harness gets the tool `ask_person`. Its input is `questions`: 1 to 20 questions. Each question has `id`, `text`, optional `options` (2 to 6 short labels or an empty list), and `multiple` (false by default). The person can always give their own words.
+- The harness gets the tool `ask_person`. Its input is `questions`: 1 to 20 questions. Each question has `id`, `text`, optional `options` (up to six short labels), and `multiple` (false by default). The person can always give their own words.
 - The tool stores the round as a chat entry of the kind `questions` and returns at once. Its result tells the lead to end its turn: the answers come as the next request.
 - The editor shows the open round as one card above the ask box: "Question 2 of 5", the question, the options as small chips in one wrapped row, a line for the person's own words, Back, and Next. An answer stays when the person moves. The last question has "Send my answers".
 - `POST /api/chat/answers` takes the round id and the answers. The engine adds a request entry whose text gives each question and its answer, and starts the lead's turn.
@@ -176,7 +176,7 @@ These decisions came from the build of WP81.
 
 ### Questions in rounds
 
-1. Each question of `ask_person` has an `id` (lowercase letters, digits, and hyphens), `text` (1 to 240 characters), optional `options` (2 to 6 labels of 1 to 80 characters or an empty list), and `multiple`. A repeated id gives `question-id-repeated`, and a repeated option gives `option-repeated`. Neither stores a round.
+1. Each question of `ask_person` has an `id` (lowercase letters, digits, and hyphens), `text` (1 to 240 characters), optional `options` (up to six labels of 1 to 80 characters), and `multiple`. A repeated id gives `question-id-repeated`, and a repeated option gives `option-repeated`. Neither stores a round.
 2. `ask_person` works only for the lead, inside a request of the chat of the editor, as `ask_helper` does. Each other session gets `no-chat-request` with the hint to ask in the answer text. A helper and the critic cannot call it.
 3. The result has `round_id`, `question_count`, and `next`. Its line tells the lead to end its turn with one short sentence and to ask nothing in its text.
 4. While a round is open in a request that runs, the engine refuses each later call of the lead with `questions-waiting` and runs nothing. So the turn ends also when the lead does not follow the result, and nothing is spent before the person answers.
@@ -452,7 +452,7 @@ These decisions came from the build of the skill and the guide on 2026-11-26.
 
 ### The flow
 
-6. The lead asks only the questions it needs. Omit the options for a written answer, or give 2 to 6 short choices.
+6. The lead asks only the questions it needs. Omit the options for a written answer, or give up to six suggestions.
 7. The story is a take: `open_take` with step `story`, `set_story`, then `ready_take` with the item `story`. The note gives the core of the story and the choice that the lead is least sure of. The line of `get_work` and of `set_story` for a story with no yes, the note of `set_story_plan`, and the input `approval` of `set_story` now say the take. A yes in the chat still works with `approval` `person-said-yes` (WP83, item 10).
 8. A trailer of up to a minute is one chapter. A longer film gets chapters of about 1 to 3 minutes in `set_story_plan`, and the lead says the split in one short message and goes on.
 9. The music is part of the take of the clips (WP80). So the guide puts the music before the cut: `set_tempo` with the tempo of the chosen music, cuts on its beats, and cards on its hits. The music candidates go into that take with a note on how each differs, and the person drops the others.

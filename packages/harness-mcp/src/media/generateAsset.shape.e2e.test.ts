@@ -18,6 +18,23 @@ describe("the shape of a generated shot", () => {
     });
   });
 
+  it("infers the missing dimension when every output has the same shape", async () => {
+    const harness = await startHarness({ outputs: [tiktokOutput] });
+    const made = await harness.call({
+      name: "generate_asset",
+      arguments: {
+        asset_id: "speaker",
+        capability: "video",
+        input: { prompt: "a speaker", width_pixels: 720, duration_seconds: 1 },
+      },
+    });
+    expect(made.isError).toBe(false);
+    expect(harness.runRequests[0]?.input).toMatchObject({
+      width_pixels: 720,
+      height_pixels: 1280,
+    });
+  });
+
   it("asks for the target dimensions before spending on an ambiguous request", async () => {
     const harness = await startHarness({
       outputs: [youtubeOutput, tiktokOutput],

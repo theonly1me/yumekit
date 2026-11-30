@@ -94,7 +94,7 @@ A scene must not use a `<video>` element. `checkSceneCode` returns `scene-compil
 
 - At scene frame `f`, the scene shows asset frame `f + round(startSeconds * framesPerSecond)`.
 - Each full-frame generated video must match its output aspect ratio. An imported video can use `fit` and `focus` for its framing.
-- For a generated shot, the harness uses the output dimensions when the project has one aspect ratio. With several shapes, the request specifies both dimensions. An explicit size must match a project aspect ratio.
+- For a generated shot, the harness uses the output dimensions when the project has one aspect ratio. If the lead supplies one dimension, the harness calculates the other from that ratio. With several shapes, the request specifies both dimensions. An explicit size must match a project aspect ratio.
 - The harness measures the returned video. A wrong-shape attempt counts toward the project limits. The lead [remakes the shot for its output](../../skills/yumekit/references/output-shape.md) before placement or export.
 - `caption` is at the top of the picture, in the same place and style as the caption of `image-pan`. So it does not cover the captions of `caption-words`.
 - When the asset is missing or is not a video, the scene draws the placeholder color (rule 5 of document 08).

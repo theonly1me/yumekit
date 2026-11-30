@@ -1,8 +1,7 @@
-Make every full-frame shot in the aspect ratio of its output. Read the output dimensions in get_work before making the start pictures or clips.
+Make each full-frame shot in its output aspect ratio. Use the output dimensions in get_work when you need them. Outputs with the same shape can share a cut.
 
-1. For each distinct aspect ratio, compose its own start picture and request a video with that width_pixels and height_pixels.
-   Use the approved start and end pictures at their current size. Request the output dimensions for the video. Continue with the approved files even if an earlier request gave a different picture size.
-2. Check the actual video dimensions before placement. A different resolution works when the aspect ratio matches.
-3. If the shape is wrong, remake the shot in the intended ratio. Use a model that supports that ratio. If the model takes the wrong shape from an approved picture, use a compatible model within the person's choices. If a choice must change, use ask_person before replacing an approved picture or switching a required model. Follow the project's picture approvals and spending limits.
-4. Never crop, stretch, or add bars to make generated footage fit another output. When copying a timeline, replace each mismatched shot with its matching version.
-5. Check the cut for each output. When the person exports, each selected platform gets a separate file. Platforms with the same shape can share a cut.
+Use approved pictures as supplied, including pictures smaller than the output. Request the target dimensions for the video. Make a separate start picture only when the shot or the model needs one.
+
+When the returned clip has the wrong shape, use or remake a matching version. Keep the composition intact. Never crop, stretch, or add bars to fit another output. Follow the person's model choices, approvals, and spending limits. Ask when a decision requires changing one of those choices.
+
+Check the cut for each output. Each selected platform gets its own export file.

@@ -37,6 +37,6 @@ export function generatedClipShapeFailure(options: {
   return {
     kind: "video-aspect-ratio-mismatch" as const,
     message: `Generated clip "${asset.id}" ${size}. Remake this shot for the ${targetSize} output.`,
-    hint: `Use a model that can generate the target aspect ratio. Request width_pixels ${String(target.widthPixels)} and height_pixels ${String(target.heightPixels)}. If the model follows its start picture, make that picture in the target shape first.`,
+    hint: `Use a model that can generate the target aspect ratio. Request width_pixels ${String(target.widthPixels)} and height_pixels ${String(target.heightPixels)}. Use a matching clip if one exists. Keep approved references when the model can compose for the target shape.`,
   };
 }

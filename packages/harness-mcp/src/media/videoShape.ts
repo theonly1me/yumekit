@@ -7,42 +7,48 @@ export function withVideoShape(options: {
   outputs: Output[];
 }): Outcome<GenerateAssetInput, HarnessFailure> {
   const { request, outputs } = options;
-  const { width_pixels: width, height_pixels: height } = request.input;
   if (request.capability !== "video") return { ok: true, value: request };
+  const [first] = outputs;
+  let { width_pixels: width, height_pixels: height } = request.input;
+  if (
+    first !== undefined &&
+    outputs.every((output) => sameAspectRatio({ first, second: output }))
+  ) {
+    if (width === undefined && height === undefined) {
+      width = first.widthPixels;
+      height = first.heightPixels;
+    } else if (width === undefined && typeof height === "number") {
+      width = (height * first.widthPixels) / first.heightPixels;
+    } else if (height === undefined && typeof width === "number") {
+      height = (width * first.heightPixels) / first.widthPixels;
+    }
+  }
   if (
     typeof width === "number" &&
     Number.isSafeInteger(width) &&
     width > 0 &&
     typeof height === "number" &&
     Number.isSafeInteger(height) &&
-    height > 0 &&
-    outputs.some((output) =>
-      sameAspectRatio({
-        first: output,
-        second: { widthPixels: width, heightPixels: height },
-      }),
-    )
+    height > 0
   ) {
-    return { ok: true, value: request };
-  }
-  const [first] = outputs;
-  if (
-    width === undefined &&
-    height === undefined &&
-    first !== undefined &&
-    outputs.every((output) => sameAspectRatio({ first, second: output }))
-  ) {
-    return {
-      ok: true,
-      value: {
-        ...request,
-        input: {
-          ...request.input,
-          width_pixels: first.widthPixels,
-          height_pixels: first.heightPixels,
+    const shape = { widthPixels: width, heightPixels: height };
+    if (
+      outputs.some((output) =>
+        sameAspectRatio({ first: output, second: shape }),
+      )
+    ) {
+      return {
+        ok: true,
+        value: {
+          ...request,
+          input: {
+            ...request.input,
+            width_pixels: width,
+            height_pixels: height,
+          },
         },
-      },
-    };
+      };
+    }
   }
   return {
     ok: false,

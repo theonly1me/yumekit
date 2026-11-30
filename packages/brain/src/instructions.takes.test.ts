@@ -7,7 +7,7 @@ describe("the instructions for the work with the person", () => {
       "Use ask_person whenever you need an answer from the person in chat.",
     );
     expect(brainInstructions).toContain(
-      "Omit options for a written answer. Give 2 to 6 short options when the person has a choice.",
+      "Omit options for a written answer. Give up to six suggestions when they help.",
     );
     expect(brainInstructions).toContain(
       "ask again only when a choice is still open",
