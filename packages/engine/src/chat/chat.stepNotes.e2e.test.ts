@@ -45,6 +45,33 @@ describe("the steps of an answer", () => {
     });
   });
 
+  it("shows a batch of clips as video generation in chat", async () => {
+    const chat = await startChatEngine({
+      steps: [
+        { print: init },
+        {
+          print: toolUse({
+            callId: "clips",
+            tool: "generate_assets",
+            input: {
+              calls: [
+                { capability: "video", asset_id: "opening" },
+                { capability: "video", asset_id: "closing" },
+              ],
+            },
+          }),
+        },
+        { print: toolResult({ callId: "clips", isError: false }) },
+        { print: result("completed") },
+      ],
+    });
+    await chat.ask({ text: "Make the two clips." });
+    const { entries } = await chat.waitUntilIdle();
+    expect(entries.find((entry) => entry.kind === "answer")).toMatchObject({
+      steps: [{ tool: "generate_assets", capability: "video", state: "done" }],
+    });
+  });
+
   it("keep the progress of a running call, write it again only when the percent changes, and drop it when the call ends", () => {
     const written: AnswerEntry[] = [];
     const tracker = createAnswerTracker({

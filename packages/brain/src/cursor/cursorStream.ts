@@ -9,6 +9,7 @@ import { jsonLineOf } from "../program/jsonLine.js";
 import {
   cursorLineSchema,
   mcpToolCallSchema,
+  nativeToolCallSchema,
   textBlockSchema,
   type CursorLine,
 } from "./cursorEvents.js";
@@ -32,7 +33,25 @@ function toolCallEventsOf(
   line: Extract<CursorLine, { type: "tool_call" }>,
 ): BrainEvent[] {
   const call = mcpToolCallSchema.safeParse(line.tool_call);
-  if (!call.success) return [];
+  if (!call.success) {
+    const native = nativeToolCallSchema.safeParse(line.tool_call);
+    const entry = native.success ? Object.entries(native.data)[0] : undefined;
+    if (entry === undefined) return [];
+    const [tool, detail] = entry;
+    if (line.subtype === "started") {
+      return [
+        { type: "tool-started", callId: line.call_id, tool, input: undefined },
+      ];
+    }
+    const success = detail.result?.success;
+    return [
+      {
+        type: "tool-finished",
+        callId: line.call_id,
+        ok: success !== undefined && (success.exitCode ?? 0) === 0,
+      },
+    ];
+  }
   const { args, result } = call.data.mcpToolCall;
   if (args.providerIdentifier !== serverName) return [];
   if (line.subtype === "started") {

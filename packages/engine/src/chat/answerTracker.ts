@@ -110,6 +110,12 @@ export function createAnswerTracker(options: {
             });
           }
           return;
+        case "reasoning-summary":
+          put({
+            ...answer,
+            summaries: [...(answer.summaries ?? []), event.text],
+          });
+          return;
         case "text":
           if (event.isPart) {
             partText += event.text;
@@ -124,9 +130,11 @@ export function createAnswerTracker(options: {
           return;
         case "tool-started": {
           closingText = "";
-          const capability = capabilityOf(event.input);
+          const capability = capabilityOf(event);
+          const progressTextLength = wholeTexts.join("\n\n").length;
           put({
             ...answer,
+            ...(progressTextLength === 0 ? {} : { progressTextLength }),
             steps: [
               ...answer.steps,
               notes.withWaitingReason({

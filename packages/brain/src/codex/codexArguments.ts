@@ -37,6 +37,7 @@ export function codexArgumentsOf(options: {
       ? setting({ key: "sandbox_mode", value: "read-only" })
       : ["--sandbox", "read-only"]),
     ...setting({ key: "approval_policy", value: "never" }),
+    ...setting({ key: "model_reasoning_summary", value: "auto" }),
     ...setting({ key: "web_search", value: "disabled" }),
     ...serverSetting({ key: "command", value: options.serverCommand.command }),
     ...serverSetting({ key: "args", value: options.serverCommand.args }),

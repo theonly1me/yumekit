@@ -86,7 +86,10 @@ export function useChat(client: EngineClient) {
       setEntries((current) => withEntry({ entries: current, entry }));
       if (entry.kind !== "answer") return;
       setWaiting(false);
-      if (entry.state === "done") setAnnouncement(entry.text);
+      if (entry.state === "done")
+        setAnnouncement(
+          entry.text.slice(entry.progressTextLength ?? 0).trimStart(),
+        );
     },
   });
 
@@ -130,10 +133,12 @@ export function useChat(client: EngineClient) {
     client,
     entries,
     agent,
-    textOf: (answer: AnswerEntry) =>
-      answer.state === "running"
-        ? (texts[answer.id] ?? answer.text)
-        : answer.text,
+    textOf: (answer: AnswerEntry) => {
+      const streamed = texts[answer.id];
+      return answer.state === "running" && streamed?.startsWith(answer.text)
+        ? streamed
+        : answer.text;
+    },
     isRunning: isWaiting || hasRunningAnswer(entries),
     startFailure,
     announcement,

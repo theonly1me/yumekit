@@ -31,6 +31,13 @@ export function ChatPanel(props: {
   const sendInput = (input: AskInput) => {
     chat.send(input).catch(() => undefined);
   };
+  const permissions = openPermissionsOf(chat.entries);
+  const hasOpenDecision =
+    ask.round !== undefined ||
+    permissions.length > 0 ||
+    chat.entries.some(
+      (entry) => entry.kind === "money" && entry.choice === null,
+    );
   return (
     <div className="chat-pane" hidden={props.isHidden} {...drop.zoneProps}>
       <ChatHistory
@@ -43,8 +50,14 @@ export function ChatPanel(props: {
         isMoneyElsewhere={props.isMoneyElsewhere === true}
       />
       <div className="ask">
+        {!hasOpenDecision &&
+        chat.entries.some((entry) => entry.kind === "answer") ? (
+          <p className="turn-status" role="status">
+            {chat.isRunning ? "AI is working" : "AI is idle"}
+          </p>
+        ) : undefined}
         <RunningWork items={props.runningWork} />
-        {openPermissionsOf(chat.entries).map((entry) => (
+        {permissions.map((entry) => (
           <PermissionCard
             key={entry.id}
             entry={entry}

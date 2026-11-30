@@ -74,9 +74,17 @@ describe("a request in the chat", () => {
       .poll(() => chat.entryTexts(3))
       .toEqual([
         "You\nMake scene 2 one second longer.",
-        "AI\nI made scene 2\nChanging the length of a scene",
+        "AI\nI made scene 2\nActivity",
         "The AI is changing the project.\nUndo",
       ]);
+    const details = chat.history.locator(".answer-activity");
+    expect(await details.locator("ol").isVisible()).toBe(false);
+    await details.locator("summary").click();
+    expect(await details.getByText("resize_scene_clip").isVisible()).toBe(true);
+    expect(await details.getByText("Done", { exact: true }).isVisible()).toBe(
+      true,
+    );
+    await details.locator("summary").click();
     await expect.poll(() => lengths()).toBe("30 60");
     await expect
       .poll(() =>
@@ -97,7 +105,7 @@ describe("a request in the chat", () => {
       .poll(() => chat.entryTexts(3))
       .toEqual([
         "You\nMake scene 2 one second longer.",
-        "AI\nI made scene 2 one second longer.",
+        "AI\nI made scene 2 one second longer.\nActivity",
         "I made scene 2 one second longer.\nUndo",
       ]);
     expect(
@@ -113,10 +121,17 @@ describe("a request in the chat", () => {
       .poll(() => chat.entryTexts(3))
       .toEqual([
         "You\nMake scene 2 one second longer.",
-        "AI\nI made scene 2 one second longer.",
+        "AI\nI made scene 2 one second longer.\nActivity",
         "I made scene 2 one second longer.\nUndo",
       ]);
 
+    const details = chat.history.locator(".answer-activity");
+    expect(await details.locator("ol").isVisible()).toBe(false);
+    expect(
+      await editor.page.getByText("AI is idle", { exact: true }).isVisible(),
+    ).toBe(true);
+    await details.locator("summary").click();
+    expect(await details.getByText("resize_scene_clip").isVisible()).toBe(true);
     await editor.page
       .getByRole("button", { name: "Undo", exact: true })
       .last()

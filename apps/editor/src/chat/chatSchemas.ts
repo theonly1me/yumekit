@@ -42,6 +42,8 @@ export const chatEntrySchema = z.discriminatedUnion("kind", [
     text: z.string(),
     state: z.enum(["running", "done", "stopped", "failed"]),
     steps: z.array(stepSchema),
+    summaries: z.array(z.string()).optional(),
+    progressTextLength: z.number().int().nonnegative().optional(),
     madeWith: z
       .object({
         program: z.string(),

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { AnswerEntry } from "./chatTypes.js";
 
 export type AnswerStep = AnswerEntry["steps"][number];
@@ -18,10 +19,23 @@ export const noCallNote: CallNote = {
   finish: () => undefined,
 };
 
-export function capabilityOf(input: unknown): string | undefined {
-  if (typeof input !== "object" || input === null) return undefined;
-  const capability: unknown = Reflect.get(input, "capability");
-  return typeof capability === "string" ? capability : undefined;
+const callCapabilitySchema = z.object({ capability: z.string() });
+const batchSchema = z.object({ calls: z.array(callCapabilitySchema) });
+
+export function capabilityOf(options: {
+  tool: string;
+  input: unknown;
+}): string | undefined {
+  if (options.tool === "generate_assets") {
+    const batch = batchSchema.safeParse(options.input);
+    if (!batch.success) return undefined;
+    const first = batch.data.calls[0]?.capability;
+    return batch.data.calls.every((call) => call.capability === first)
+      ? first
+      : undefined;
+  }
+  const call = callCapabilitySchema.safeParse(options.input);
+  return call.success ? call.data.capability : undefined;
 }
 
 function percentOf(progress: StepProgress | undefined): number | undefined {

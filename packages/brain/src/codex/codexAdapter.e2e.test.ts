@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BrainEvent } from "../brainTypes.js";
 import {
+  codexActivityStream,
   codexFailedStream,
   codexMadeUpThreadId,
   codexNestedFailureStream,
@@ -13,11 +14,6 @@ import {
 } from "../testing/fakeProgram.js";
 import { createCodexAdapter } from "./codexAdapter.js";
 
-const serverCommand = {
-  command: "/opt/node/bin/node",
-  args: ["/opt/yumekit/main.js", "mcp", "--project", "/work/my project"],
-};
-
 async function runCodex(options: {
   scenario: FakeScenario;
   sessionId?: string;
@@ -29,7 +25,10 @@ async function runCodex(options: {
     request: "-Set the script to ready.",
     sessionId: options.sessionId,
     instructions: 'Line one.\nSay "plain" words.',
-    serverCommand,
+    serverCommand: {
+      command: "/opt/node/bin/node",
+      args: ["/opt/yumekit/main.js", "mcp", "--project", "/work/my project"],
+    },
     workingFolder: fake.workingFolder,
     onEvent: (event) => {
       events.push(event);
@@ -63,6 +62,29 @@ describe("the Codex adapter", () => {
     expect(end).toEqual({ kind: "done" });
   });
 
+  it("records the published summary and each native tool outcome without command content", async () => {
+    const { events } = await runCodex({
+      scenario: { lines: codexActivityStream },
+    });
+    expect(events).toEqual([
+      { type: "reasoning-summary", text: "Checking the approved frames." },
+      {
+        type: "tool-started",
+        callId: "command",
+        tool: "command_execution",
+        input: undefined,
+      },
+      { type: "tool-finished", callId: "command", ok: false },
+      {
+        type: "tool-started",
+        callId: "edit",
+        tool: "file_change",
+        input: undefined,
+      },
+      { type: "tool-finished", callId: "edit", ok: true },
+    ]);
+  });
+
   it("reports a tool call with an error as not ok", async () => {
     const { events } = await runCodex({
       scenario: {
@@ -93,6 +115,7 @@ describe("the Codex adapter", () => {
       "--skip-git-repo-check",
     ]);
     expect(firstRun.arguments).toContain("--ignore-user-config");
+    expect(firstRun.arguments).toContain('model_reasoning_summary="auto"');
     expect(firstRun.arguments.join(" ")).toContain(
       "--disable apps --disable plugins --disable shell_tool --sandbox read-only",
     );

@@ -37,7 +37,7 @@ async function runCursor(options: {
 }
 
 describe("the Cursor adapter", () => {
-  it("turns a recorded stream into the session, the texts, the yumekit call only, and done with no cost", async () => {
+  it("turns a recorded stream into the session, the texts, the local and yumekit calls, and done with no cost", async () => {
     const { events, end } = await runCursor({
       scenario: { lines: cursorChangeStream(cursorSuccess) },
     });
@@ -49,11 +49,23 @@ describe("the Cursor adapter", () => {
       { type: "text", text: "I will set it.", isPart: false },
       {
         type: "tool-started",
+        callId: "call-list",
+        tool: "getMcpToolsToolCall",
+        input: undefined,
+      },
+      {
+        type: "tool-started",
         callId: cursorMadeUpCallId,
         tool: "set_script",
         input: { script: "ready" },
       },
       { type: "tool-finished", callId: cursorMadeUpCallId, ok: true },
+      {
+        type: "tool-started",
+        callId: "call-shell",
+        tool: "shellToolCall",
+        input: undefined,
+      },
       { type: "text", text: " Done.", isPart: true },
       { type: "text", text: " Done.", isPart: false },
     ]);
