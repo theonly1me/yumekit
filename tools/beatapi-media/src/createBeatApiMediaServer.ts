@@ -67,7 +67,7 @@ export function createBeatApiMediaServer(options: {
     "generate_video",
     {
       description:
-        "Make an MP4 with Seedance 2.5 or MAGI-2 through BeatAPI. Use a prompt, frames, or reference pictures. BeatAPI charges for completed clips.",
+        "Make an MP4 with a BeatAPI video model. The catalog gives the supported settings for each model. BeatAPI charges for completed clips.",
       inputSchema: videoInput,
     },
     async (...[input, extra]) => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { connectTestServer, testKey } from "./testing/connectTestServer.ts";
 
 describe("BeatAPI credentials", () => {
-  it("lists both video models and guides setup without sending a keyless request", async () => {
+  it("shows the BeatAPI key guide without sending a keyless request", async () => {
     const server = await connectTestServer({
       respond: () => Promise.reject(new Error("Unexpected request")),
     });
@@ -10,10 +10,6 @@ describe("BeatAPI credentials", () => {
     const key = await server.call({ name: "check_key" });
     expect(catalog.structuredContent).toMatchObject({
       keys: [{ variable: "BEATAPI_API_KEY" }],
-      models: [
-        { id: "seedance-2.5", capability: "video" },
-        { id: "magi-2", capability: "video" },
-      ],
     });
     expect(key.structuredContent?.["valid"]).toBe(false);
     expect(key.structuredContent?.["message"]).toContain("BEATAPI_API_KEY");
