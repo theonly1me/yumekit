@@ -6,6 +6,7 @@ import { steeringBlockOf, steeringDataOf } from "./steeringText.js";
 export const toolsThatCanSpend = new Set([
   "generate_asset",
   "generate_assets",
+  "request_gateway",
   "replace_narration",
   "replace_music",
   "make_sharper_copy",
