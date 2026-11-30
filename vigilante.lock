@@ -49,6 +49,9 @@ powers = ["network"]
 [code."tools/gemini-media"]
 powers = ["network"]
 
+[code."tools/image-decisions"]
+powers = ["network"]
+
 [code."tools/local-voice"]
 powers = ["network"]
 
