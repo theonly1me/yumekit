@@ -251,7 +251,7 @@ The hosted video servers use a key from the media key store.
 | `tools/gemini-media`  | Hosted           | `GEMINI_API_KEY`  | `gemini-omni-1.2-flash`                                                                               |
 | `tools/fal-media`     | Hosted           | `FAL_KEY`         | 21 video (since WP87), 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
 | `tools/sand-media`    | Hosted           | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of WP87")                                                  |
-| `tools/beatapi-media` | Hosted           | `BEATAPI_API_KEY` | `seedance-2.5` and `magi-2`                                                                           |
+| `tools/beatapi-media` | Hosted           | `BEATAPI_API_KEY` | 21 models from the public BeatAPI Video API                                                           |
 | `tools/xai-media`     | Hosted           | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                                            |
 | `tools/local-video`   | On this computer | None              | Not built. LTX-2.3 is the first candidate                                                             |
 
@@ -373,13 +373,16 @@ Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-sp
 ## BeatAPI video
 
 - The server name is `beatapi`. It checks the key with `GET /v1/usage?period=24h`. The check uses no credits.
-- Both models make clips of 4 to 30 seconds. The default is 5 seconds. Use a prompt with optional first and last frames or reference pictures.
-- The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. It sends the returned URLs as `images` for frames or `reference_images` for references.
-- The server sends `POST /v1/videos/tasks` once per clip and polls `GET /v1/tasks/{id}` until the task ends. It downloads the MP4 from BeatAPI storage.
-- The catalog shows estimated rates from the provider's examples on 2026-11-29. Seedance 2.5 costs about $0.097, $0.196, or $0.484 per second at 480p, 720p, or 1080p. MAGI-2 costs $0.088 per second at 1080p.
-- When BeatAPI reports a settled USD amount, the server returns that amount as the actual cost of the clip.
+- The bundled catalog lists the 21 available models returned by `GET /v1/media/models?media_type=video` on 2026-11-30.
+- Each model lists its resolution, duration, and picture settings. Seedance 2.5 stays the default.
+- The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. The model receives frames as `images` and reference pictures as `reference_images`.
+- Wan 3.0 and Wan 3.0 Prime take a first frame and an optional last frame. They use the selected shape and have no sound switch.
+- Veo 3.1 outputs eight seconds with sound. The server defaults to Fast for all input modes. With reference pictures, choose Fast or Lite.
+- The model catalog shows estimates from `GET /v1/pricing`. Veo bills by clip. MiniMax H3 and H3 Fast bill 16 to 30 seconds at twice the usual rate. Their 2K clips have a 15-second limit.
+- The server sends `POST /v1/videos/tasks` once per clip and polls `GET /v1/tasks/{id}`. It downloads the MP4 and returns the settled US dollar amount when BeatAPI reports it.
+- The bundled tool uses the video inputs of the [media tool convention](06-media-tools.md). BeatAPI's live streams and video workflows use other endpoints.
 
-Sources are the [BeatAPI guide](https://docs.beatapi.io/quick-guide), [Seedance 2.5 reference](https://docs.beatapi.io/api-reference/video-api/seedance-2-5), and [MAGI-2 reference](https://docs.beatapi.io/api-reference/video-api/magi-2).
+Sources are the [BeatAPI Video API](https://docs.beatapi.io/video-api), [public model list](https://api.beatapi.io/v1/media/models?media_type=video), and [price list](https://api.beatapi.io/v1/pricing).
 
 ## xAI video
 
