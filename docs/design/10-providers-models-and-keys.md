@@ -375,7 +375,7 @@ Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-sp
 - The server name is `beatapi`. It checks the key with `GET /v1/usage?period=24h`. The check uses no credits.
 - The bundled catalog lists the 21 available models returned by `GET /v1/media/models?media_type=video` on 2026-11-30.
 - Each model lists its resolution, duration, and picture settings. Seedance 2.5 stays the default.
-- The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. The model receives frames as `images` and reference pictures as `reference_images`.
+- The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. It sends each picture in a multipart `file` field to preserve its bytes through Cloudflare AI Gateway. The model receives frames as `images` and reference pictures as `reference_images`.
 - Wan 3.0 and Wan 3.0 Prime take a first frame and an optional last frame. They use the selected shape and have no sound switch.
 - Veo 3.1 outputs eight seconds with sound. The server defaults to Fast for all input modes. With reference pictures, choose Fast or Lite.
 - The model catalog shows estimates from `GET /v1/pricing`. Veo bills by clip. MiniMax H3 and H3 Fast bill 16 to 30 seconds at twice the usual rate. Their 2K clips have a 15-second limit.

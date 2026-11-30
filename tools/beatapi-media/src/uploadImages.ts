@@ -85,15 +85,14 @@ export async function uploadImages(options: {
         },
       };
     }
+    const body = new FormData();
+    const file = new Blob([bytes], { type: image.contentType });
+    body.set("file", file, `image${extname(image.path).toLowerCase()}`);
     const uploaded = await requestJson({
       connection: options.connection,
       path: "/v1/files",
       schema: uploadedFile,
-      headers: {
-        "Content-Type": image.contentType,
-        "Content-Length": String(bytes.length),
-      },
-      body: bytes,
+      body,
     });
     if (!uploaded.ok) return uploaded;
     urls.push(uploaded.value.data.url);
