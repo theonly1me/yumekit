@@ -23,7 +23,6 @@ async function openTallMaking(options: { withChromium: boolean }) {
 
 async function startTallRequest(page: Page): Promise<void> {
   await page.getByLabel("What do you want to make?").fill("Tea");
-  await page.getByRole("button", { name: "Change" }).click();
   await page.getByRole("button", { name: /^YouTube 16:9/ }).click();
   await page.getByRole("button", { name: /^TikTok/ }).click();
   await page.getByRole("button", { name: /^Instagram Reel/ }).click();

@@ -59,7 +59,7 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 - The request carries the form of the template (`trailer`, `short`, `explainer`, as in C59 of document 20). The lead uses it in `set_story`.
 - The box takes files (T5). "Add files" sits inside it.
 - One line: tell the lead as much as you can; it asks questions, then writes the whole story for you to approve.
-- "For YouTube. The lead asks about the length. Change". "Change" opens the platforms and the length. The agent program moves to Settings.
+- "For YouTube. The lead asks about the length. Done". The platform and length choices start open with the defaults selected. The person can close and reopen them. The agent program moves to Settings.
 
 ## Questions in rounds (T4)
 

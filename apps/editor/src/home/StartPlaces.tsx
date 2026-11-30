@@ -9,7 +9,7 @@ export function StartPlaces(props: {
   onToggle: (platformId: string) => void;
   onLength: (length: ProjectLength) => void;
 }) {
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(true);
   return (
     <div className="start-places">
       <p className="fact">

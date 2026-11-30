@@ -60,7 +60,21 @@ describe("the start screen", () => {
       ),
     ).toBe("A movie, about 8 minutes.\nThe story: ".length);
     expect(await start.isDisabled()).toBe(false);
-    await page.getByRole("button", { name: "Change" }).click();
+    expect(
+      await page
+        .locator('[data-platform="youtube"]')
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      await page
+        .getByRole("button", { name: "The lead asks" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      await page
+        .getByRole("button", { name: "Done" })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
     await page.getByRole("button", { name: /^TikTok/ }).click();
     await page.getByRole("button", { name: "30 seconds" }).click();
     expect(
