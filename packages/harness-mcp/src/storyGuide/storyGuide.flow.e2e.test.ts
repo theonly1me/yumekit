@@ -28,7 +28,7 @@ describe("get_story_guide on the work with the person", () => {
       guide.indexOf("## Story first"),
     );
     expect(guide).toContain("call ask_person, then end your turn");
-    expect(guide).toContain("Ask 3 to 6 short questions in a round.");
+    expect(guide).toContain("Omit options for a written answer.");
     expect(guide).toContain('Add no option such as "Other"');
     expect(guide).toContain(
       "Ask another round only when a choice that changes the story is still open.",

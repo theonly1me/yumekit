@@ -45,6 +45,7 @@ export interface ChatParts {
   steering: SteeringDesk;
   state: RunState;
   onEnded: () => void;
+  onQuestion: (text: string) => void;
 }
 
 interface ReadyLead {
@@ -105,7 +106,11 @@ function launch(options: {
     madeWith: madeWithOf(ready),
   };
   log.put(answer);
-  const tracker = createAnswerTracker({ log, answer });
+  const tracker = createAnswerTracker({
+    log,
+    answer,
+    onQuestion: parts.onQuestion,
+  });
   state.tracker = tracker;
   state.lead = {
     adapter: ready.adapter,

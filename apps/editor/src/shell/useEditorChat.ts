@@ -1,5 +1,7 @@
 import type { SceneChip } from "../chat/AskForm.js";
-import { useChat } from "../chat/useChat.js";
+import { useEffect } from "react";
+import { openRoundOf } from "../chat/questions/useQuestionCard.js";
+import type { Chat } from "../chat/useChat.js";
 import { assetUploadOf, usePendingFiles } from "../chat/files/index.js";
 import { useChatBox } from "../chat/useChatBox.js";
 import type { EngineClient } from "../engine/engineClient.js";
@@ -10,9 +12,14 @@ export type EditorChat = ReturnType<typeof useEditorChat>;
 export function useEditorChat(options: {
   client: EngineClient;
   view: EditorView;
+  chat: Chat;
 }) {
-  const { view } = options;
-  const chat = useChat(options.client);
+  const { chat, view } = options;
+  const questionId = openRoundOf(chat.entries)?.id;
+  const show = view.setSideTab;
+  useEffect(() => {
+    if (questionId !== undefined) show("chat");
+  }, [questionId, show]);
   const box = useChatBox();
   const files = usePendingFiles({
     upload: assetUploadOf(options.client),

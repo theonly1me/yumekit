@@ -1,7 +1,6 @@
-import { useRef } from "react";
 import { ChatPanel } from "../chat/ChatPanel.js";
 import { assetUploadOf, usePendingFiles } from "../chat/files/index.js";
-import { useChat } from "../chat/useChat.js";
+import type { Chat } from "../chat/useChat.js";
 import { useChatBox } from "../chat/useChatBox.js";
 import { useRunningWork } from "../chat/running/useRunningWork.js";
 import type { EngineClient } from "../engine/engineClient.js";
@@ -17,21 +16,20 @@ import { NextActionBar } from "./foot/NextActionBar.js";
 import { TakeMenu } from "./takes/TakeMenu.js";
 import { takeOfState } from "./foot/moneyAction.js";
 import { ReadyLines } from "./ready/ReadyLines.js";
-import { askForNotices } from "./ready/signals.js";
 import { useProjectWork } from "./work/useProjectWork.js";
 import { ChapterMenu, WorkBody } from "./work/WorkBody.js";
 import "../side/chatEdge.css";
 import "./project.css";
 
 export function ProjectScreen(props: {
+  chat: Chat;
   client: EngineClient;
   snapshot: Snapshot;
   projectFolder: string;
   startFailure: string | undefined;
   onEditByHand: (scene?: SceneToShow) => void;
 }) {
-  const { client, snapshot } = props;
-  const chat = useChat(client);
+  const { chat, client, snapshot } = props;
   const box = useChatBox();
   const files = usePendingFiles({
     upload: assetUploadOf(client),
@@ -61,20 +59,11 @@ export function ProjectScreen(props: {
     onExport: exporting.open,
   });
   const { facts } = work;
-  const hasAsked = useRef(false);
   const money = openMoneyOf(chat.entries);
   const sheet = [exporting, settings].find((each) => each.isOpen)?.sheet;
   return (
     <div className="project-screen">
-      <div
-        className="project"
-        inert={sheet !== undefined}
-        onPointerDownCapture={() => {
-          if (hasAsked.current) return;
-          hasAsked.current = true;
-          askForNotices();
-        }}
-      >
+      <div className="project" inert={sheet !== undefined}>
         <ProjectBar
           projectName={snapshot.project.name}
           steps={railStepsOf({ ...facts, takes: facts.takes })}

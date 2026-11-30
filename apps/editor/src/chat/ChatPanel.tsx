@@ -76,7 +76,9 @@ export function ChatPanel(props: {
         />
       </div>
       <p className="hidden-label" aria-live="polite">
-        {chat.announcement}
+        {ask.round === undefined
+          ? chat.announcement
+          : "Your answer is needed. " + (ask.card.question?.text ?? "")}
       </p>
     </div>
   );

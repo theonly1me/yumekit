@@ -93,7 +93,7 @@ export function registerReadyTake(context: HarnessContext): void {
               : { nextStepEstimateUsd: estimate }),
           },
         ],
-        line: `Take ${String(take.number)} of ${takeStepNames[take.step]} is ready for the person: ${countOf({ count: items.value.length, word: "item" })} for ${dollars(costUsd)}.${estimateText} End your turn now with one short line that take ${String(take.number)} is ready${priceText}. The notes of the person come back as the next request.`,
+        line: `Take ${String(take.number)} of ${takeStepNames[take.step]} is ready for the person: ${countOf({ count: items.value.length, word: "item" })} for ${dollars(costUsd)}.${estimateText} End your turn now with one short line about which work is ready${priceText}. The notes of the person come back as the next request.`,
         data: {
           take_id: take.id,
           number: take.number,

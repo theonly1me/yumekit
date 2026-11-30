@@ -48,6 +48,7 @@ describe("the steps of an answer", () => {
   it("keep the progress of a running call, write it again only when the percent changes, and drop it when the call ends", () => {
     const written: AnswerEntry[] = [];
     const tracker = createAnswerTracker({
+      onQuestion: () => undefined,
       log: {
         put: (entry) => {
           if (entry.kind === "answer") written.push(entry);

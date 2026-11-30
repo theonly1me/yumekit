@@ -88,6 +88,11 @@ export async function createChat(options: {
     ledger,
     steering,
     state,
+    onQuestion: (text) => {
+      if (questions.openRound() === undefined) {
+        questions.open([{ id: "reply", text, options: [], multiple: false }]);
+      }
+    },
     onEnded: () => {
       permissions.endRequest();
       door.startWaitingMessages().catch(() => undefined);

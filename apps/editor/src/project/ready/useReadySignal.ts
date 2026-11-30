@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
 import { takeTitleOf, waitingTakesOf } from "@yumekit/project/takes";
 import type { Chapter, Take } from "../takes/takeTypes.js";
-import { playChime, showNotice, titleWithCount } from "./signals.js";
+import {
+  askForNotices,
+  playChime,
+  showNotice,
+  titleWithCount,
+} from "./signals.js";
 
 export function readyNoticeOf(options: {
   take: Take;
@@ -14,11 +19,28 @@ export function useReadySignal(options: {
   takes: readonly Take[];
   chapters: readonly Chapter[];
   projectName: string;
+  questionId: string | undefined;
 }): void {
-  const { takes, chapters, projectName } = options;
+  const { takes, chapters, projectName, questionId } = options;
   const known = useRef<ReadonlySet<string> | undefined>(undefined);
   const readyIds = waitingTakesOf(takes).map((take) => take.id);
   const readyKey = readyIds.join(" ");
+
+  useEffect(() => {
+    document.addEventListener("pointerdown", askForNotices, {
+      once: true,
+      capture: true,
+    });
+    return () => {
+      document.removeEventListener("pointerdown", askForNotices, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (questionId === undefined) return;
+    playChime();
+    if (document.hidden) showNotice("Your answer is needed in chat.");
+  }, [questionId]);
 
   useEffect(() => {
     const ready = waitingTakesOf(takes);
@@ -33,8 +55,11 @@ export function useReadySignal(options: {
 
   useEffect(() => {
     document.title = titleWithCount({
-      base: projectName,
+      base:
+        questionId === undefined
+          ? projectName
+          : "Answer needed | " + projectName,
       count: readyKey === "" ? 0 : readyKey.split(" ").length,
     });
-  }, [projectName, readyKey]);
+  }, [projectName, readyKey, questionId]);
 }

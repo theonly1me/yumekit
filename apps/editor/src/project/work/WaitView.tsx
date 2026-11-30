@@ -8,7 +8,7 @@ const phases: Record<WaitingPhase, { title: string; line: string }> = {
   },
   questions: {
     title: "The lead has questions for you",
-    line: "Answer them in the chat. Then the lead writes the whole story for you to read.",
+    line: "Answer in chat so the lead can continue.",
   },
   working: {
     title: "The lead is at work",

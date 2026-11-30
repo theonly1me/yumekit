@@ -35,7 +35,7 @@ afterAll(async () => {
 });
 
 describe("the newest take, with takes like the owner's", () => {
-  it("shows take 6 at work, with one card for it and a quiet line for each replaced take", async () => {
+  it("shows the current take in the project and keeps its history out of chat", async () => {
     const { page } = running().project;
     const chat = chatOf(page);
 
@@ -43,16 +43,7 @@ describe("the newest take, with takes like the owner's", () => {
     expect(await page.locator(".slate").getAttribute("aria-label")).toBe(
       "Take 6",
     );
-    const cards = await chat.history.locator(".take-card").allInnerTexts();
-    expect(cards.map((card) => card.replace(/\n+/g, "\n"))).toEqual([
-      "AI\nTake 6 of the clips is being made.\nOpen take 6",
-    ]);
-    expect(
-      await chat.history.locator(".take-replaced").allInnerTexts(),
-    ).toEqual([
-      "Take 2 of the clips was replaced by take 5.",
-      "Take 3 of the cut was replaced by take 6 of the clips.",
-    ]);
+    expect(await chat.history.innerText()).not.toMatch(/take \d/i);
   });
 
   it("opens a replaced take only to look at, with the way back to take 6", async () => {

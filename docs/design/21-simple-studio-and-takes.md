@@ -25,7 +25,7 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 | T1  | Simple by default. After Start, the project screen shows one thing at a time, one next action, and the chat. The editor is "Edit by hand"                                                                                                                             | The lead does the work. The person says yes or what to change                                                               |
 | T2  | Each screen shows at most one primary button and three other controls outside its content                                                                                                                                                                             | The owner: "there's too many controls"                                                                                      |
 | T3  | Start has three templates, one box for the idea and files, and one line on how to use the lead. YouTube is the default platform, and the lead asks about the length                                                                                                   | A rough idea is enough. The lead fills in the rest by asking                                                                |
-| T4  | The lead asks the person multiple-choice questions in rounds with the tool `ask_person`. The editor shows a round as one card with Back and Next                                                                                                                      | The owner: "give claude code or whatever agent a multiple choice tool"                                                      |
+| T4  | The lead asks for written answers or choices in rounds with the tool `ask_person`. The editor shows a round as one card with Back and Next                                                                                                                            | The owner: "give claude code or whatever agent a multiple choice tool"                                                      |
 | T5  | Files go into the chat and the start box by drop, paste, or "Add files". Each file becomes an asset, and the request names it                                                                                                                                         | The person often has pictures, sheets, or a story already                                                                   |
 | T6  | A long film has chapters. The lead splits the film and says so. The story plan keeps them, and the person changes them by drag                                                                                                                                        | A 10 minute film cannot be made at once                                                                                     |
 | T7  | A take is one round of the lead's work for one chapter and one step, with the person's notes. `takes.json` keeps every take                                                                                                                                           | The owner's review page, inside yumekit                                                                                     |
@@ -63,13 +63,15 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 
 ## Questions in rounds (T4)
 
-- The harness gets the tool `ask_person`. Its input is `questions`: 1 to 20 questions. Each question has `id`, `text`, `options` (2 to 6 short labels), and `multiple` (false by default). The person can always give their own words.
+- The harness gets the tool `ask_person`. Its input is `questions`: 1 to 20 questions. Each question has `id`, `text`, optional `options` (2 to 6 short labels or an empty list), and `multiple` (false by default). The person can always give their own words.
 - The tool stores the round as a chat entry of the kind `questions` and returns at once. Its result tells the lead to end its turn: the answers come as the next request.
 - The editor shows the open round as one card above the ask box: "Question 2 of 5", the question, the options as small chips in one wrapped row, a line for the person's own words, Back, and Next. An answer stays when the person moves. The last question has "Send my answers".
 - `POST /api/chat/answers` takes the round id and the answers. The engine adds a request entry whose text gives each question and its answer, and starts the lead's turn.
 - After the answers go, the chat keeps one folded line, "You answered 5 questions". It opens to show the questions and the answers.
 - If the person sends a message in the ask box while a round is open, the message goes with the answers given so far, and the round closes. The request names the questions with no answer.
-- The lead may ask again after it discusses the answers. The guide of the lead (WP77) asks for rounds of 3 to 6 questions.
+- For every answer the lead needs in chat, it calls `ask_person`. A single question is enough. See the [lead guidance](../../skills/yumekit/references/lead.md).
+- A question opens chat in the editor, sounds a chime, and marks the browser tab until the person responds. A hidden tab can also send a browser notice.
+- If a completed reply ends with a recognizable direct question in plain text, the engine opens a written question on the same card.
 
 ## Files in the chat (T5)
 
@@ -125,7 +127,7 @@ The owner's product feedback, in the owner's words, is in the brief of WP79. In 
 ## Progress and the ready signal (T13)
 
 - While a take is open, the work area shows each item as it finishes, and "Making N of M" from the requests of the open batch.
-- When a take becomes ready, the editor plays a short sound, shows a browser notice "Take 2 is ready for you", puts the count in the tab title, and adds a chat line with "Open take 2". The editor asks for the notice permission on the first click of Start. A refusal only removes the notice.
+- When a take becomes ready, the editor plays a short sound, shows a browser notice "Take 2 is ready for you", puts the count in the tab title, and adds a review button in chat. The editor asks for the notice permission on the first click of Start. A refusal only removes the notice.
 
 ## Smaller files (T15)
 
@@ -173,7 +175,7 @@ These decisions came from the build of WP81.
 
 ### Questions in rounds
 
-1. Each question of `ask_person` has an `id` (lowercase letters, digits, and hyphens), `text` (1 to 240 characters), `options` (2 to 6 labels of 1 to 80 characters), and `multiple`. A repeated id gives `question-id-repeated`, and a repeated option gives `option-repeated`. Neither stores a round.
+1. Each question of `ask_person` has an `id` (lowercase letters, digits, and hyphens), `text` (1 to 240 characters), optional `options` (2 to 6 labels of 1 to 80 characters or an empty list), and `multiple`. A repeated id gives `question-id-repeated`, and a repeated option gives `option-repeated`. Neither stores a round.
 2. `ask_person` works only for the lead, inside a request of the chat of the editor, as `ask_helper` does. Each other session gets `no-chat-request` with the hint to ask in the answer text. A helper and the critic cannot call it.
 3. The result has `round_id`, `question_count`, and `next`. Its line tells the lead to end its turn with one short sentence and to ask nothing in its text.
 4. While a round is open in a request that runs, the engine refuses each later call of the lead with `questions-waiting` and runs nothing. So the turn ends also when the lead does not follow the result, and nothing is spent before the person answers.
@@ -408,7 +410,7 @@ These decisions came from the build of WP83 on 2026-11-26.
 ### The ready signal
 
 13. When a take turns ready while the page is open, the editor plays two tones made with Web Audio (660 and 880 Hz), shows the notice with the name of item 27, for example "Take 1 of the pictures is ready for you", and puts "(N)" before the name of the project in the title of the tab, for each ready take. A take that was ready before the page opened counts only in the title.
-14. The chat shows one line for each ready take at its end, for example "Take 1 of the pictures is ready for you: 3 to check.", with "Open take N" ("Read the story" for the story), until the take is sent.
+14. The chat gives the person one review button for each current take that needs review.
 15. Each project runs on its own port, so its page has another origin than Start, and a browser keeps the notice permission for each origin. So the project screen asks for the permission at the first click of the person in it, and Start asks nothing.
 
 ### Start
@@ -430,7 +432,7 @@ These decisions came from the build of WP83 on 2026-11-26.
 24. The next action compares `nextStepEstimateUsd` of a ready take with the money left (`spending` of `GET /api/media/servers`) before the send. When the estimate is more and the take has no note, the next action shows the line of WP82, for example "The clips cost about $3.20 and $1.10 is left. Nothing is spent until you pick.", with "Raise this project to $X", "Make fewer clips", and "Stop here". X follows the rule of WP82 item 15. The work of the next step is pictures after the story and after the cut of a chapter, and clips after the pictures.
 25. "Raise" writes the own money limit of the project through `PUT /api/media/limits`, the route of the person, and then sends the take with no notes. `POST /api/takes/<id>/send` takes `next`: `go` (the default), `fewer`, or `stop`. With `fewer`, the request says "Take 1 of the pictures: all good. Make fewer clips.", and its details add the estimate and the money left, and ask the lead to make only what fits. With `stop`, the send approves the items and starts no turn, and the change line says "You approved take 1 of the pictures, and stopped there.".
 26. A turn of the lead that calls `open_take` or `ready_take` keeps its change entry with `quiet: true`. The chat shows no change line for it, so a take shows as the words of the lead and the card of item 14. The edits stay in the history of the project.
-27. A take has one name in the chat, the requests, and the notice: "The story" for the story, and "Take N of the pictures", "of the clips", or "of the cut" for the other steps, with "in chapter K" when the film has more than one chapter. The function `takeTitleOf` of `@yumekit/project/takes` makes it. So the send says "You approved the story." and "The story: all good. Go on.", and then "Take 1 of the pictures is ready".
+27. A take has one name in review requests and browser notices: "The story" for the story, and "Take N of the pictures", "of the clips", or "of the cut" for the other steps, with "in chapter K" when the film has more than one chapter. The function `takeTitleOf` of `@yumekit/project/takes` makes it. So the send says "You approved the story." and "The story: all good. Go on.", and then "Take 1 of the pictures is ready".
 28. `ready_take` keeps the items in the order in which the lead names them. The contact sheet orders each section by the shot of the plan, then by the cast, then by that order, so the order does not change with the time at which each file finished.
 29. The ask box says "Ask the lead, or drop files here". The state "This project has no video shape yet" of the editor has "Back to the project".
 30. "Open its takes" of a picked chapter block in "Edit by hand" opens the take view in a sheet: the ready take of the chapter, else its open take, else its newest take. A chapter with no take says so. The editor reads the takes and the chapters with `takeSchema` and `chapterSchema` of `@yumekit/project/takes` (item 27 of WP84).
@@ -449,7 +451,7 @@ These decisions came from the build of the skill and the guide on 2026-11-26.
 
 ### The flow
 
-6. A round of questions has 3 to 6 questions, each with 2 to 6 options in the words of the request where it can. The lead adds no "Other" option, because the card always has a line for the person's own words. It asks another round only when a choice that changes the story is still open.
+6. The lead asks only the questions it needs. Omit the options for a written answer, or give 2 to 6 short choices.
 7. The story is a take: `open_take` with step `story`, `set_story`, then `ready_take` with the item `story`. The note gives the core of the story and the choice that the lead is least sure of. The line of `get_work` and of `set_story` for a story with no yes, the note of `set_story_plan`, and the input `approval` of `set_story` now say the take. A yes in the chat still works with `approval` `person-said-yes` (WP83, item 10).
 8. A trailer of up to a minute is one chapter. A longer film gets chapters of about 1 to 3 minutes in `set_story_plan`, and the lead says the split in one short message and goes on.
 9. The music is part of the take of the clips (WP80). So the guide puts the music before the cut: `set_tempo` with the tempo of the chosen music, cuts on its beats, and cards on its hits. The music candidates go into that take with a note on how each differs, and the person drops the others.
@@ -622,7 +624,7 @@ These decisions came from the build of WP93 on 2026-11-26. The owner was on take
 3. The take that replaced a take is the next take of the same step of its chapter, else the newest take of the chapter. So take 2 of the clips was replaced by take 5, and take 3 of the cut by take 6 when no later cut exists. `@yumekit/project/takes` has `isTakeWaiting`, `waitingTakesOf`, `currentTakesOf` (the open take and the takes that wait), `replacingTakeOf`, `newestLaterTakeOf`, and `newestTakeOf`.
 4. The chapter shown first is the chapter of the open take, else of the newest take that waits, else of the newest take. The work area shows the newest take of the chapter (or a newer take of the story) when it is open or waits. This replaces "a ready take" in items 3 and 4 of WP83. While the lead works and the newest take is the approved cut, the film stays in view, so the export shows.
 5. A choice of the person (the menu, the step rail, a card, "Go to take N") holds until a newer take appears in the project, or until a send. "Go to take N" replaces "Open the latest take".
-6. The chat has one card for each take that is open or waits, at the end of the chat: "Take 6 of the clips is being made." while it is open, and "Take 6 of the clips is ready for you: 1 to check." when it waits, each with "Open take 6". Each replaced take that was never sent becomes one quiet line before the cards: "Take 2 of the clips was replaced by take 5.", or "Take 3 of the cut was replaced by take 6 of the clips." when the steps differ.
+6. Chat shows a review button for work that needs a decision. The project view keeps the numbered takes and their history.
 7. The menu of earlier takes lists the newest take first, with "(newest)", and marks a replaced take "(replaced)". While the person looks at a take that is not the newest of its chapter, one line at the top says "You are looking at take 2." with "Go to take 6". For a replaced take the line adds "Take 5 replaced it, so it is only to look at."
 8. A replaced take opens only to look at: its review controls are off, and the footer says "Take 5 replaced this take, so it is only to look at." with "Go to take 6", and has no send. `sendTake` of the harness refuses it with `take-replaced` (409 from the send route): "Take 5 of the clips replaced take 2 of the clips, so it cannot be sent. Review take 6." The edit `sendTake` of the store refuses it too.
 9. The counts follow the takes that wait: the title of the tab, the "Takes" button and its sheet, the sound and the notice, and "Open its takes". `get_work` names the open take, else the newest take that waits. The hint of `picture-not-approved` names only an open take or a take that waits.

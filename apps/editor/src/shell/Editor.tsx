@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Chat } from "../chat/useChat.js";
 import { useCastSheet } from "../cast/useCastSheet.js";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { Snapshot } from "../engine/snapshot.js";
@@ -24,6 +25,7 @@ import { useKeyboard } from "./useKeyboard.js";
 import { useTheme } from "./useTheme.js";
 
 export function Editor(props: {
+  chat: Chat;
   initialScene: SceneToShow | undefined;
   client: EngineClient;
   snapshot: Snapshot;
@@ -34,12 +36,8 @@ export function Editor(props: {
   const framesPerSecond = snapshot.project.framesPerSecond;
   const { theme, setTheme } = useTheme();
   const [isTimelineOpen, setTimelineOpen] = useState(false);
-  const view = useEditorView({
-    client,
-    snapshot,
-    initialScene: props.initialScene,
-  });
-  const editorChat = useEditorChat({ client, view });
+  const view = useEditorView(props);
+  const editorChat = useEditorChat({ client, view, chat: props.chat });
   const settings = useSettingsSheet({
     client,
     chat: editorChat.chat,
