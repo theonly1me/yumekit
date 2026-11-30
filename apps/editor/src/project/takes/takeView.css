@@ -50,14 +50,6 @@
   padding-bottom: 6px;
 }
 
-.slate-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  margin-top: 6px;
-}
-
 .progress.wide {
   width: 100%;
   max-width: 520px;

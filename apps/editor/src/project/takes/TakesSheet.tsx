@@ -14,6 +14,7 @@ import { useMoneyLeft } from "../foot/useMoneyLeft.js";
 import { useTakeReview } from "./review/useTakeReview.js";
 import { reviewItemIdsOf } from "./shownItems.js";
 import { useTakeSend } from "./useTakeSend.js";
+import { TakeMenu } from "./TakeMenu.js";
 import { TakeView } from "./TakeView.js";
 import type { Take } from "./takeTypes.js";
 import { chaptersOf } from "./verdicts.js";
@@ -109,6 +110,14 @@ export function TakesSheet(props: {
     <Sheet titleId="takes-title" onClose={props.onClose}>
       <div className="sheet-body wide takes-sheet">
         <h2 id="takes-title">Takes</h2>
+        <TakeMenu
+          takes={takes}
+          chapters={chaptersOf(props.snapshot.bible.storyPlan)}
+          selected={take?.id}
+          onPick={(picked) => {
+            props.onPick(picked.id);
+          }}
+        />
         {take === undefined ? (
           <p className="fact lead">
             {props.chapterId === undefined

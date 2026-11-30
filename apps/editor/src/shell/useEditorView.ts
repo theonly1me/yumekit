@@ -16,19 +16,28 @@ export type EditorView = ReturnType<typeof useEditorView>;
 export function useEditorView(options: {
   client: EngineClient;
   snapshot: Snapshot;
+  initialScene: SceneToShow | undefined;
 }) {
-  const { client, snapshot } = options;
+  const { client, snapshot, initialScene } = options;
+  const tabOfScene = (scene: SceneToShow) =>
+    platformTabsOf(snapshot.project.outputs).find(
+      (tab) => tab.output.id === scene.outputId,
+    )?.key;
   const framesPerSecond = snapshot.project.framesPerSecond;
-  const [tabKey, setTabKey] = useState<string>();
-  const [wantedFrame, setFrame] = useState(0);
-  const [hasMoved, setMoved] = useState(false);
-  const [pickedClipId, setPickedClipId] = useState<string>();
-  const [sideTab, setSideTab] = useState<SideTab>("chat");
-  const [isSideOpen, setSideOpen] = useState(false);
-  const openSide = (tab: SideTab) => {
+  const [tabKey, setTabKey] = useState(() =>
+    initialScene === undefined ? undefined : tabOfScene(initialScene),
+  );
+  const [wantedFrame, setFrame] = useState(initialScene?.frame ?? 0);
+  const [hasMoved, setMoved] = useState(initialScene !== undefined);
+  const [pickedClipId, setPickedClipId] = useState(initialScene?.clipId);
+  const [sideTab, setSideTab] = useState<SideTab>(
+    initialScene === undefined ? "chat" : "scene",
+  );
+  const [isSideOpen, setSideOpen] = useState(initialScene !== undefined);
+  const openSide = useCallback((tab: SideTab) => {
     setSideTab(tab);
     setSideOpen(true);
-  };
+  }, []);
   const [focusRequest, setFocusRequest] = useState(0);
   const facts = useEditorFacts({ snapshot, tabKey, wantedFrame, pickedClipId });
   const { frame, lengthFrames } = facts;
@@ -126,10 +135,7 @@ export function useEditorView(options: {
       setFocusRequest((current) => current + 1);
     },
     showScene: (scene: SceneToShow) => {
-      const tab = platformTabsOf(snapshot.project.outputs).find(
-        (candidate) => candidate.output.id === scene.outputId,
-      );
-      setTabKey(tab?.key);
+      setTabKey(tabOfScene(scene));
       setPickedClipId(scene.clipId);
       setMoved(true);
       setFrame(scene.frame);

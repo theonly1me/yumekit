@@ -6,7 +6,7 @@ import { useChatBox } from "../chat/useChatBox.js";
 import { useRunningWork } from "../chat/running/useRunningWork.js";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { Snapshot } from "../engine/snapshot.js";
-import { useExportSheet } from "../export/useExportSheet.js";
+import { useExportSheet, type SceneToShow } from "../export/useExportSheet.js";
 import { useSettingsSheet } from "../settings/useSettingsSheet.js";
 import { ChatEdge } from "../side/ChatEdge.js";
 import { ProjectBar } from "./bar/ProjectBar.js";
@@ -14,6 +14,8 @@ import { railStepsOf } from "./bar/railSteps.js";
 import { shownStepOf, viewOfStep } from "./bar/stepViews.js";
 import { MoneyFoot, openMoneyOf } from "./foot/MoneyFoot.js";
 import { NextActionBar } from "./foot/NextActionBar.js";
+import { TakeMenu } from "./takes/TakeMenu.js";
+import { takeOfState } from "./foot/moneyAction.js";
 import { ReadyLines } from "./ready/ReadyLines.js";
 import { askForNotices } from "./ready/signals.js";
 import { useProjectWork } from "./work/useProjectWork.js";
@@ -26,7 +28,7 @@ export function ProjectScreen(props: {
   snapshot: Snapshot;
   projectFolder: string;
   startFailure: string | undefined;
-  onEditByHand: () => void;
+  onEditByHand: (scene?: SceneToShow) => void;
 }) {
   const { client, snapshot } = props;
   const chat = useChat(client);
@@ -81,7 +83,9 @@ export function ProjectScreen(props: {
           onStep={(step) => {
             work.show({ choice: viewOfStep({ facts, step }) });
           }}
-          onEditByHand={props.onEditByHand}
+          onEditByHand={() => {
+            props.onEditByHand();
+          }}
           onExport={exporting.open}
           onSettings={() => {
             settings.open(undefined);
@@ -90,6 +94,19 @@ export function ProjectScreen(props: {
         <main className="work" data-view={work.state.kind}>
           <div className="work-head">
             <ChapterMenu work={work} />
+            <TakeMenu
+              takes={facts.takes}
+              chapters={facts.chapters}
+              selected={takeOfState(work.state)?.id}
+              onPick={(take) => {
+                work.show({
+                  choice: { kind: "take", takeId: take.id },
+                  ...(take.chapterId === undefined
+                    ? {}
+                    : { chapterId: take.chapterId }),
+                });
+              }}
+            />
           </div>
           <div className="work-body">
             <WorkBody

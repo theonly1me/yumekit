@@ -120,7 +120,15 @@ export function workStateOf(options: {
       const take = facts.takes.find(
         (candidate) => candidate.id === choice.takeId,
       );
-      return take === undefined ? autoStateOf(facts) : stateOfTake(take);
+      if (take === undefined) return autoStateOf(facts);
+      if (
+        take.step === "story" &&
+        take.state !== "open" &&
+        !isTakeWaiting({ takes: facts.takes, take })
+      ) {
+        return { kind: "take", take };
+      }
+      return stateOfTake(take);
     }
   }
 }

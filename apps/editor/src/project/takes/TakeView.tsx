@@ -57,10 +57,8 @@ export function TakeView(props: {
       <OlderTakeLine take={take} newer={newer} onGo={props.onPickTake} />
       <TakeSlate
         take={take}
-        takes={snapshot.takes ?? []}
         chapters={props.chapters}
         progress={props.progress}
-        onPickTake={props.onPickTake}
       />
       {items.length === 0 ? (
         <p className="fact lead">
