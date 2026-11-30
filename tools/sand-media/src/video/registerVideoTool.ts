@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type {
@@ -89,7 +90,7 @@ function clipResult(options: {
 
 export function registerVideoTool(options: {
   server: McpServer;
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   sendRequest: SendRequest;
   wait: Wait;
 }): void {
@@ -98,8 +99,8 @@ export function registerVideoTool(options: {
     { description, inputSchema: videoInput },
     async (...parameters) => {
       const [input, extra] = parameters;
-      const { apiKey, sendRequest } = options;
-      if (!apiKey) return errorResult({ message: missingKeyMessage });
+      const { access, sendRequest } = options;
+      if (!access) return errorResult({ message: missingKeyMessage });
       const plan = checkVideoInput(input);
       if (!plan.ok) return errorResult({ message: plan.failure });
       const body = await requestBody(plan.value);
@@ -108,7 +109,7 @@ export function registerVideoTool(options: {
         body: body.value,
         connection: {
           sendRequest,
-          apiKey,
+          access,
           wait: options.wait,
           reportProgress: progressReporter(extra),
         },
@@ -117,7 +118,7 @@ export function registerVideoTool(options: {
         return errorResult({
           message: withoutKey({
             message: plainFailureText(finished.failure),
-            apiKey,
+            access,
           }),
           isServiceQuota: finished.failure.kind === "rate-limit",
         });

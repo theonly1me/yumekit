@@ -1,3 +1,4 @@
+import { gatewayEndpoint } from "@yumekit/media-access";
 import type { ServerConnection, StartedServer } from "./connectServer.js";
 import type { KeyHealth } from "./keyHealth/keyHealth.js";
 import { missingKeyFailureOf } from "./serverPool.js";
@@ -31,7 +32,7 @@ export function keyNotWorkingFailureOf(options: {
   const problem = options.keyHealth?.problemOf(connection);
   if (problem === undefined) return undefined;
   const [key] = connection.description?.keys ?? [];
-  if (key === undefined) {
+  if (key === undefined || connection.passedEnvironment[gatewayEndpoint]) {
     return {
       kind: "media-service-not-ready",
       server: connection.name,

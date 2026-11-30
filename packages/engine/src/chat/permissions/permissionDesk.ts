@@ -20,6 +20,7 @@ import { allowReply, denyMessages, denyReplyOf } from "./permissionReplies.js";
 import type { PermissionAnswer, PermissionEntry } from "./permissionSchemas.js";
 
 export interface PermissionDesk {
+  confirmGatewayRequest: (detail: string) => Promise<boolean>;
   ask: (options: {
     call: ProgramToolCall;
     isLeadAtWork: boolean;
@@ -120,6 +121,11 @@ export function createPermissionDesk(options: {
     return denyReplyOf(denyMessages.person);
   };
   return {
+    confirmGatewayRequest: async (detail) =>
+      (await waitForPerson({
+        what: "Allow one unpriced gateway request?",
+        detail,
+      })) === "allowed-once",
     ask: async ({ call, isLeadAtWork }) => {
       if (!isLeadAtWork) return denyReplyOf(denyMessages.nobody);
       const folders = await foldersNow();

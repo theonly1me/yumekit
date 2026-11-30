@@ -1,7 +1,8 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerDescribeTool } from "./describe/registerDescribeTool.ts";
 import { registerCheckKeyTool } from "./key/registerCheckKeyTool.ts";
-import { keyVariable, type SendRequest } from "./sandApi.ts";
+import { type SendRequest } from "./sandApi.ts";
 import { registerVideoTool } from "./video/registerVideoTool.ts";
 import type { Wait } from "./video/runTask.ts";
 
@@ -14,10 +15,13 @@ export function createSandMediaServer(options: {
     name: "yumekit-sand-media",
     version: "0.0.0",
   });
-  const apiKey = options.environment[keyVariable];
+  const access = mediaAccess({
+    environment: options.environment,
+    variable: "SAND_API_KEY",
+  });
   const { sendRequest } = options;
-  registerVideoTool({ server, apiKey, sendRequest, wait: options.wait });
+  registerVideoTool({ server, access, sendRequest, wait: options.wait });
   registerDescribeTool(server);
-  registerCheckKeyTool({ server, apiKey, sendRequest });
+  registerCheckKeyTool({ server, access, sendRequest });
   return server;
 }

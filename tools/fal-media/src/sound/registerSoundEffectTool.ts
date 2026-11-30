@@ -38,20 +38,20 @@ export function registerSoundEffectTool(options: ToolOptions): void {
     },
     async (...parameters) => {
       const [input, extra] = parameters;
-      const { apiKey } = options;
-      if (!apiKey) return errorResult(missingKeyMessage);
+      const { access } = options;
+      if (!access) return errorResult(missingKeyMessage);
       const checked = checkSoundInput(input);
       if (!checked.ok) return errorResult(checked.failure);
       const made = await makeSound({
         input: checked.value,
         sendRequest: options.sendRequest,
-        apiKey,
+        access,
         wait: options.wait,
         signal: extra.signal,
         onPoll: () => Promise.resolve(),
       });
       if (!made.ok) {
-        return errorResult(withoutKey({ message: made.failure, apiKey }));
+        return errorResult(withoutKey({ message: made.failure, access }));
       }
       return structuredResult(made.value);
     },

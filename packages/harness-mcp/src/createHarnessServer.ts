@@ -89,6 +89,29 @@ export function createHarnessServer(options: HarnessOptions): McpServer {
   const pictures = createPictureRenderer({ folder: options.store.folder });
   const tools = harnessToolsOf({
     ...options,
+    confirmGatewayRequest:
+      options.confirmGatewayRequest ??
+      (async (detail) => {
+        if (!server.server.getClientCapabilities()?.elicitation) return false;
+        try {
+          const answer = await server.server.elicitInput({
+            mode: "form",
+            message: "Allow one unpriced gateway request?\n" + detail,
+            requestedSchema: {
+              type: "object",
+              properties: {
+                approved: { type: "boolean", title: "Allow this request" },
+              },
+              required: ["approved"],
+            },
+          });
+          return (
+            answer.action === "accept" && answer.content?.["approved"] === true
+          );
+        } catch {
+          return false;
+        }
+      }),
     pictures,
     board: createWorkBoard(),
     clock: createFilmClock(options.store.folder),

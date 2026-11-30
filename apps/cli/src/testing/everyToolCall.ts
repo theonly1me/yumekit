@@ -15,6 +15,7 @@ const mainTrack = {
 
 export function everyToolCall(importSourcePath: string): ScriptedCall[] {
   return [
+    newKind.gatewayCall,
     { name: "get_project", input: {} },
     { name: "get_work", input: {} },
     { name: "list_kit_scenes", input: {} },

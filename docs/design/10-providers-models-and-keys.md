@@ -143,12 +143,24 @@ Run `yumekit keys gateway` to show the saved endpoint. Run `yumekit keys gateway
 
 Cloudflare uses the gateway root `https://gateway.ai.cloudflare.com/v1/<account-id>/<gateway-id>`.
 Configure the default provider key for each route in the authenticated gateway.
-OpenAI uses the native `openai` route. BeatAPI and Sarvam use custom providers:
+OpenAI uses `openai`, Gemini uses `google-ai-studio`, xAI uses `grok`, and fal uses `fal`.
+The Gemini route covers model checks, interaction creation, polling, and Google-hosted file downloads.
+The fal route sets `x-fal-target-url` for the queue, storage initiation, and the platform API. Signed storage transfers use their own URL.
+Sand and Jev use the custom routes `custom-sand-api` and `custom-typesafe-api` with the respective upstream roots `https://api.sand.ai` and `https://api.typesafe.ai`.
+Clef uses `custom-workers-ai` with upstream root `https://api.cloudflare.com` and the account ID from the gateway URL.
+OpenAI Decisions shares the OpenAI connection. BeatAPI and Sarvam use these custom providers:
 
 | Slug in gateway requests | Upstream base URL        | Free key check             |
 | ------------------------ | ------------------------ | -------------------------- |
 | `custom-beat-api`        | `https://api.beatapi.io` | `GET /v1/usage?period=24h` |
 | `custom-sarvam-api`      | `https://api.sarvam.ai`  | `GET /v2/models`           |
+
+For another native or custom provider, the lead calls `request_gateway` with its slug, relative API path, and optional key alias.
+For example, Claude Messages uses provider `anthropic` and path `v1/messages`. The request body supplies the model, messages, and token limit.
+The editor asks for one approval before sending an unpriced request. A standalone MCP client can collect this approval using form elicitation.
+A denial, timeout, or missing approval prevents the call. Each new request needs a new approval.
+The tool accepts JSON requests and returns text or base64 for binary responses, up to 2 MiB. Large media outputs use their media tools.
+The gateway selects the stored key when the request runs. A configured route can still fail if the stored key or model access is missing.
 
 The gateway receives prompts and uploaded media for these services. Downloads from BeatAPI storage use the returned URL without a gateway token.
 For LiteLLM, enter the complete OpenAI passthrough base URL, including `/openai_passthrough/v1`.

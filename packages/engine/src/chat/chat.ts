@@ -128,6 +128,10 @@ export async function createChat(options: {
         onDelivered: () => state.tracker?.continueInNewAnswer(),
       });
     },
+    confirmGatewayRequest: (detail) =>
+      isLeadAtWork()
+        ? permissions.confirmGatewayRequest(detail)
+        : Promise.resolve(false),
     askPerson: (asked) =>
       Promise.resolve(
         isLeadAtWork()

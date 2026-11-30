@@ -80,3 +80,8 @@ export type {
   Outcome,
   ServerCommand,
 } from "./types.js";
+export {
+  requestGateway,
+  gatewayRequestSchema,
+  type ConfirmGatewayRequest,
+} from "./keys/gatewayRequest.js";

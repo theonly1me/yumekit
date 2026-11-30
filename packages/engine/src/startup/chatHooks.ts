@@ -12,10 +12,13 @@ export interface ChatHooks {
   askHelper: AskHelper;
   askCritic: AskCritic;
   askPerson: AskPerson;
+  confirmGatewayRequest: Chat["confirmGatewayRequest"];
 }
 
 export function chatHooksOf(chat: { current: Chat | undefined }): ChatHooks {
   return {
+    confirmGatewayRequest: (detail) =>
+      chat.current?.confirmGatewayRequest(detail) ?? Promise.resolve(false),
     askHelper: (request) => chat.current?.askHelper(request) ?? noChatHelper,
     askCritic: (request) =>
       chat.current?.askCritic(request) ??

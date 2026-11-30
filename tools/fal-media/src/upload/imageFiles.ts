@@ -1,8 +1,9 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { readFile } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { z } from "zod";
 import {
-  authorization,
+  falRequest,
   falUrls,
   requestJson,
   sendToFal,
@@ -66,18 +67,15 @@ export async function readFrameImage(options: {
 
 export async function uploadFrameImage(options: {
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   image: FrameImage;
 }): Promise<Outcome<string, FalFailure>> {
   const initiated = await requestJson({
     sendRequest: options.sendRequest,
     schema: initiatedUpload,
-    request: new Request(falUrls.uploadInitiate, {
-      method: "POST",
-      headers: {
-        ...authorization(options.apiKey),
-        "content-type": "application/json",
-      },
+    request: falRequest({
+      url: falUrls.uploadInitiate,
+      access: options.access,
       body: JSON.stringify({
         file_name: options.image.fileName,
         content_type: options.image.contentType,

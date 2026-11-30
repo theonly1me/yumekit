@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { EndpointCall } from "../catalog/image/types.ts";
 import type { SendRequest } from "../falApi.ts";
 import type { Outcome } from "../toolResults.ts";
@@ -11,7 +12,7 @@ import type { CheckedImageInput } from "./checkImageInput.ts";
 export async function imageCall(options: {
   input: CheckedImageInput;
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
 }): Promise<Outcome<EndpointCall, string>> {
   const { input } = options;
   const images = await readImages(

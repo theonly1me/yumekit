@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { criteria, questions } from "./questions.ts";
@@ -27,13 +28,14 @@ export function requestOf(options: {
   const { model } = providers[provider];
   if (input.model !== undefined && input.model !== model)
     return "Unknown decision model.";
-  const variable = {
+  const variables = {
     openai: "OPENAI_API_KEY",
     jev: "TYPESAFE_API_KEY",
     clef: "CLOUDFLARE_API_TOKEN",
-  }[provider];
-  const token = environment[variable];
-  if (!token) return `Set ${variable} for this provider.`;
+  } as const;
+  const variable = variables[provider];
+  const access = mediaAccess({ environment, variable });
+  if (!access) return `Set ${variable} for this provider.`;
   const state = [
     "The first image is the target. Look only for visible faults in that image.",
     ...(input.images.length === 2
@@ -44,13 +46,13 @@ export function requestOf(options: {
   const images = input.images.map((data) => "data:image/jpeg;base64," + data);
   const headers = new Headers({
     "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
+    ...access.headers,
   });
   let url: string;
   let body: unknown;
   switch (provider) {
     case "openai":
-      url = "https://api.openai.com/v1/decisions";
+      url = access.base + "/decisions";
       body = {
         model,
         input: [
@@ -84,7 +86,7 @@ export function requestOf(options: {
       };
       break;
     case "jev": {
-      url = "https://api.typesafe.ai/v1/systemone";
+      url = access.base + "/v1/systemone";
       headers.set("TypeSafe-Danger-Zone-Images", "true");
       const assets = input.images.map((data_base64) => ({
         id: randomUUID(),
@@ -104,7 +106,9 @@ export function requestOf(options: {
       const account = environment["CLOUDFLARE_ACCOUNT_ID"] ?? "";
       if (!/^[a-f0-9]{32}$/i.test(account))
         return "Set a valid Cloudflare account ID.";
-      url = `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/cloudflare/clef`;
+      url =
+        access.base +
+        `/client/v4/accounts/${account}/ai/run/@cf/cloudflare/clef`;
       body = { model, state, images, questions };
       break;
     }

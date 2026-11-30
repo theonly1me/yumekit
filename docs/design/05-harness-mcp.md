@@ -246,3 +246,7 @@ The [story review decisions](20-story-craft.md#current-review-decisions) describ
 2. The tests use the sample media server from document 06. No test calls a paid service.
 3. One test builds a complete small project with tool calls only: script, two scenes, speech, timeline, preview, and a 30 frame render at scale 0.25. It then checks the video with `ffprobe`.
 4. Each failure path that has a hint has a test that reads the hint.
+
+### Requests to other gateway providers
+
+The lead can call `request_gateway` for a provider without a bundled tool. See [Media gateways and secret stores](10-providers-models-and-keys.md#media-gateways-and-secret-stores) for the request format and the approval for each unpriced call.

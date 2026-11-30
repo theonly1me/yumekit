@@ -66,8 +66,8 @@ export function registerVideoTool(options: ToolOptions): void {
     },
     async (...parameters) => {
       const [input, extra] = parameters;
-      const { apiKey } = options;
-      if (!apiKey) return errorResult(missingKeyMessage);
+      const { access } = options;
+      if (!access) return errorResult(missingKeyMessage);
       const checked = checkVideoInput(input);
       if (!checked.ok) return errorResult(checked.failure);
       const progressToken = extra._meta?.progressToken;
@@ -75,7 +75,7 @@ export function registerVideoTool(options: ToolOptions): void {
       const made = await makeVideo({
         input: checked.value,
         sendRequest: options.sendRequest,
-        apiKey,
+        access,
         wait: options.wait,
         signal: extra.signal,
         onPoll: async (status) => {
@@ -92,7 +92,7 @@ export function registerVideoTool(options: ToolOptions): void {
         },
       });
       if (!made.ok) {
-        return errorResult(withoutKey({ message: made.failure, apiKey }));
+        return errorResult(withoutKey({ message: made.failure, access }));
       }
       return structuredResult(made.value);
     },

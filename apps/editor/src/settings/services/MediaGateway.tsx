@@ -69,8 +69,8 @@ export function MediaGateway({ client }: { client: EngineClient }) {
         Media gateway{status?.kind === "gateway" ? " (configured)" : ""}
       </summary>
       <p>
-        Cloudflare can receive OpenAI, BeatAPI, and Sarvam requests. Other
-        compatible gateways receive OpenAI requests.
+        Cloudflare uses the provider keys saved on your gateway. Other
+        OpenAI-compatible gateways support OpenAI media requests.
       </p>
       {status?.kind === "gateway" && <p>Requests go to {status.endpoint}</p>}
       {status?.kind === "invalid" && (

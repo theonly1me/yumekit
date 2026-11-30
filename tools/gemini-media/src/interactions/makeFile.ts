@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SendRequest } from "../geminiApi.ts";
 import { writeOutputFile, type Outcome } from "../toolResults.ts";
@@ -11,7 +12,7 @@ import { requestOutput, type Wait } from "./requestOutput.ts";
 
 export interface GeminiTools {
   server: McpServer;
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   sendRequest: SendRequest;
   wait: Wait;
 }
@@ -25,7 +26,7 @@ export interface MadeFile {
 
 export async function makeFile(options: {
   tools: GeminiTools;
-  apiKey: string;
+  access: MediaAccess;
   extra: ToolExtra;
   body: Record<string, unknown>;
   output: {
@@ -42,7 +43,7 @@ export async function makeFile(options: {
     output: { type: output.type, defaultMimeType: output.defaultMimeType },
     connection: {
       sendRequest: tools.sendRequest,
-      apiKey: options.apiKey,
+      access: options.access,
       wait: tools.wait,
       reportProgress: progressReporter(options.extra),
     },

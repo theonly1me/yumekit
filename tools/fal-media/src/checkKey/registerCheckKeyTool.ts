@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { seedance25 } from "../catalog/video/seedance.ts";
 import {
-  authorization,
+  falRequest,
   falUrls,
   missingKeyMessage,
   requestJson,
@@ -27,14 +27,14 @@ export function registerCheckKeyTool(options: ToolOptions): void {
         "Check FAL_KEY with one request to the fal price list. The request runs no model and makes no video.",
     },
     async () => {
-      const { apiKey } = options;
-      if (!apiKey) {
+      const { access } = options;
+      if (!access) {
         return structuredResult({ valid: false, message: missingKeyMessage });
       }
       const checked = await requestJson({
         sendRequest: options.sendRequest,
         schema: pricingBody,
-        request: new Request(pricingUrl(), { headers: authorization(apiKey) }),
+        request: falRequest({ url: pricingUrl(), access }),
       });
       if (checked.ok) {
         return structuredResult({
@@ -42,12 +42,14 @@ export function registerCheckKeyTool(options: ToolOptions): void {
           message: "fal accepted the key in FAL_KEY.",
         });
       }
-      const message = withoutKey({ message: checked.failure.message, apiKey });
+      const message = withoutKey({ message: checked.failure.message, access });
       const { status } = checked.failure;
       if (status !== undefined && rejectedKeyStatuses.includes(status)) {
         return structuredResult({
           valid: false,
-          message: `fal rejected the key in FAL_KEY. Create a new key at the keys page of the fal dashboard and set FAL_KEY again. ${message}`,
+          message: access.headers["cf-aig-authorization"]
+            ? "Check the stored provider key and model access in the gateway."
+            : `fal rejected the key in FAL_KEY. Create a new key at the keys page of the fal dashboard and set FAL_KEY again. ${message}`,
         });
       }
       return errorResult(`Cannot check FAL_KEY. ${message}`);

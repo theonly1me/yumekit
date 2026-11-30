@@ -1,5 +1,4 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { resolveSecret } from "./resolveSecret.js";
 import {
   gatewayEndpoint,
   gatewaySetting,
@@ -9,32 +8,7 @@ import type { Outcome, ServerCommand } from "../types.js";
 import { readGateway, usesGateway } from "./gateway.js";
 import { readKeyFile, type KeyValues } from "./keyFile.js";
 
-const run = promisify(execFile);
 const reserved = new Set([gatewayEndpoint, gatewaySetting, gatewayToken]);
-
-async function resolveSecret(
-  setting: string,
-): Promise<Outcome<string, string>> {
-  if (!setting.startsWith("op://")) return { ok: true, value: setting };
-  try {
-    const { stdout } = await run("op", ["read", "--no-newline", setting], {
-      timeout: 30_000,
-      maxBuffer: 64_000,
-      cwd: "/",
-    });
-    if (stdout && !/[\r\n]/.test(stdout)) return { ok: true, value: stdout };
-  } catch {
-    return {
-      ok: false,
-      failure:
-        "Cannot read the 1Password field. Check the reference, install the op CLI, and unlock your vault.",
-    };
-  }
-  return {
-    ok: false,
-    failure: "The 1Password field must contain a single nonempty line.",
-  };
-}
 
 export async function serverEnvironment(options: {
   command: ServerCommand;
@@ -63,6 +37,14 @@ export async function serverEnvironment(options: {
           "The saved media gateway is invalid. Set it again in Settings.",
       };
     const routed = usesGateway({ gateway, variable });
+    if (
+      routed &&
+      gateway.kind === "gateway" &&
+      variable === "CLOUDFLARE_ACCOUNT_ID"
+    ) {
+      values[variable] = gateway.url.pathname.split("/")[2] ?? "";
+      continue;
+    }
     const value = process.env[variable];
     const fromShell = value === "" ? undefined : value;
     const setting =

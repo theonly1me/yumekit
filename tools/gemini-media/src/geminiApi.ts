@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import { z } from "zod";
 import { errorMessage, type Outcome } from "./toolResults.ts";
 
@@ -44,7 +45,23 @@ export async function sendToGemini(options: {
     };
   }
   if (!response.ok) {
-    const message = await failureMessage(response);
+    if (
+      options.request.headers.has("cf-aig-authorization") &&
+      [401, 403].includes(response.status)
+    ) {
+      await response.body?.cancel();
+      return {
+        ok: false,
+        failure: `The Gemini gateway returned HTTP ${String(response.status)}. Check the gateway token, stored provider key, and model access.`,
+      };
+    }
+    const gatewayToken = options.request.headers
+      .get("cf-aig-authorization")
+      ?.replace(/^Bearer /, "");
+    const detail = await failureMessage(response);
+    const message = gatewayToken
+      ? detail.replaceAll(gatewayToken, "[gateway token]")
+      : detail;
     return {
       ok: false,
       failure: `The Gemini API answered ${String(response.status)}: ${message}`,
@@ -88,17 +105,20 @@ export async function requestBytes(options: {
 
 export function geminiRequest(options: {
   url: string;
-  apiKey: string;
+  access: MediaAccess;
   body?: Record<string, unknown>;
 }): Request {
   const headers = {
-    "x-goog-api-key": options.apiKey,
+    ...options.access.headers,
     "api-revision": apiRevision,
   };
+  const target = new URL(options.url);
+  const url = options.access.base + target.pathname + target.search;
   if (options.body === undefined) {
-    return new Request(options.url, { method: "GET", headers });
+    return new Request(url, { redirect: "error", method: "GET", headers });
   }
-  return new Request(options.url, {
+  return new Request(url, {
+    redirect: "error",
     method: "POST",
     headers: { ...headers, "content-type": "application/json" },
     body: JSON.stringify(options.body),

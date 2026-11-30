@@ -76,3 +76,12 @@ export const chapterCalls: ScriptedCall[] = [
     },
   },
 ];
+
+export const gatewayCall = {
+  name: "request_gateway",
+  input: {
+    provider: "anthropic",
+    path: "v1/messages",
+    body: { model: "test" },
+  },
+};

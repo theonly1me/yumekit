@@ -1,3 +1,4 @@
+import { mediaAccess } from "@yumekit/media-access";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerImageTool } from "./image/registerImageTool.ts";
 import { registerCheckKeyTool } from "./checkKey/registerCheckKeyTool.ts";
@@ -18,7 +19,10 @@ export function createFalMediaServer(options: {
   const server = new McpServer({ name: "yumekit-fal-media", version: "0.0.0" });
   const shared = {
     server,
-    apiKey: options.environment["FAL_KEY"],
+    access: mediaAccess({
+      environment: options.environment,
+      variable: "FAL_KEY",
+    }),
     sendRequest: options.sendRequest,
     wait: options.wait,
   };

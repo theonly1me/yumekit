@@ -38,8 +38,10 @@ export function usesGateway(options: {
 }) {
   return (
     options.gateway.kind === "gateway" &&
-    gatewayRoute({ url: options.gateway.url, variable: options.variable }) !==
-      undefined
+    ((options.variable === "CLOUDFLARE_ACCOUNT_ID" &&
+      options.gateway.url.hostname === "gateway.ai.cloudflare.com") ||
+      gatewayRoute({ url: options.gateway.url, variable: options.variable }) !==
+        undefined)
   );
 }
 

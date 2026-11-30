@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { missingKeyMessage, type SendRequest } from "../geminiApi.ts";
 import {
@@ -18,7 +19,7 @@ import { checkVideoInput, videoInput } from "./videoInput.ts";
 import { videoModel } from "./videoModel.ts";
 import { videoRequestBody } from "./videoRequestBody.ts";
 
-const description = `Make a video clip with sound with the Gemini model ${videoModel.id}, from a prompt, a first frame, or both. Uses the Gemini API key of the user. It costs money for each second: about ${String(videoModel.usdPerSecondAt720p)} US dollars at 720p and ${String(videoModel.usdPerSecondAt1080p)} at 1080p on ${videoModel.readOn}. A call can take minutes. cost_usd in the result is an estimate from the video tokens.`;
+const description = `Make a video clip with sound with the Gemini model ${videoModel.id}, from a prompt, a first frame, or both. Uses the configured Gemini connection. It costs money for each second: about ${String(videoModel.usdPerSecondAt720p)} US dollars at 720p and ${String(videoModel.usdPerSecondAt1080p)} at 1080p on ${videoModel.readOn}. A call can take minutes. cost_usd in the result is an estimate from the video tokens.`;
 
 function videoFile(options: { path: string; bytes: Buffer }): VideoFile {
   const facts = readMp4Facts(options.bytes);
@@ -39,7 +40,7 @@ function videoFile(options: { path: string; bytes: Buffer }): VideoFile {
 
 export function registerVideoTool(options: {
   server: McpServer;
-  apiKey: string | undefined;
+  access: MediaAccess | undefined;
   model: string;
   environment: NodeJS.ProcessEnv;
   sendRequest: SendRequest;
@@ -50,7 +51,7 @@ export function registerVideoTool(options: {
     { description, inputSchema: videoInput },
     async (...parameters) => {
       const [input, extra] = parameters;
-      if (!options.apiKey) return errorResult(missingKeyMessage);
+      if (!options.access) return errorResult(missingKeyMessage);
       const price = usdPerMillionVideoTokens(options.environment);
       if (!price.ok) return errorResult(price.failure);
       const plan = checkVideoInput({ input, configuredModel: options.model });
@@ -62,7 +63,7 @@ export function registerVideoTool(options: {
         output: { type: "video", defaultMimeType: "video/mp4" },
         connection: {
           sendRequest: options.sendRequest,
-          apiKey: options.apiKey,
+          access: options.access,
           wait: options.wait,
           reportProgress: progressReporter(extra),
         },

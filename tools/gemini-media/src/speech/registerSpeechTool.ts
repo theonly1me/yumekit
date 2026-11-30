@@ -79,7 +79,7 @@ export function registerSpeechTool(tools: GeminiTools): void {
     },
     async (...parameters) => {
       const [input, extra] = parameters;
-      if (!tools.apiKey) return errorResult(missingKeyMessage);
+      if (!tools.access) return errorResult(missingKeyMessage);
       const model = chooseModel({
         models: speechModels,
         requested: input.model,
@@ -92,7 +92,7 @@ export function registerSpeechTool(tools: GeminiTools): void {
       if (settingFailure !== undefined) return errorResult(settingFailure);
       const made = await makeFile({
         tools,
-        apiKey: tools.apiKey,
+        access: tools.access,
         extra,
         body: speechRequestBody({ model: model.value.id, input }),
         output: {

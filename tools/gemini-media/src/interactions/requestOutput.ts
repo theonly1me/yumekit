@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import {
   geminiApiUrl,
   geminiRequest,
@@ -23,7 +24,7 @@ export type Wait = (seconds: number) => Promise<void>;
 
 export interface InteractionConnection {
   sendRequest: SendRequest;
-  apiKey: string;
+  access: MediaAccess;
   wait: Wait;
   reportProgress: (poll: number) => Promise<void>;
 }
@@ -72,7 +73,7 @@ async function waitUntilDone(options: {
       connection,
       request: geminiRequest({
         url: `${geminiApiUrl}/interactions/${encodeURIComponent(interaction.id)}`,
-        apiKey: connection.apiKey,
+        access: connection.access,
       }),
     });
     if (!read.ok) return read;
@@ -101,7 +102,7 @@ async function outputBytes(options: {
   const { output, connection } = options;
   if (output.kind === "data") return { ok: true, value: output.bytes };
   const request = isGeminiUrl(output.uri)
-    ? geminiRequest({ url: output.uri, apiKey: connection.apiKey })
+    ? geminiRequest({ url: output.uri, access: connection.access })
     : new Request(output.uri);
   return requestBytes({ sendRequest: connection.sendRequest, request });
 }
@@ -116,7 +117,7 @@ export async function requestOutput(options: {
     connection,
     request: geminiRequest({
       url: `${geminiApiUrl}/interactions`,
-      apiKey: connection.apiKey,
+      access: connection.access,
       body: options.body,
     }),
   });

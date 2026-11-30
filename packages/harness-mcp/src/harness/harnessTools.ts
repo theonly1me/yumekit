@@ -1,6 +1,7 @@
+import { registerGatewayRequest } from "../media/registerGatewayRequest.js";
 import { tempoGridOf, type MadeBy, type ProjectStore } from "@yumekit/project";
 import type { PictureRenderer } from "@yumekit/render";
-import type { MediaTools } from "@yumekit/tools";
+import type { ConfirmGatewayRequest, MediaTools } from "@yumekit/tools";
 import { registerCastTools } from "../cast/registerCastTools.js";
 import { registerAlignWords } from "../media/registerAlignWords.js";
 import { registerImportAsset } from "../media/registerAssetFileTools.js";
@@ -67,6 +68,7 @@ export interface HarnessOptions {
   askHelper?: AskHelper;
   askCritic?: AskCritic;
   askPerson?: AskPerson;
+  confirmGatewayRequest?: ConfirmGatewayRequest;
 }
 
 export function harnessToolsOf(
@@ -88,6 +90,10 @@ export function harnessToolsOf(
     writeLatest: createSerialWrites(),
     clock: options.clock,
   };
+  registerGatewayRequest({
+    ...context,
+    confirm: options.confirmGatewayRequest ?? (() => Promise.resolve(false)),
+  });
   registerGetWork(context);
   registerProjectReadTools(context);
   registerAssetReadTools(context);

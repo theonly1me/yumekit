@@ -1,3 +1,4 @@
+import type { MediaAccess } from "@yumekit/media-access";
 import type { z } from "zod";
 import type { Outcome } from "./results.ts";
 import { failureResult } from "./results.ts";
@@ -6,7 +7,7 @@ export type SendRequest = (request: Request) => Promise<Response>;
 type ApiFailure = { kind: "unconfirmed" } | { kind: "http"; status: number };
 
 export interface Connection {
-  apiKey: string;
+  access: MediaAccess;
   sendRequest: SendRequest;
   signal: AbortSignal;
 }
@@ -20,11 +21,11 @@ export async function requestJson<Value>(options: {
   const { connection, path, schema, body } = options;
   try {
     const response = await connection.sendRequest(
-      new Request(`https://api.x.ai${path}`, {
+      new Request(connection.access.base + path.replace(/^\/v1(?=\/)/, ""), {
         redirect: "error",
         signal: connection.signal,
         headers: {
-          Authorization: `Bearer ${connection.apiKey}`,
+          ...connection.access.headers,
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         },
         ...(body === undefined ? {} : { method: "POST", body }),
@@ -50,7 +51,7 @@ export function apiFailureResult(failure: ApiFailure) {
   if (failure.status === 401 || failure.status === 403) {
     return failureResult({
       message:
-        "xAI refused the request. Check XAI_API_KEY, model access, and billing in the xAI Console.",
+        "xAI refused the request. Check the configured credentials, model access, and billing.",
     });
   }
   if (failure.status === 402) {
