@@ -29,13 +29,3 @@ export const videoStyleChoices: readonly VideoStyleChoice[] = [
 export function usesAiVideo(videoStyle: VideoStyleId): boolean {
   return videoStyle !== "graphics";
 }
-
-export function aiVideoLimitLineOf(limitSeconds: number | null): string {
-  if (limitSeconds === null) {
-    return "yumekit has a limit of AI video for each project. You can change this in Settings.";
-  }
-  if (limitSeconds === 0) {
-    return "AI video is turned off in Settings, so yumekit draws each scene by code. You can change this in Settings.";
-  }
-  return `yumekit makes at most ${String(limitSeconds)} seconds of AI video for this project. You can change this in Settings.`;
-}

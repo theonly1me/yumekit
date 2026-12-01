@@ -1,5 +1,4 @@
-import type { ClipReview, ProjectSnapshot, Shot } from "@yumekit/project";
-import { sourceTextOf } from "./tryRules.js";
+import type { ClipReview, Shot } from "@yumekit/project";
 
 export interface Refusal {
   assetId: string;
@@ -49,17 +48,4 @@ export function refusalsOf(options: {
   return [...clips.values(), ...starts].sort(
     (...[first, second]) => position(first) - position(second),
   );
-}
-
-export function refusedStartOf(options: {
-  snapshot: ProjectSnapshot;
-  refusal: Refusal | undefined;
-}): string | undefined {
-  const { refusal, snapshot } = options;
-  if (refusal === undefined) return undefined;
-  if (refusal.kind === "start") return refusal.assetId;
-  const clip = snapshot.assets.find((asset) => asset.id === refusal.assetId);
-  return clip === undefined
-    ? undefined
-    : sourceTextOf({ asset: clip, field: "first_frame_asset_id" });
 }

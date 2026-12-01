@@ -10,12 +10,6 @@ export interface VideoFile {
   duration_seconds?: number;
 }
 
-export interface VideoToolResult {
-  files: VideoFile[];
-  cost_usd?: number;
-  cost_is_estimate?: boolean;
-}
-
 export type Outcome<Value, Failure> =
   { ok: true; value: Value } | { ok: false; failure: Failure };
 

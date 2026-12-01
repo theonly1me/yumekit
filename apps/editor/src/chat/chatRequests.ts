@@ -9,8 +9,6 @@ import type { SentFileInput } from "./files/pendingFile.js";
 import type { PermissionAnswer } from "./permissions/permissionSchemas.js";
 import type { AnswerInput } from "./questions/roundAnswers.js";
 
-export type ChatRequests = ReturnType<typeof chatRequestsOf>;
-
 export interface AskInput {
   text: string;
   details?: string | undefined;
