@@ -52,10 +52,6 @@
   cursor: crosshair;
 }
 
-.frame[data-shape="tall"] {
-  aspect-ratio: 9 / 16;
-}
-
 .viewer[data-mode="compare"] .frame {
   height: auto;
   width: calc(50% - 8px);
@@ -77,15 +73,10 @@
   position: absolute;
   top: 0;
   height: 100%;
-  width: 100%;
-  left: 0;
+  width: var(--art-width, 100%);
+  left: calc((100% - var(--art-width, 100%)) * var(--focus));
   transform-origin: var(--origin-x) var(--origin-y);
   transform: translateX(var(--pan)) scale(var(--zoom));
-}
-
-.frame[data-shape="tall"] .layer-art {
-  width: 316%;
-  left: calc(-216% * var(--focus));
 }
 
 .frame-empty {

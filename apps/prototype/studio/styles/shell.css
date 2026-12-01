@@ -176,3 +176,10 @@ body[data-view="cut"] #view {
     transform: translate(-50%, 0);
   }
 }
+
+.destinations-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 28ch;
+}

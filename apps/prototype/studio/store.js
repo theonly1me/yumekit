@@ -8,6 +8,8 @@ export const studio = {
   view: "start",
   startStep: "idea",
   platformId: "youtube",
+  platformIds: ["youtube", "tiktok", "reel"],
+  length: "Let the AI decide",
   sideTab: "chat",
   inspectorTab: "clip",
   sheet: undefined,

@@ -52,7 +52,14 @@ onClick({
       watching: data.view === "cut" ? studio.watching : undefined,
     }),
   "jump-start": () =>
-    change({ view: "start", startStep: "idea", sheet: undefined }),
+    change({
+      view: "start",
+      startStep: "idea",
+      sheet: undefined,
+      platformIds: ["youtube"],
+      platformId: "youtube",
+      length: "Let the AI decide",
+    }),
   "jump-progress": () => {
     replaceProject(progressProject());
     change({ view: "board", sheet: undefined });

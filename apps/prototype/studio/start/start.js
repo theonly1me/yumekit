@@ -5,6 +5,7 @@ import { freshProject } from "../seed/fresh.js";
 import { filmName, firstShots } from "../seed/shots.js";
 import { change, notify, replaceProject, studio } from "../store.js";
 import { escapeText } from "../text.js";
+import { destinationsMarkup, destinationsText } from "./destinations.js";
 
 const sampleIdea =
   "A trailer for The Ninth Bell. A ferry pilot, Wren, crosses the fog to ring the broken ninth bell of her island.";
@@ -24,6 +25,12 @@ const questions = [
 
 const flow = { idea: sampleIdea, answers: {}, index: 0 };
 
+function asked() {
+  return studio.length === "Let the AI decide"
+    ? questions
+    : questions.filter((question) => question.id !== "length");
+}
+
 function ideaMarkup() {
   return `<div class="start">
     <h1>What do you want to make?</h1>
@@ -32,21 +39,23 @@ function ideaMarkup() {
       <textarea id="idea-text" rows="4">${escapeText(flow.idea)}</textarea>
       <div class="row-end"><button type="button" class="primary" data-action="start-film">Start</button></div>
     </div>
+    ${destinationsMarkup()}
     <p class="fact">The lead asks a few questions, writes the story for you to approve, then makes pictures shot by shot.</p>
   </div>`;
 }
 
 function questionMarkup() {
-  const question = questions[flow.index];
+  const questionList = asked();
+  const question = questionList[flow.index];
   const chips = question.options
     .map(
       (option) =>
         `<button type="button" class="chip" data-action="answer-question" data-answer="${option}" aria-pressed="${flow.answers[question.id] === option}">${option}</button>`,
     )
     .join("");
-  const last = flow.index === questions.length - 1;
+  const last = flow.index === questionList.length - 1;
   return `<div class="start">
-    <p class="fact">Question ${flow.index + 1} of ${questions.length}</p>
+    <p class="fact">Question ${flow.index + 1} of ${questionList.length}</p>
     <h1 class="question-text">${question.text}</h1>
     <div class="chips">${chips}</div>
     <div class="row-end">
@@ -67,7 +76,7 @@ function storyMarkup() {
     )
     .join("");
   return `<div class="start story">
-    <p class="fact">The story, ${flow.answers.length ?? "48 seconds"}, ${(flow.answers.look ?? "Paper cut").toLowerCase()}</p>
+    <p class="fact">The story for ${destinationsText()}, ${(flow.answers.look ?? "Paper cut").toLowerCase()}</p>
     <h1>${filmName}</h1>
     <p>A ferry pilot crosses a fog that has closed her island for three days. The bell ringer is ill, one bell is cracked, and only the ninth bell can call the boats home.</p>
     <ol class="story-shots">${lines}</ol>
@@ -92,12 +101,12 @@ onClick({
     change({ startStep: "questions" });
   },
   "answer-question": ({ data }) => {
-    flow.answers[questions[flow.index].id] = data.answer;
+    flow.answers[asked()[flow.index].id] = data.answer;
     notify();
   },
   "question-step": ({ data }) => {
     const next = flow.index + Number(data.step);
-    if (next < questions.length) {
+    if (next < asked().length) {
       flow.index = Math.max(0, next);
       notify();
       return;

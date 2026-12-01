@@ -3,7 +3,7 @@ import { assetTitle } from "../art.js";
 import { assetById, findClip, shotOfClip } from "../model/facts.js";
 import { framesPerSecond, studio } from "../store.js";
 import { escapeText, secondsText } from "../text.js";
-import { platformOf } from "./platforms.js";
+import { needsReframe, platformOf } from "./platforms.js";
 
 export const captionStyles = ["Full line", "Word by word", "Large and bold"];
 
@@ -39,10 +39,9 @@ function videoMarkup(clip) {
         `<option value="${version.id}" ${version.id === clip.assetId ? "selected" : ""}>${escapeText(assetTitle({ asset: version, shots: studio.shots }))}</option>`,
     )
     .join("");
-  const reframe =
-    platform.shape === "tall"
-      ? `<h4>Frame for ${platform.name} ${platform.ratio}</h4>${slider({ label: "Left or right", field: "reframe", min: 0, max: 1, step: 0.05, value: clip.reframe[studio.platformId]?.x ?? 0.5, shown: clip.reframe[studio.platformId] === undefined ? "Centered" : "Set" })}`
-      : "";
+  const reframe = needsReframe(platform)
+    ? `<h4>Frame for ${platform.name} ${platform.ratio}</h4>${slider({ label: "Left or right", field: "reframe", min: 0, max: 1, step: 0.05, value: clip.reframe[studio.platformId]?.x ?? 0.5, shown: clip.reframe[studio.platformId] === undefined ? "Centered" : "Set" })}`
+    : "";
   const sound = clip.sound
     ? slider({
         label: "Clip sound",

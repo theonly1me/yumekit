@@ -1,5 +1,6 @@
 import { stageOf } from "./board/shotFacts.js";
 import { filmName } from "./seed/shots.js";
+import { destinationsText } from "./start/destinations.js";
 import { studio } from "./store.js";
 import { dollarsText, escapeText } from "./text.js";
 
@@ -27,6 +28,7 @@ export function renderStudioBar(element) {
   element.innerHTML = `<div class="bar-left">
       <button type="button" class="wordmark" data-action="jump-start">yumekit</button>
       <span class="film-name">${filmName}</span>
+      <span class="fact destinations-line">${escapeText(destinationsText())}</span>
     </div>
     <nav class="segments views" aria-label="Views">
       ${viewTab({ view: "board", name: "Board", count: waiting })}

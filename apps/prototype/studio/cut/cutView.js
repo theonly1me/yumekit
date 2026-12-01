@@ -4,7 +4,7 @@ import { shownTimeline, studio } from "../store.js";
 import { timeText } from "../text.js";
 import { mediaListMarkup } from "../media/media.js";
 import { inspectorMarkup } from "./inspector.js";
-import { platforms } from "./platforms.js";
+import { chosenPlatforms } from "./platforms.js";
 import { tracksMarkup } from "./timeline.js";
 import { viewerMarkup } from "./viewer.js";
 
@@ -16,7 +16,7 @@ function toolButton(options) {
 }
 
 function transportMarkup() {
-  const platformsMarkup = platforms
+  const platformsMarkup = chosenPlatforms(studio.platformIds)
     .map(
       (platform) =>
         `<button type="button" class="segment" data-action="pick-platform" data-platform="${platform.id}" aria-pressed="${platform.id === studio.platformId}">${platform.name} <span>${platform.ratio}</span></button>`,

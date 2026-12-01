@@ -3,7 +3,7 @@ import { changedClipIds, isApplied } from "../changes/review.js";
 import { assetById, endFrame, shotOfClip } from "../model/facts.js";
 import { framesPerSecond, shownTimeline, studio } from "../store.js";
 import { escapeText, timeText } from "../text.js";
-import { platformOf } from "./platforms.js";
+import { needsReframe, platformOf } from "./platforms.js";
 
 export function pixelsOf(frames) {
   return (frames / framesPerSecond) * studio.pixelsPerSecond;
@@ -18,13 +18,13 @@ function badgesOf(options) {
   if (clip.sound) badges.push("Sound on");
   if (clip.speed !== undefined && clip.speed !== 1)
     badges.push(`${clip.speed}x`);
-  const isTall = platformOf(studio.platformId).shape === "tall";
+  const isReframed = needsReframe(platformOf(studio.platformId));
   if (
-    isTall &&
+    isReframed &&
     clip.reframe !== undefined &&
     clip.reframe[studio.platformId] === undefined
   )
-    badges.push("16:9");
+    badges.push("Centered");
   return badges
     .map((badge) => `<span class="clip-badge">${badge}</span>`)
     .join("");

@@ -139,3 +139,7 @@
   display: grid;
   gap: 14px;
 }
+
+.export-row[data-picked="false"] {
+  color: var(--muted);
+}
