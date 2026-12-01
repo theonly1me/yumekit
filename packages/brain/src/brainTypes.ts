@@ -11,6 +11,7 @@ export interface ServerCommand {
 
 export type BrainEvent =
   | { type: "session"; sessionId: string; model?: string }
+  | { type: "reasoning-summary"; text: string }
   | { type: "text"; text: string; isPart: boolean }
   | { type: "tool-started"; callId: string; tool: string; input: unknown }
   | { type: "tool-finished"; callId: string; ok: boolean };

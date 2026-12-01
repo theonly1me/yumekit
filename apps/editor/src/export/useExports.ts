@@ -19,6 +19,7 @@ export type Exports = ReturnType<typeof useExports>;
 
 export interface ExportStart {
   outputIds: string[];
+  platformIds?: string[];
   sharper: SharperRequest[];
   scale: ExportScale;
   fileSize: FileSizeChoice;

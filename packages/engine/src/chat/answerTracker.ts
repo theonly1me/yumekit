@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { BrainEvent } from "@yumekit/brain";
+import { closingQuestionOf } from "./questions/closingQuestion.js";
 import type { ChatLog } from "./chatLog.js";
 import type { AnswerEntry } from "./chatTypes.js";
 import { capabilityOf, createCallNotes, type CallNote } from "./stepNotes.js";
@@ -65,12 +66,14 @@ export function changeSummaryOfTexts(texts: string[]): string {
 export function createAnswerTracker(options: {
   log: ChatLog;
   answer: AnswerEntry;
+  onQuestion: (text: string) => void;
 }): AnswerTracker {
   const { log } = options;
   let answer = options.answer;
   const wholeTexts: string[] = [];
   const closingTexts: string[] = [];
   let partText = "";
+  let closingText = "";
   let lastSentAt = 0;
   let trailingSend: NodeJS.Timeout | undefined;
   const fullText = () =>
@@ -107,6 +110,12 @@ export function createAnswerTracker(options: {
             });
           }
           return;
+        case "reasoning-summary":
+          put({
+            ...answer,
+            summaries: [...(answer.summaries ?? []), event.text],
+          });
+          return;
         case "text":
           if (event.isPart) {
             partText += event.text;
@@ -114,14 +123,18 @@ export function createAnswerTracker(options: {
             return;
           }
           partText = "";
+          closingText = event.text;
           wholeTexts.push(event.text);
           closingTexts.push(event.text);
           put({ ...answer, text: fullText() });
           return;
         case "tool-started": {
-          const capability = capabilityOf(event.input);
+          closingText = "";
+          const capability = capabilityOf(event);
+          const progressTextLength = wholeTexts.join("\n\n").length;
           put({
             ...answer,
+            ...(progressTextLength === 0 ? {} : { progressTextLength }),
             steps: [
               ...answer.steps,
               notes.withWaitingReason({
@@ -150,6 +163,9 @@ export function createAnswerTracker(options: {
       clearTimeout(trailingSend);
       trailingSend = undefined;
       put({ ...answer, text: fullText(), state });
+      if (state !== "done" || log.entries().at(-1)?.id !== answer.id) return;
+      const question = closingQuestionOf(partText || closingText);
+      if (question !== undefined) options.onQuestion(question);
     },
     changeSummary: () => changeSummaryOfTexts([...closingTexts, partText]),
     noteCall: notes.noteCall,
@@ -166,6 +182,7 @@ export function createAnswerTracker(options: {
         steps: steps.filter((step) => !isRunning(step)),
       });
       wholeTexts.length = 0;
+      closingText = "";
       partText = "";
       put({
         kind: "answer",

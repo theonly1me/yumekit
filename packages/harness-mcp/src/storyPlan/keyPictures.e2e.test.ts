@@ -133,7 +133,7 @@ describe("the key pictures of a shot", () => {
       verdict: "pass",
       design_breaks: [
         expect.stringContaining(
-          "A long leather apron over a sleeveless grey tunic",
+          "Long sleeves cover the forearms. The reference has bare forearms.",
         ),
       ],
     });

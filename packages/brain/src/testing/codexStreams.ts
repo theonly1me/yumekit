@@ -64,3 +64,41 @@ export const codexFailedStream = [
   ...codexStart,
   line({ type: "turn.failed", error: { message: "The model is busy." } }),
 ];
+
+const summaryItem = {
+  type: "reasoning",
+  id: "summary",
+  text: "Checking the approved frames.",
+};
+const commandItem = {
+  type: "command_execution",
+  id: "command",
+  command: "pwd",
+};
+
+export const codexActivityStream = [
+  line({ type: "item.started", item: summaryItem }),
+  line({
+    type: "item.completed",
+    item: { ...summaryItem, type: "reasoning_content" },
+  }),
+  line({ type: "item.completed", item: summaryItem }),
+  line({
+    type: "item.started",
+    item: { ...commandItem, status: "in_progress" },
+  }),
+  line({
+    type: "item.completed",
+    item: {
+      ...commandItem,
+      exit_code: 2,
+      status: "failed",
+      aggregated_output: "private output",
+    },
+  }),
+  line({
+    type: "item.completed",
+    item: { type: "file_change", id: "edit", status: "completed" },
+  }),
+  line({ type: "turn.completed" }),
+];

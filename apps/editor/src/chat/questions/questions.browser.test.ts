@@ -2,11 +2,18 @@ import type { Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   chatOf,
+  claudeLines,
+  gateFileOf,
+  openGate,
   requestTextsSent,
   setScenario,
 } from "../../testing/chatTesting.js";
 import { buildCounterProject } from "../../testing/counterProject.js";
-import { closeBrowser, openEditor } from "../../testing/editorPage.js";
+import {
+  closeBrowser,
+  openEditor,
+  openSceneTab,
+} from "../../testing/editorPage.js";
 import {
   askingSteps,
   storyQuestions,
@@ -122,5 +129,47 @@ describe("questions in rounds", () => {
       "2. How does it end?\nNo answer.",
     );
     await editor.close();
+  });
+  it("opens chat for a plain question, keeps the card on reload, and continues with the written answer", async () => {
+    const engine = runningEngine();
+    const { page, close } = await openEditor(engine.url);
+    const question = "Where should the opening scene take place?";
+    await setScenario({
+      engine,
+      scenario: {
+        steps: [
+          { print: claudeLines.init },
+          { waitForFile: gateFileOf(engine) },
+          { print: claudeLines.whole("The cast is ready. " + question) },
+          { print: claudeLines.result("completed") },
+        ],
+      },
+    });
+    await chatOf(page).ask("Help me choose a location.");
+    await openSceneTab({ page, title: "First counter" });
+    await openGate(engine);
+
+    const round = cardOf(page);
+    await round.card.getByText(question, { exact: true }).waitFor();
+    expect(
+      await page
+        .getByRole("tab", { name: "Chat" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(await page.title()).toContain("Answer needed");
+    expect(await round.card.getByRole("group").count()).toBe(0);
+    await page.reload();
+    await round.card.waitFor();
+    expect(await round.button("Send answer").isDisabled()).toBe(true);
+    await setScenario({ engine, scenario: { steps: thanksSteps } });
+    await round.ownWords.fill("At the ferry dock.");
+    await round.button("Send answer").click();
+
+    await expect.poll(() => round.card.count()).toBe(0);
+    await expect.poll(() => page.title()).not.toContain("Answer needed");
+    await expect
+      .poll(async () => (await requestTextsSent(engine)).at(-1))
+      .toContain(question + "\nAnswer: In their own words: At the ferry dock.");
+    await close();
   });
 });

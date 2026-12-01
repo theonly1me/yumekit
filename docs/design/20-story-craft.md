@@ -1130,7 +1130,7 @@ The product principle of the owner decides each choice: trust the lead, give it 
 
 - The list is made from the facts: each base fact, each garment of the look, and each prop with its count and side ("Exactly 1 sword in a black scabbard, tucked through the rust-red sash on his left hip").
 - The frames: each key picture; for a clip, the start, the middle, the end, and each moment that the measure flags.
-- The checker looks at an enlarged crop of each person next to the turnaround of the look, and answers each question with `yes`, `no`, or `cannot-see`, with what it saw.
+- The checker looks at an enlarged crop of each person next to the turnaround of the look, and answers each question with `yes`, `no`, or `cannot-see`, with what it saw. For `no`, the observation names the visible discrepancy. The checker may clarify it in `visible_conflict`. Hidden or uncertain details stay out of review notes. See the [critic guidance](../../skills/yumekit/references/critic.md).
 - In draft mode the lead uses `check_design`. In critic mode the lead can request design checks through `review_start` or `review_clip`.
 - A no on a start or end picture marks a break. A clip from it fails with `design-break` unless the person chose the picture.
 - A no in a clip sets `clean_until_seconds`: the last clean frame before the first break. `place_video` refuses a placement that shows the clip past it with `design-break-in-range`, and refuses any placement when the clean part is under 1.2 seconds.
@@ -1207,7 +1207,7 @@ The builder looked at the four files at full size next to `sheet-hero`. In `069`
 - The lead and a helper run with the choice of `lead`. The critic runs with the choice of `critic`.
 - A refusal of a chosen model or effort reaches the chat in plain words: the program, the refused value, the role in the words of Settings, the words of the program, and what to change. A refusal of the critic also goes to the lead in the failure of the review.
 - `GET /api/settings/ai-models` lists each program with its suggested models, its efforts, and the two choices. `PUT /api/settings/ai-models` takes `{ agent, role, model, effort }`. An empty or `null` value removes the choice. An effort that the program does not take gives `effort-not-known` (400).
-- The Settings view shows "How <program> thinks" under the AI apps, for the program in use: "The AI that makes the film" and "The AI that checks the work", each with a model field and an effort list.
+- Settings shows a model picker and reasoning effort for the selected program. Codex suggestions use its local catalog and supported efforts. A custom model ID and the program default remain available. The two roles are "The AI that makes the film" and "The AI that checks the work", each with a model field and an effort list.
 - `session` of `BrainEvent` gets `model?`: the model that the program names in its first event. An answer entry gets `madeWith`: the program, the model, and the effort. The chat shows it under each answer.
 
 ## The Codex picture prompt (C58)

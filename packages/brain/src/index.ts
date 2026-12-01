@@ -14,6 +14,7 @@ export {
   type TurnOptions,
 } from "./brainTypes.js";
 export { createClaudeCodeAdapter } from "./claudeCode/claudeCodeAdapter.js";
+export { codexModelOptions } from "./codex/codexModels.js";
 export { createCodexAdapter } from "./codex/codexAdapter.js";
 export { createCursorAdapter } from "./cursor/cursorAdapter.js";
 export { agentModelOptions, type ModelOptions } from "./modelOptions.js";

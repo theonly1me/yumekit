@@ -1,35 +1,14 @@
 import {
-  isTakeReplaced,
   reviewCountTextOf,
   reviewCountsOf,
   reviewTotalOf,
 } from "@yumekit/project/takes";
-import type { Chapter, Take, TakeStep } from "./takeTypes.js";
-import { takesOfChapter } from "./verdicts.js";
+import type { Chapter, Take } from "./takeTypes.js";
+import { stepNames } from "./takeStepNames.js";
 
 export interface SlateProgress {
   line: string;
   share: number | undefined;
-}
-
-const stepNames: Record<TakeStep, string> = {
-  story: "The story",
-  pictures: "Pictures",
-  clips: "Clips and music",
-  cut: "The cut",
-};
-
-function menuLabelOf(options: {
-  take: Take;
-  takes: readonly Take[];
-  index: number;
-}): string {
-  const { take } = options;
-  const label = `Take ${String(take.number)}, ${stepNames[take.step].toLowerCase()}`;
-  if (options.index === 0) return `${label} (newest)`;
-  return take.state === "sent" || !isTakeReplaced(options)
-    ? label
-    : `${label} (replaced)`;
 }
 
 function chapterLineOf(options: { take: Take; chapters: Chapter[] }): string {
@@ -60,16 +39,10 @@ function summaryOf(take: Take): string {
 
 export function TakeSlate(props: {
   take: Take;
-  takes: readonly Take[];
   chapters: Chapter[];
   progress: SlateProgress | undefined;
-  onPickTake: (takeId: string) => void;
 }) {
   const { take, progress } = props;
-  const siblings =
-    take.chapterId === undefined
-      ? props.takes.filter((each) => each.step === take.step)
-      : takesOfChapter({ takes: props.takes, chapterId: take.chapterId });
   return (
     <header className="take-slate-head">
       <div className="slate" aria-label={`Take ${String(take.number)}`}>
@@ -87,25 +60,6 @@ export function TakeSlate(props: {
             data-moving={progress.share === undefined}
           >
             <i style={{ width: `${String((progress.share ?? 0.4) * 100)}%` }} />
-          </div>
-        )}
-        {siblings.length < 2 ? undefined : (
-          <div className="slate-controls">
-            <label className="earlier">
-              <span className="hidden-label">Earlier takes</span>
-              <select
-                value={take.id}
-                onChange={(event) => {
-                  props.onPickTake(event.target.value);
-                }}
-              >
-                {siblings.toReversed().map((...[each, index]) => (
-                  <option key={each.id} value={each.id}>
-                    {menuLabelOf({ take: each, takes: props.takes, index })}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
         )}
       </div>

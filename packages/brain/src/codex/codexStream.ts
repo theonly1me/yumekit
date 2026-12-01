@@ -7,14 +7,27 @@ const agentMessageSchema = z.looseObject({
   text: z.string(),
 });
 
-const toolCallSchema = z.looseObject({
-  type: z.literal("mcp_tool_call"),
-  id: z.string(),
-  tool: z.string(),
-  arguments: z.unknown(),
-  error: z.unknown(),
-  status: z.string(),
+const summarySchema = z.object({
+  type: z.literal("reasoning"),
+  text: z.string().trim().min(1),
 });
+
+const callSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("mcp_tool_call"),
+    id: z.string(),
+    tool: z.string(),
+    arguments: z.unknown(),
+    status: z.string(),
+    error: z.unknown(),
+  }),
+  z.object({
+    type: z.enum(["command_execution", "file_change", "web_search"]),
+    id: z.string(),
+    status: z.string().optional(),
+    exit_code: z.number().nullable().optional(),
+  }),
+]);
 
 const codexLineSchema = z.union([
   z.looseObject({ type: z.literal("thread.started"), thread_id: z.string() }),
@@ -44,30 +57,42 @@ function failureMessageOf(message: string | undefined): string {
 function itemEvents(options: {
   item: unknown;
   isCompleted: boolean;
+  seen: Set<string>;
 }): BrainEvent[] {
   const message = agentMessageSchema.safeParse(options.item);
   if (message.success && options.isCompleted) {
     return [{ type: "text", text: message.data.text, isPart: false }];
   }
-  const call = toolCallSchema.safeParse(options.item);
-  if (!call.success) return [];
-  if (!options.isCompleted) {
-    return [
-      {
-        type: "tool-started",
-        callId: call.data.id,
-        tool: call.data.tool,
-        input: call.data.arguments,
-      },
-    ];
+  const summary = summarySchema.safeParse(options.item);
+  if (summary.success && options.isCompleted) {
+    return [{ type: "reasoning-summary", text: summary.data.text }];
   }
-  const ok =
-    call.data.status === "completed" &&
-    (call.data.error === null || call.data.error === undefined);
-  return [{ type: "tool-finished", callId: call.data.id, ok }];
+  const parsed = callSchema.safeParse(options.item);
+  if (!parsed.success) return [];
+  const call = parsed.data;
+  const events: BrainEvent[] = [];
+  if (!options.seen.has(call.id)) {
+    options.seen.add(call.id);
+    events.push({
+      type: "tool-started",
+      callId: call.id,
+      tool: call.type === "mcp_tool_call" ? call.tool : call.type,
+      input: call.type === "mcp_tool_call" ? call.arguments : undefined,
+    });
+  }
+  if (options.isCompleted) {
+    const ok =
+      call.type === "mcp_tool_call"
+        ? call.status === "completed" &&
+          (call.error === null || call.error === undefined)
+        : call.status !== "failed" && (call.exit_code ?? 0) === 0;
+    events.push({ type: "tool-finished", callId: call.id, ok });
+  }
+  return events;
 }
 
 export function createCodexStreamParser(): StreamParser {
+  const seen = new Set<string>();
   return {
     readLine: (text) => {
       const parsed = codexLineSchema.safeParse(jsonLineOf(text));
@@ -83,6 +108,7 @@ export function createCodexStreamParser(): StreamParser {
           return {
             events: itemEvents({
               item: line.item,
+              seen,
               isCompleted: line.type === "item.completed",
             }),
           };

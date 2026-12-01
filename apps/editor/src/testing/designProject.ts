@@ -54,6 +54,12 @@ export async function checkDesign(options: {
       answers: Array.from({ length: count }, (...[, index]) => ({
         question: index + 1,
         answer: broken && index === 1 ? "no" : "yes",
+        ...(broken && index === 1
+          ? {
+              visible_conflict:
+                "Long sleeves cover the forearms. The reference has bare forearms.",
+            }
+          : {}),
         seen:
           broken && index === 1
             ? "The apron now has long sleeves"
@@ -122,7 +128,7 @@ export async function cutQuenchClip(engine: RunningEngine): Promise<void> {
       asset_id: "quench-clip",
       capability: "video",
       shot_id: "quench",
-      input: { duration_seconds: 4 },
+      input: { width_pixels: 320, height_pixels: 180, duration_seconds: 4 },
     },
   });
   await checkDesign({

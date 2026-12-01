@@ -23,6 +23,9 @@ export function talkingSecondsOf(seconds: number): number {
 
 export function useTalkingChoice(options: {
   servers: MediaServers | undefined;
+  clipCount: number;
+  pictureCount: number;
+  imageChoice: ModelChoice | undefined;
   kind: "image" | "video";
   seconds: number;
   pickedModel: ModelTarget | undefined;
@@ -74,8 +77,36 @@ export function useTalkingChoice(options: {
       values: { ...values, [change.name]: change.value },
     });
   };
-  const priceFor = (candidate: ModelChoice): Price =>
-    priceOf({ model: candidate.model, values: valuesOf(candidate) });
+  const priceFor = (candidate: ModelChoice): Price => {
+    const clips = priceOf({
+      model: candidate.model,
+      values: valuesOf(candidate),
+      clipCount: options.clipCount,
+    });
+    if (options.pictureCount === 0 || options.imageChoice === undefined)
+      return clips;
+    const model = options.imageChoice.model;
+    const pictures = priceOf({
+      model,
+      values: valuesFor({ model, previous: {}, preferredSeconds: 0 }),
+      clipCount: options.pictureCount,
+    });
+    if (clips.kind === "not-known" || pictures.kind === "not-known")
+      return { kind: "not-known" };
+    const usd =
+      (clips.kind === "free" ? 0 : clips.usd) +
+      (pictures.kind === "free" ? 0 : pictures.usd);
+    return usd === 0 ? { kind: "free" } : { kind: "about", usd };
+  };
 
-  return { talkingChoices, choice, values, choose, change, priceFor };
+  return {
+    pictureCount: options.pictureCount,
+    clipCount: options.clipCount,
+    talkingChoices,
+    choice,
+    values,
+    choose,
+    change,
+    priceFor,
+  };
 }

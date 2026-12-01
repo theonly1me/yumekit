@@ -1,9 +1,12 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   createEngineClient,
   type EngineClient,
 } from "./engine/engineClient.js";
 import type { Snapshot } from "./engine/snapshot.js";
+import type { SceneToShow } from "./export/useExportSheet.js";
+import { useChat } from "./chat/useChat.js";
+import { openRoundOf } from "./chat/questions/useQuestionCard.js";
 import { useProject } from "./engine/useProject.js";
 import { StartScreen } from "./home/StartScreen.js";
 import { useServerKind } from "./home/useServerKind.js";
@@ -25,7 +28,10 @@ function ProjectScreens(props: {
 }) {
   const { client, snapshot } = props;
   const { screen, go } = useScreen();
+  const [initialScene, setInitialScene] = useState<SceneToShow>();
+  const chat = useChat(client);
   useReadySignal({
+    questionId: openRoundOf(chat.entries)?.id,
     takes: snapshot.takes ?? [],
     chapters: chaptersOf(snapshot.bible.storyPlan),
     projectName: snapshot.project.name,
@@ -34,6 +40,8 @@ function ProjectScreens(props: {
     return (
       <Suspense fallback={<StateScreen state={{ kind: "loading" }} />}>
         <Editor
+          initialScene={initialScene}
+          chat={chat}
           client={client}
           snapshot={snapshot}
           projectFolder={props.projectFolder}
@@ -46,11 +54,13 @@ function ProjectScreens(props: {
   }
   return (
     <ProjectScreen
+      chat={chat}
       client={client}
       snapshot={snapshot}
       projectFolder={props.projectFolder}
       startFailure={props.firstRequestFailure}
-      onEditByHand={() => {
+      onEditByHand={(scene) => {
+        setInitialScene(scene);
         go("editor");
       }}
     />

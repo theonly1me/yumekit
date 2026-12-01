@@ -81,9 +81,25 @@ export async function runExportJob(options: {
   }
   const { width_pixels: width, height_pixels: height } = rendered.data;
   const renderFiles = rendered.data.files ?? [{ file: rendered.data.file }];
+  const selected =
+    job.platformIds.length === 0
+      ? renderFiles.filter((file) => file.platform_id === undefined)
+      : renderFiles.filter(
+          (file) =>
+            file.platform_id !== undefined &&
+            job.platformIds.includes(file.platform_id),
+        );
+  if (selected.length !== Math.max(1, job.platformIds.length))
+    return failedJob({
+      job,
+      failure: {
+        message:
+          "The rendered files do not match the selected platforms. Open Export again to read the current outputs.",
+      },
+    });
   const projectName = options.store.read().project.name;
   const files: ExportJob["files"] = [];
-  for (const renderFile of renderFiles) {
+  for (const renderFile of selected) {
     const placed = await placeExport({
       projectFolder: options.projectFolder,
       renderFile: renderFile.file,

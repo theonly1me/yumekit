@@ -79,6 +79,12 @@ export async function videoInputOf(options: {
         capability: request.capability,
       });
     }
+    if (request.capability === "talking-clip") {
+      const input = { ...request.input };
+      delete input["width_pixels"];
+      delete input["height_pixels"];
+      return { ok: true, value: input };
+    }
     return { ok: true, value: request.input };
   }
   const lastFrameFailure = await lastFrameFailureOf(options);

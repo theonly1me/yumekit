@@ -1,3 +1,4 @@
+import type { ExportJob } from "./exportJobs.js";
 import type { Output, Snapshot } from "../engine/snapshot.js";
 import { platformTabsOf } from "../platforms/platformTabFacts.js";
 import { soundRowsOf } from "../sound/soundRowFacts.js";
@@ -37,6 +38,15 @@ export function exportRowsOf(snapshot: Snapshot): ExportRow[] {
       timelineOf({ snapshot, outputId: tab.output.id }),
     ),
   }));
+}
+
+export function jobForRow(options: { row: ExportRow; jobs: ExportJob[] }) {
+  return options.jobs.find(
+    (job) =>
+      options.row.output.id === job.outputId &&
+      (options.row.platformId === undefined ||
+        job.platformIds.includes(options.row.platformId)),
+  );
 }
 
 export function outputIdsOf(rows: ExportRow[]): string[] {

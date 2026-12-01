@@ -34,7 +34,7 @@ function hintOf(options: {
   const verdicts = assetVerdictsOf(snapshot.takes);
   const take = waitingTakeOf({ takes: snapshot.takes, assetIds: waiting });
   if (take?.state === "ready") {
-    return `Take ${String(take.number)} with the picture waits for the person. End your turn now with one short line that take ${String(take.number)} is ready.`;
+    return `Take ${String(take.number)} with the picture waits for the person. End your turn now with one short line that the pictures are ready to review.`;
   }
   if (take?.state === "open") {
     return `Call ready_take for take ${String(take.number)}, then end your turn so the person can approve the pictures.`;

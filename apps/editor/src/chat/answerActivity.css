@@ -1,0 +1,43 @@
+.answer-activity,
+.turn-status {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.answer-activity summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.answer-activity section,
+.answer-activity > ol {
+  margin: 6px 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.answer-activity > ol {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+}
+
+.answer-activity > ol > li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.answer-activity code {
+  overflow-wrap: anywhere;
+}
+
+.answer-activity > ol > li p {
+  flex-basis: 100%;
+}
+
+.turn-status {
+  margin: 0 0 5px;
+}

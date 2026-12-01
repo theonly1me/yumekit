@@ -1,4 +1,4 @@
-import { platformCatalog } from "@yumekit/project/platforms";
+import { platformCatalog, sameAspectRatio } from "@yumekit/project/platforms";
 import type { Output, Snapshot } from "../engine/snapshot.js";
 import {
   mainSceneClipsOf,
@@ -20,6 +20,23 @@ export function outputsHoldingClip(options: {
   );
   const others = holders.filter((output) => output.id !== currentOutput.id);
   return [currentOutput, ...others];
+}
+
+export type ShapeOutputs = [Output, ...Output[]];
+
+export function groupOutputsByShape(
+  outputs: ShapeOutputs,
+): [ShapeOutputs, ...ShapeOutputs[]] {
+  const [first, ...others] = outputs;
+  const groups: [ShapeOutputs, ...ShapeOutputs[]] = [[first]];
+  for (const output of others) {
+    const group = groups.find(([target]) =>
+      sameAspectRatio({ first: target, second: output }),
+    );
+    if (group === undefined) groups.push([output]);
+    else group.push(output);
+  }
+  return groups;
 }
 
 export function sceneNumberOf(options: {

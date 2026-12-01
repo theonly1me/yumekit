@@ -64,7 +64,7 @@ describe("Make a clip", () => {
       {
         server: "Key test server",
         models: [
-          "Test video modelNot tested with yumekit yetAbout $0.20Needs a key",
+          "Test video modelNot tested with yumekit yetAbout $0.40Needs a key",
         ],
       },
     ]);
@@ -88,15 +88,15 @@ describe("Make a clip", () => {
       .locator(".model", { hasText: "Test video model" })
       .locator(".model-price");
 
-    await expect.poll(() => price.textContent()).toBe("About $0.20");
+    await expect.poll(() => price.textContent()).toBe("About $0.40");
     await page.getByRole("button", { name: "720p" }).click();
-    await expect.poll(() => price.textContent()).toBe("About $0.50");
-    expect(await listedPrice.textContent()).toBe("About $0.50");
+    await expect.poll(() => price.textContent()).toBe("About $1.00");
+    expect(await listedPrice.textContent()).toBe("About $1.00");
     await page.getByLabel(/^Length,/).fill("6");
-    await expect.poll(() => price.textContent()).toBe("About $1.50");
-    expect(await listedPrice.textContent()).toBe("About $1.50");
+    await expect.poll(() => price.textContent()).toBe("About $3.00");
+    expect(await listedPrice.textContent()).toBe("About $3.00");
     await page.getByRole("button", { name: "480p" }).click();
-    await expect.poll(() => price.textContent()).toBe("About $0.60");
+    await expect.poll(() => price.textContent()).toBe("About $1.20");
     await page.getByLabel("Test clip").check();
     await expect.poll(() => price.textContent()).toBe("Free");
     await editor.close();
@@ -153,10 +153,12 @@ describe("Make a clip", () => {
       ),
     );
     expect(sent.at(-1)).toContain(
-      '2. place_video {"output_id":"wide","asset_id":"clip-first","replace_clip_id":"first","remove_person_work":true}',
+      '3. place_video {"output_id":"wide","asset_id":"clip-first","replace_clip_id":"first","remove_person_work":true,"keep_clip_id":true}',
     );
     for (const outputId of ["wide", "tall"]) {
       const clips = await sceneClipsOf({ engine: runningEngine(), outputId });
+      const placed =
+        outputId === "wide" ? "video-clip-first" : "video-clip-2-first";
       expect(
         clips.map(({ id, sceneId, startFrame }) => ({
           id,
@@ -164,7 +166,7 @@ describe("Make a clip", () => {
           startFrame,
         })),
       ).toEqual([
-        { id: "video-clip-first", sceneId: "video-clip-first", startFrame: 0 },
+        { id: "first", sceneId: placed, startFrame: 0 },
         { id: "second", sceneId: "second", startFrame: 30 },
       ]);
     }

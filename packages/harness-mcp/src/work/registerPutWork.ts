@@ -80,7 +80,11 @@ async function putWork(options: {
   const assetInUse = removedAssetInUse({ input, snapshot });
   if (assetInUse !== undefined) return failureResult(assetInUse);
   const { edits, timelines } = editsOf({ input, snapshot });
-  const shown = shownClipsFailureOf({ snapshot, edits });
+  const shown = await shownClipsFailureOf({
+    snapshot,
+    edits,
+    folder: context.store.folder,
+  });
   if (shown !== undefined) return failureResult(shown);
   if (edits.length === 0) {
     return failureResult({

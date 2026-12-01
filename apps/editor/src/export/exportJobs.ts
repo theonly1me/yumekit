@@ -39,6 +39,7 @@ export type ExportScale = (typeof exportScales)[number]["scale"];
 export interface ExportJob {
   callId: string;
   outputId: string;
+  platformIds: string[];
   scale: ExportScale;
   fileSize: FileSizeChoice;
   state: JobState;

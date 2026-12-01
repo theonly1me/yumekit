@@ -21,10 +21,10 @@ const questionInput = z.object({
     .describe("The question in one short plain sentence."),
   options: z
     .array(z.string().trim().min(1).max(80))
-    .min(2)
     .max(6)
+    .default([])
     .describe(
-      "2 to 6 short answers to pick from, a few words each. The person can always give their own words instead.",
+      "Omit options for a written answer. Give up to six suggested answers.",
     ),
   multiple: z
     .boolean()
@@ -65,7 +65,7 @@ export function registerAskPerson(
   context.tools.add({
     name: "ask_person",
     description:
-      "Ask the person multiple-choice questions in one round. The editor shows the round as one card above the chat box: one question at a time, the options as chips, a line for the person's own words, Back, and Next. Ask when the request leaves open a choice that changes the film, such as the story, the characters, the length, or the look. Ask 3 to 6 short questions in a round, each with 2 to 6 short options. After this call, end your turn at once: the answers come as the next request. You may ask another round after you discuss the answers.",
+      "Use ask_person whenever you need an answer from the person in chat. Ask only the questions you need. Omit options for a written answer. Include options when the person has a choice. After this call, end your turn and wait for the answers.",
     inputSchema: {
       questions: z
         .array(questionInput)
@@ -80,7 +80,7 @@ export function registerAskPerson(
         id: question.id,
         text: question.text,
         options: question.options,
-        multiple: question.multiple ?? false,
+        multiple: question.options.length > 0 && question.multiple === true,
       }));
       const repeated = repeatFailureOf(questions);
       if (repeated !== undefined) return failureResult(repeated);

@@ -33,7 +33,14 @@ export function RowMedia(props: {
     takeId: props.takeId,
   });
   const caption = captionOf(shown);
-  if (kind === "story") return <StoryText snapshot={props.snapshot} />;
+  if (kind === "story") {
+    const latest = props.snapshot.takes?.findLast(
+      (take) => take.step === "story",
+    );
+    return latest?.id === props.takeId ? (
+      <StoryText snapshot={props.snapshot} />
+    ) : undefined;
+  }
   if (kind === "picture") {
     return (
       <div className="row-picture">

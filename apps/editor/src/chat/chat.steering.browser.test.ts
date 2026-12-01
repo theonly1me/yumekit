@@ -82,7 +82,7 @@ describe("a message to the AI while it works", () => {
       .poll(() => chat.entryTexts(2))
       .toEqual([
         `You\n${direction}\nRead by the AI`,
-        "AI\nThe title now says Hello.",
+        "AI\nThe title now says Hello.\nActivity",
       ]);
     expect(await requestTextsSent(runningEngine())).toEqual([
       "Make three more scenes.",

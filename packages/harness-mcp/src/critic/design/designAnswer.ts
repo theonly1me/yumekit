@@ -1,37 +1,11 @@
-import { designAnswers } from "@yumekit/project";
 import { z } from "zod";
-import { idInput } from "../../inputs.js";
+import { designFrameInput } from "./designFrameInput.js";
 import {
   designBracketSeconds,
   designFrameSeconds,
   framesOf,
   type DesignJob,
 } from "./designJob.js";
-
-export const designFrameInput = z.strictObject({
-  cast_id: idInput("The person of the design check."),
-  asset_id: idInput("The picture of this answer.")
-    .optional()
-    .describe("The picture of this answer, for a picture or a sheet."),
-  seconds: z
-    .number()
-    .min(0)
-    .optional()
-    .describe("The time of the frame, for a clip."),
-  answers: z
-    .array(
-      z.strictObject({
-        question: z.int().min(1).describe("The number of the question."),
-        answer: z.enum(designAnswers),
-        seen: z
-          .string()
-          .trim()
-          .min(1)
-          .describe("What you saw in the crop, in plain words."),
-      }),
-    )
-    .describe("One answer for each question of this person."),
-});
 
 export const designInput = z
   .array(designFrameInput)

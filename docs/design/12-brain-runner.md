@@ -126,6 +126,8 @@ A later request is `codex exec resume <thread id>` with the same `-c` values. `r
 | `--ignore-user-config` alone still loads the MCP servers of apps and plugins                      | Pass the two `--disable` flags              |
 | There is no flag that removes the file edit tool. The read-only sandbox refuses each write        | Always pass the sandbox                     |
 
+The runner requests the automatic reasoning summary. Activity shows the published summary and records command, file change, and web search status.
+
 With `--ignore-user-config`, Codex uses its own default model. The adapter passes a model and an effort only when the person chose them in Settings (document 20, C57). See "Details of the brain runner", item 2.
 
 ### Cursor
@@ -172,7 +174,7 @@ cursor-agent -p
 | `thinking` events come between the texts                                                                                    | No event                                                            |
 | A yumekit call is a `tool_call` event with `tool_call.mcpToolCall`. Its `args` has `providerIdentifier`, `toolName`, `args` | `tool-started` and `tool-finished`, only for the provider `yumekit` |
 | The `completed` event has `result.success` with `isError`, or `result.rejected`                                             | `ok` is true only for `success` with `isError: false`               |
-| Other kinds, such as `getMcpToolsToolCall`, `shellToolCall`, and `readToolCall`, also come as `tool_call`                   | No event                                                            |
+| Other kinds, such as `getMcpToolsToolCall`, `shellToolCall`, and `readToolCall`, also come as `tool_call`                   | Show the tool name and status in Activity                           |
 | `call_id` can hold a line break                                                                                             | Use it as it is                                                     |
 | The last event is `result` with `is_error` and `usage`. It has no cost                                                      | `done` with no `costUsd`, or `failed`                               |
 | `SIGINT` gives exit code 130 and no `result` event                                                                          | `stopped`, when the adapter sent the signal                         |
@@ -237,7 +239,7 @@ The engine holds the chat of a project: the entries, the session id, and the req
 
 A `request` and a `steering` entry can also have `files` and `roundId` (document 21, T4 and T5).
 
-- `steps` of an answer is the list of tool calls of the request, each with the tool name and `running`, `done`, or `failed`. The Making screen and the chat read it.
+- `steps` of an answer is the list of tool calls of the request, each with the tool name and `running`, `done`, or `failed`. The Making screen and the chat read it. Chat keeps tool activity in a closed disclosure after the turn ends. Each call shows its name and outcome. New answers record the length of the public progress text before a tool call. The editor folds that text into Activity and keeps the closing answer visible. The optional `summaries` field holds reasoning summaries that the program publishes for display. The final answer and requests for input stay visible.
 - A request by the AI gives one `change` entry for the whole request, when it changed the project. `undoSteps` is the count of undo steps that it made. `summary` is the first sentence of the answer, cut at 140 characters. An empty answer gives "The AI changed the project."
 - A tool call by the person through `/api/tools/<name>` gives one `change` entry with one undo step. `@yumekit/brain` has a table with a plain sentence for each tool, for example "You changed the text of a scene." for `put_scene`.
 - An `undo` call, by anyone, lowers the count of the last change that is not undone. At zero, the entry is `undone`. A `redo` call does the reverse.
@@ -403,7 +405,7 @@ The deny list has a rule for each file and folder of L5. The hooks have one more
 
 - Codex names its matching mode in its documents: `approvals_reviewer = "auto_review"` with `approval_policy = "on-request"` and the `workspace-write` sandbox. A reviewer agent decides each approval. `codex exec --help` of 0.163.0 has `--approve-for-me` for the same review. Codex has no permission prompt tool, so a question never reaches the person.
 - Cursor names `--auto-review` in the help of 2026.11.22: "a server classifier auto-runs safe tool calls and prompts for the rest". Its documents say that print mode "follows the same approval rules as an interactive session, but it can't stop to ask you."
-- So with Codex and with Cursor, both choices give the locked run of WP26 and WP35 (L8). Settings says: "Codex cannot send its questions to yumekit, so with Codex the lead uses only yumekit's tools."
+- So with Codex and with Cursor, both choices give the locked run of WP26 and WP35 (L8). These programs can ask film questions in chat through `ask_person`. Claude Code can also ask permission to use tools on the computer.
 
 ### The instructions of the lead
 

@@ -1,5 +1,9 @@
+import {
+  generatedClipShapeFailure,
+  type Asset,
+  type JsonObject,
+} from "@yumekit/project";
 import { join, relative, sep } from "node:path";
-import type { Asset, JsonObject } from "@yumekit/project";
 
 type JsonValue = JsonObject[string];
 
@@ -64,6 +68,7 @@ export function findReusableAsset(options: {
   input: JsonObject;
 }): Asset | undefined {
   const inputKey = stableJson(options.input);
+  const { width_pixels: width, height_pixels: height } = options.input;
   return options.assets.find(
     (asset) =>
       asset.source.kind === "tool" &&
@@ -71,6 +76,14 @@ export function findReusableAsset(options: {
         asset.source.server === options.server) &&
       (options.model === undefined || asset.source.model === options.model) &&
       asset.source.tool === options.tool &&
-      stableJson(asset.source.input) === inputKey,
+      stableJson(asset.source.input) === inputKey &&
+      ((options.tool !== "generate_video" &&
+        options.tool !== "generate_talking_clip") ||
+        typeof width !== "number" ||
+        typeof height !== "number" ||
+        generatedClipShapeFailure({
+          asset,
+          target: { widthPixels: width, heightPixels: height },
+        }) === undefined),
   );
 }

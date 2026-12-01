@@ -24,14 +24,18 @@ function registerSetTimeline(context: HarnessContext): void {
       tracks: z.array(wireTrack).describe("All tracks, back to front."),
       remove_person_work: removePersonWorkInput,
     },
-    run: ({ input: { output_id, tracks, remove_person_work } }) => {
+    run: async ({ input: { output_id, tracks, remove_person_work } }) => {
       const snapshot = context.store.read();
       const timeline = timelineEditOf({
         snapshot,
         outputId: output_id,
         tracks,
       });
-      const shown = shownClipsFailureOf({ snapshot, edits: [timeline.edit] });
+      const shown = await shownClipsFailureOf({
+        snapshot,
+        edits: [timeline.edit],
+        folder: context.store.folder,
+      });
       if (shown !== undefined) return failureResult(shown);
       return withCardLines({
         result: applyEditsResult({

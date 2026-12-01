@@ -1,6 +1,6 @@
 export const clipListItems = [
   "Story: does the planned action happen and complete? When? Does each end entry hold?",
-  "Objects: each object keeps its place, its side, and its count. Count what the facts count. Does anything appear from nothing or leave for no reason?",
+  "Objects: each object keeps its place, its side, and its count. Count what the shot should show. Does anything appear from nothing or leave for no reason?",
   "Bodies: count bodies, heads, arms, hands. Do two bodies fuse, even for a few frames? Does each figure keep its height against the hero and its feet for the whole clip?",
   "Anatomy: each arm joins its own shoulder and ends in the hand of that side, elbows and wrists bend the way a body bends, and no limb passes through another limb or the body.",
   "Hands and grip: five fingers with a natural shape. Does the grip stay in the planned hand? Does a hand pass through the prop?",

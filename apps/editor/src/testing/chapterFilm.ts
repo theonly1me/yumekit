@@ -50,7 +50,12 @@ async function makeShot(options: { engine: RunningEngine; shotId: string }) {
       shot_id: shotId,
       first_frame_asset_id: `${shotId}-start`,
       person_chose_this_picture: "I chose this picture.",
-      input: { prompt: `Shot ${shotId}`, duration_seconds: 2 },
+      input: {
+        width_pixels: 320,
+        height_pixels: 180,
+        prompt: `Shot ${shotId}`,
+        duration_seconds: 2,
+      },
     },
   });
   await engine.callTool({

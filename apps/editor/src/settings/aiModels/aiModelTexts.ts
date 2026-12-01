@@ -19,7 +19,8 @@ const effortLabels: Record<string, string> = {
   medium: "Medium",
   high: "High",
   xhigh: "Extra high",
-  max: "Max: slowest and most careful",
+  max: "Max",
+  ultra: "Ultra",
 };
 
 export function effortLabelOf(effort: string): string {
@@ -34,5 +35,5 @@ export function choicesHelpOf(options: {
   const effort = options.hasEfforts
     ? " Effort is how long the AI thinks before it acts. More effort is slower and uses more of your plan."
     : ` ${programName} has no effort setting.`;
-  return `The model is the AI brain that ${programName} uses. Leave it empty, and ${programName} picks its own.${effort} A change applies to the next request.`;
+  return `${programName === "Codex" ? "Codex uses its built-in default unless you choose a model here." : `Choose a model or use the ${programName} default.`}${effort} A change applies to the next request.`;
 }

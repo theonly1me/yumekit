@@ -88,6 +88,13 @@ describe("the person sends a take", { timeout: 60_000 }, () => {
 
     const sent = await harness.sendTake({ takeId: "take-1", notes: [] });
 
+    const work = await harness.call({ name: "get_work" });
+    for (const text of [sent.ok && sent.value.details, work.text]) {
+      expect(text).toContain(
+        "Use the approved start and end pictures at their current size.",
+      );
+      expect(text).toContain("Request the output dimensions for the video.");
+    }
     const [take] = harness.store.read().takes;
     expect(take?.items.map((item) => [item.id, item.approved])).toEqual(
       expect.arrayContaining([

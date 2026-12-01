@@ -33,7 +33,7 @@ describe("BeatAPI video tasks", () => {
   ])("uploads pictures and waits for the MP4 from $model", async (test) => {
     const routed = test.usesFrames;
     const endpoint = routed ? gateway + "/custom-beat-api" : api;
-    let uploads = 0;
+    const uploads: string[] = [];
     let polls = 0;
     const server = await connectTestServer({
       key: testKey,
@@ -46,14 +46,11 @@ describe("BeatAPI video tasks", () => {
       respond: async (request) => {
         if (request.url === output) return new Response(mp4Header);
         if (request.url === `${endpoint}/v1/files`) {
-          expect(request.headers.get("content-type")).toBe("image/png");
-          expect(request.headers.get("content-length")).toBe(
-            String(png.length),
+          uploads.push(
+            Buffer.from(await request.arrayBuffer()).toString("latin1"),
           );
-          expect(Buffer.from(await request.arrayBuffer())).toEqual(png);
-          uploads += 1;
           return Response.json({
-            data: { url: `${fileBase}/inputs/${String(uploads)}.png` },
+            data: { url: `${fileBase}/inputs/${String(uploads.length)}.png` },
           });
         }
         if (request.url === `${endpoint}/v1/videos/tasks`) {
@@ -108,6 +105,14 @@ describe("BeatAPI video tasks", () => {
       with_audio: false,
       ...media,
     });
+
+    expect(uploads).toHaveLength(pictures.length);
+    for (const upload of uploads) {
+      expect(upload).toContain('name="file"; filename="image.png"\r\n');
+      expect(upload).toContain(
+        `Content-Type: image/png\r\n\r\n${png.toString("latin1")}\r\n--`,
+      );
+    }
 
     const creates = server.requests.filter(
       (request) => request.url === `${endpoint}/v1/videos/tasks`,

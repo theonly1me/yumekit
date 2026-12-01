@@ -3,6 +3,8 @@ import type { HarnessFailure } from "../results.js";
 
 function hintOf(failure: RenderFailure): string {
   switch (failure.kind) {
+    case "video-aspect-ratio-mismatch":
+      return failure.hint;
     case "output-not-found":
       return "Use one of the output ids that the message lists. add_platform names a new output by its shape, for example wide, tall, or square.";
     case "frame-out-of-range":

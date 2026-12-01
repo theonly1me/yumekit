@@ -24,6 +24,9 @@
 }
 
 .work-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 14px clamp(16px, 3vw, 40px) 0;
 }
 

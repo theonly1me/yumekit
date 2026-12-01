@@ -26,12 +26,29 @@ function fieldsOf(text: string): Record<string, unknown> | undefined {
   }
 }
 
-export async function changeSettingsFile<Value>(options: {
+interface SettingsChange<Value> {
   change: (fields: Record<string, unknown>) => {
     fields: Record<string, unknown>;
     value: Value;
   };
-}): Promise<Outcome<Value, AgentSettingFailure>> {
+}
+
+let lastWrite: Promise<unknown> = Promise.resolve();
+
+export function changeSettingsFile<Value>(
+  options: SettingsChange<Value>,
+): Promise<Outcome<Value, AgentSettingFailure>> {
+  const write = lastWrite.then(
+    () => writeSettings(options),
+    () => writeSettings(options),
+  );
+  lastWrite = write;
+  return write;
+}
+
+async function writeSettings<Value>(
+  options: SettingsChange<Value>,
+): Promise<Outcome<Value, AgentSettingFailure>> {
   const file = settingsFilePath();
   const read = await readOptionalFile(file);
   if (!read.ok) return { ok: false, failure: notValid(file) };

@@ -81,8 +81,10 @@ describe("a clip whose design breaks partway", () => {
       assetId: "strike-clip",
       cleanUntilSeconds: 1.75,
       breaks: [
-        expect.stringContaining("SMITH at 2s: A long leather apron"),
-        expect.stringContaining("SMITH at 3.88s: A long leather apron"),
+        expect.stringContaining("SMITH at 2s: Long sleeves cover the forearms"),
+        expect.stringContaining(
+          "SMITH at 3.88s: Long sleeves cover the forearms",
+        ),
       ],
     });
     expect(whole.data).toMatchObject({ kind: "design-break-in-range" });

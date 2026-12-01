@@ -173,10 +173,10 @@ A take is one round of the lead's work for one chapter and one step (document 21
 
 ### Helpers
 
-| Tool         | Input                               | Result                                                                                               |
-| ------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ask_helper` | `brief`, `scene_ids?`, `asset_ids?` | The text of a helper agent and the list of the scenes and assets that it changed (document 19, K10)  |
-| `ask_person` | `questions` (1 to 20)               | A round of multiple-choice questions on a card in the chat. The lead ends its turn (document 21, T4) |
+| Tool         | Input                               | Result                                                                                                             |
+| ------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ask_helper` | `brief`, `scene_ids?`, `asset_ids?` | The text of a helper agent and the list of the scenes and assets that it changed (document 19, K10)                |
+| `ask_person` | `questions` (1 to 20)               | Questions with written answers or optional choices on a card in the chat. The lead ends its turn (document 21, T4) |
 
 `ask_helper` works only through the engine, inside a chat request of the person. In each other session it fails with `no-helper`. `ask_person` works the same way, and fails with `no-chat-request` (document 21, "Details of WP81").
 

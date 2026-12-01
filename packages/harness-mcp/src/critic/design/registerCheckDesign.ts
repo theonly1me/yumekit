@@ -22,7 +22,11 @@ function briefOf(options: { context: HarnessContext; entry: LeadDesignJob }) {
       value: [
         {
           type: "text",
-          text: [`## "${asset.id}" of shot "${shot.id}"`, ...lines].join("\n"),
+          text: [
+            `## "${asset.id}" of shot "${shot.id}"`,
+            `Planned framing: ${shot.camera.size}, ${shot.camera.angle}. Action: ${shot.action}`,
+            ...lines,
+          ].join("\n"),
         },
       ],
     }),

@@ -31,7 +31,11 @@ export function ChangeLine(props: {
   const canUndo = !change.undone && change.undoSteps > 0;
   return (
     <li className="entry change" data-undone={change.undone}>
-      <p>{change.summary}</p>
+      <p>
+        {change.summary
+          .replace(/^You approved take \d+ of the /, "You approved the ")
+          .replace(/^You sent take \d+ of the /, "You sent feedback on the ")}
+      </p>
       {change.undone ? (
         <span className="fact">Undone</span>
       ) : canUndo ? (

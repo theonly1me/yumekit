@@ -9,6 +9,7 @@ import {
   type ReviewCounts,
   type Take,
 } from "@yumekit/project";
+import { approvedPictureUse } from "./registerSetApprovePicturesFirst.js";
 import { pickLinesOf } from "./personPicks.js";
 import { approvedIdsOf, reviewLinesOf, takeNameOf } from "./takeNoteText.js";
 
@@ -31,7 +32,7 @@ function nextStepOf(options: {
     case "story":
       return "Go on to the next step now: write the story plan with set_story_plan if the film has none, then make the pictures of the first chapter in a take of pictures.";
     case "pictures":
-      return `Go on to the next step now: open a take of clips for ${chapter}, make its clips from the approved start pictures and its music, then call ready_take.`;
+      return `Go on to the next step now: open a take of clips for ${chapter}, make its clips from the approved start pictures and its music, then call ready_take. ${approvedPictureUse}`;
     case "clips":
       return `Go on to the next step now: place the clips and the music of ${chapter}, open a take of the cut, render it with render_video and chapter_id "${take.chapterId ?? ""}", then call ready_take.`;
     case "cut": {

@@ -33,7 +33,7 @@ export async function requestJson<Value>(options: {
   connection: Connection;
   path: string;
   schema: z.ZodType<Value>;
-  body?: string | Uint8Array<ArrayBuffer>;
+  body?: string | FormData;
   headers?: Record<string, string>;
 }): Promise<Outcome<Value, ApiFailure>> {
   const { connection, path, schema, body, headers } = options;

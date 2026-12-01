@@ -4,10 +4,10 @@ import { brainInstructions } from "./index.js";
 describe("the instructions for the work with the person", () => {
   it("ask in rounds of a few short questions before a choice that changes the video, then end the turn", () => {
     expect(brainInstructions).toContain(
-      "43. When a request leaves open a choice that changes the video, such as the length, the story, the characters, or the look, ask with ask_person before you make anything, and end your turn.",
+      "Use ask_person whenever you need an answer from the person in chat.",
     );
     expect(brainInstructions).toContain(
-      "Ask 3 to 6 short questions in a round, each with a few short options; the person can always answer in their own words.",
+      "Omit options for a written answer. Give up to six suggestions when they help.",
     );
     expect(brainInstructions).toContain(
       "ask again only when a choice is still open",

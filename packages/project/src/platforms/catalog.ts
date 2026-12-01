@@ -1,3 +1,5 @@
+export { generatedClipShapeFailure, sameAspectRatio } from "./videoShape.js";
+
 export const platformIds = [
   "youtube",
   "youtube-shorts",

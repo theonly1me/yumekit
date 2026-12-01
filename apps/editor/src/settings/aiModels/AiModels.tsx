@@ -1,4 +1,3 @@
-import { useId } from "react";
 import type { EngineClient } from "../../engine/engineClient.js";
 import type { AiRole } from "./aiModelRequests.js";
 import { choicesHelpOf } from "./aiModelTexts.js";
@@ -12,7 +11,6 @@ export function AiModels(props: {
   roles: readonly AiRole[];
 }) {
   const { state, save } = useAiModels(props.client);
-  const modelListId = useId();
   if (state.kind === "failed") {
     return <p className="fact">{state.message}</p>;
   }
@@ -26,7 +24,7 @@ export function AiModels(props: {
     <div className="ai-models">
       {isLeadShown ? (
         <>
-          <h4>How {agent.name} thinks</h4>
+          <h4>{agent.name} model and effort</h4>
           <p className="fact">
             {choicesHelpOf({
               programName: agent.name,
@@ -35,11 +33,6 @@ export function AiModels(props: {
           </p>
         </>
       ) : undefined}
-      <datalist id={modelListId}>
-        {agent.models.map((model) => (
-          <option key={model} value={model} />
-        ))}
-      </datalist>
       <ul
         className="setting-rows"
         aria-label={
@@ -53,7 +46,6 @@ export function AiModels(props: {
             key={`${agent.id}-${role}`}
             agent={agent}
             role={role}
-            modelListId={modelListId}
             onSave={save}
           />
         ))}

@@ -1,6 +1,10 @@
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { closeBrowser, openEditor } from "../testing/editorPage.js";
+import {
+  closeBrowser,
+  openEditor,
+  openProject,
+} from "../testing/editorPage.js";
 import { buildRenderProject, probeVideo } from "../testing/renderProject.js";
 import { runEngine, type RunningEngine } from "../testing/runEngine.js";
 
@@ -11,8 +15,13 @@ function runningEngine(): RunningEngine {
   return engine;
 }
 
-async function openExportSheet(outputLabel: "Wide" | "Tall") {
-  const editor = await openEditor(runningEngine().url);
+async function openExportSheet(options: {
+  outputLabel: "Wide" | "Tall";
+  fromProject?: boolean;
+}) {
+  const { outputLabel } = options;
+  const open = options.fromProject === true ? openProject : openEditor;
+  const editor = await open(runningEngine().url);
   const { page } = editor;
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const sheet = page.getByRole("dialog");
@@ -38,7 +47,9 @@ afterAll(async () => {
 
 describe("export from the editor", () => {
   it("shows the progress of an export and ends with a file that ffprobe reads", async () => {
-    const { page, sheet, close } = await openExportSheet("Wide");
+    const { page, sheet, close } = await openExportSheet({
+      outputLabel: "Wide",
+    });
     await page.evaluate(() => {
       const seen = new Set<string>();
       new MutationObserver(() => {
@@ -99,45 +110,53 @@ describe("export from the editor", () => {
     await close();
   });
 
-  it("shows a failed export in plain words and opens the scene where it failed", async () => {
-    const { page, sheet, scrubberFrame, close } = await openExportSheet("Tall");
+  it.each([false, true])(
+    "opens the failed scene and frame from the export sheet (from project: %s)",
+    async (fromProject) => {
+      const { page, sheet, scrubberFrame, close } = await openExportSheet({
+        outputLabel: "Tall",
+        fromProject,
+      });
 
-    await sheet.getByRole("button", { name: "Export 1 video" }).click();
+      await sheet.getByRole("button", { name: "Export 1 video" }).click();
 
-    const failure = sheet.getByRole("alert");
-    await expect.poll(() => failure.count(), { timeout: 60_000 }).toBe(1);
-    const message = (await failure.textContent()) ?? "";
-    expect(message).toContain("This scene breaks on purpose.");
-    expect(await sheet.getByText("Did not export").count()).toBe(1);
-    expect(
-      await sheet
-        .getByText(
-          "Ask your agent to correct the scene Broken, or change it in the Scene tab.",
+      const failure = sheet.getByRole("alert");
+      await expect.poll(() => failure.count(), { timeout: 60_000 }).toBe(1);
+      const message = (await failure.textContent()) ?? "";
+      expect(message).toContain("This scene breaks on purpose.");
+      expect(await sheet.getByText("Did not export").count()).toBe(1);
+      expect(
+        await sheet
+          .getByText(
+            "Ask your agent to correct the scene Broken, or change it in the Scene tab.",
+          )
+          .count(),
+      ).toBe(1);
+      expect(await sheet.getByText(/get_scene|put_scene/).count()).toBe(0);
+      const failedFrame = Number(/at frame (\d+)/.exec(message)?.[1]);
+
+      await sheet.getByRole("button", { name: "Open this scene" }).click();
+
+      expect(await page.getByRole("dialog").count()).toBe(0);
+      await expect
+        .poll(() =>
+          page.getByLabel("Name of the scene", { exact: true }).inputValue(),
         )
-        .count(),
-    ).toBe(1);
-    expect(await sheet.getByText(/get_scene|put_scene/).count()).toBe(0);
-    const failedFrame = Number(/at frame (\d+)/.exec(message)?.[1]);
-
-    await sheet.getByRole("button", { name: "Open this scene" }).click();
-
-    expect(await page.getByRole("dialog").count()).toBe(0);
-    await expect
-      .poll(() =>
-        page.getByLabel("Name of the scene", { exact: true }).inputValue(),
-      )
-      .toBe("Broken");
-    expect(
-      await page
-        .getByRole("tab", { name: /^Tall/ })
-        .getAttribute("aria-selected"),
-    ).toBe("true");
-    expect(await scrubberFrame()).toBe(failedFrame);
-    await close();
-  });
+        .toBe("Broken");
+      expect(
+        await page
+          .getByRole("tab", { name: /^Tall/ })
+          .getAttribute("aria-selected"),
+      ).toBe("true");
+      expect(await scrubberFrame()).toBe(failedFrame);
+      await close();
+    },
+  );
 
   it("keeps an export running after the sheet closes, and shows it again when the sheet opens", async () => {
-    const { page, sheet, close } = await openExportSheet("Wide");
+    const { page, sheet, close } = await openExportSheet({
+      outputLabel: "Wide",
+    });
     await sheet.getByRole("button", { name: "Export 1 video" }).click();
 
     await page.getByRole("button", { name: "Close" }).click();

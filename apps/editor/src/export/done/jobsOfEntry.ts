@@ -94,6 +94,7 @@ export function jobsOfEntry(options: {
   return entry.jobs.map((job) => ({
     callId: job.callId,
     outputId: job.outputId,
+    platformIds: job.platformIds,
     scale: entry.scale,
     fileSize: fileSizeOf(entry),
     state: stateOf({

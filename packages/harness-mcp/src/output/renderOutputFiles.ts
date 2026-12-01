@@ -1,4 +1,3 @@
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { ProjectSnapshot } from "@yumekit/project";
 import {
@@ -37,7 +36,6 @@ export async function renderOutputFiles(
       ? {}
       : { suffix: smallerFileSuffixOf(request.smallerFile.largestMegabytes) }),
   });
-  await rm(first.file, { force: true });
   const rendered = await renderVideo({ ...request, destination: first.file });
   if (!rendered.ok) return rendered;
   const video = rendered.value;

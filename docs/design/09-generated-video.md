@@ -93,7 +93,9 @@ A scene must not use a `<video>` element. `checkSceneCode` returns `scene-compil
 | `video-clip` | One video asset that fills the picture, with an optional caption line at the top | `assetId`, `fit`, `focus`, `startSeconds`, `caption` |
 
 - At scene frame `f`, the scene shows asset frame `f + round(startSeconds * framesPerSecond)`.
-- A wide clip in a tall output is cut with `cover` around `focus`. The agent sets `focus` to the subject.
+- Each full-frame generated video must match its output aspect ratio. An imported video can use `fit` and `focus` for its framing.
+- For a generated shot, the harness uses the output dimensions when the project has one aspect ratio. If the lead supplies one dimension, the harness calculates the other from that ratio. With several shapes, the request specifies both dimensions. An explicit size must match a project aspect ratio.
+- The harness measures the returned video. A wrong-shape attempt counts toward the project limits. The lead [remakes the shot for its output](../../skills/yumekit/references/output-shape.md) before placement or export.
 - `caption` is at the top of the picture, in the same place and style as the caption of `image-pan`. So it does not cover the captions of `caption-words`.
 - When the asset is missing or is not a video, the scene draws the placeholder color (rule 5 of document 08).
 - The scene has no motion of its own. The clip is the motion.
@@ -150,7 +152,7 @@ The row in document 06 becomes:
 
 Rules for a video server, in addition to the rules of document 06:
 
-1. The server selects the nearest shape and size that the model supports. It reports the real size and the real length in the result.
+1. Request the output aspect ratio. The model can choose a supported resolution at that ratio. The harness measures the video and rejects a different shape.
 2. The server rejects a `duration_seconds` that the model does not support, before any request. The message gives the supported range.
 3. The server writes an MP4 file. If the model returns another container, the server does not convert it. It returns the file as it is, and `probeMedia` decides if yumekit can read it.
 4. `with_audio` is true by default.

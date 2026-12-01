@@ -1,4 +1,3 @@
-import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
@@ -47,10 +46,6 @@ export async function renderChapter(options: {
   }
   const file = chapterFileOf({ chapterId, outputId });
   const destination = join(context.store.folder, file);
-  await mkdir(join(context.store.folder, "renders", "chapters"), {
-    recursive: true,
-  });
-  await rm(destination, { force: true });
   const rendered = await renderVideo({
     folder: context.store.folder,
     outputId,

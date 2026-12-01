@@ -26,15 +26,26 @@ export function filmOutputIdsOf(snapshot: ProjectSnapshot): string[] {
 export function exportJobsOf(options: {
   snapshot: ProjectSnapshot;
   outputIds: readonly string[];
+  platformIds?: readonly string[] | undefined;
 }): ExportJob[] {
   const { snapshot } = options;
   return snapshot.project.outputs
     .filter((output) => options.outputIds.includes(output.id))
-    .map((output) => ({
-      callId: randomUUID(),
-      outputId: output.id,
-      platformIds: inCatalogOrder(output.platforms ?? []),
-      state: "waiting",
-      files: [],
-    }));
+    .flatMap((output): ExportJob[] => {
+      const platforms = inCatalogOrder(output.platforms ?? []);
+      const selected = platforms.filter(
+        (id) =>
+          options.platformIds === undefined || options.platformIds.includes(id),
+      );
+      if (platforms.length > 0 && selected.length === 0) return [];
+      return [
+        {
+          callId: randomUUID(),
+          outputId: output.id,
+          platformIds: selected,
+          state: "waiting",
+          files: [],
+        },
+      ];
+    });
 }

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { counterCode } from "../testing/counterProject.js";
@@ -105,5 +105,32 @@ describe("export for each platform", () => {
     });
     expect(await sheet.getByText("Your videos are ready").count()).toBe(1);
     await editor.close();
+  });
+  it("exports only the checked platform when another platform shares its output", async () => {
+    const { page, close } = await openEditor(runningEngine().url);
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByRole("checkbox", { name: /^TikTok/ }).uncheck();
+    await sheet.getByRole("checkbox", { name: /^Instagram/ }).check();
+    await sheet.getByRole("checkbox", { name: /^Wide/ }).check();
+    const folder = join(runningEngine().projectFolder, "exports");
+    const before = new Set(await readdir(folder).catch((): string[] => []));
+    await sheet.getByRole("button", { name: "Export 2 videos" }).click();
+    await expect
+      .poll(
+        async () =>
+          (await readdir(folder)).filter((name) => !before.has(name)).length,
+        { timeout: 90_000 },
+      )
+      .toBe(2);
+    await expect
+      .poll(() => sheet.getByRole("button", { name: "Play" }).count())
+      .toBe(2);
+    const added = (await readdir(folder)).filter((name) => !before.has(name));
+    expect(added.sort()).toEqual([
+      expect.stringMatching(/-instagram-reel(?:-\d+)?\.mp4$/),
+      expect.stringMatching(/-wide(?:-\d+)?\.mp4$/),
+    ]);
+    await close();
   });
 });

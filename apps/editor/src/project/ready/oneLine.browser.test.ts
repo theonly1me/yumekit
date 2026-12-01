@@ -35,7 +35,7 @@ const leadMakesATake = [
       input: { items: [{ id: "harbor", note: "The harbor wall in fog." }] },
     },
   },
-  { print: claudeLines.whole("Take 1 is ready: one picture to check.") },
+  { print: claudeLines.whole("The harbor picture is ready.") },
   { print: claudeLines.result("completed") },
 ];
 
@@ -60,8 +60,8 @@ describe("one event, one line in the chat", () => {
     expect(await chat.history.locator(".entry.change").count()).toBe(0);
     const lines = await chat.history.locator(".entry.ai").allInnerTexts();
     expect(lines.map((line) => line.replace(/\n+/g, "\n"))).toEqual([
-      "AI\nTake 1 is ready: one picture to check.",
-      "AI\nTake 1 of the pictures is ready for you: 1 to check.\nOpen take 1",
+      "AI\nThe harbor picture is ready.",
+      "AI\nReview the pictures",
     ]);
     await close();
   });

@@ -19,6 +19,20 @@ const assistantSchema = z.looseObject({
   timestamp_ms: z.number().optional(),
 });
 
+export const nativeToolCallSchema = z.record(
+  z
+    .string()
+    .regex(/ToolCall$/)
+    .refine((name) => name !== "mcpToolCall"),
+  z.object({
+    result: z
+      .object({
+        success: z.object({ exitCode: z.number().optional() }).optional(),
+      })
+      .optional(),
+  }),
+);
+
 export const mcpToolCallSchema = z.looseObject({
   mcpToolCall: z.looseObject({
     args: z.looseObject({

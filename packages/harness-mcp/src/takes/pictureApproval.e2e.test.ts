@@ -3,6 +3,7 @@ import {
   checkedByLead,
   dressDraftStory,
 } from "../testing/leadDesignFixture.js";
+import { tiktokOutput } from "../testing/platformFixture.js";
 import { shotCall } from "../testing/storyFixture.js";
 import {
   clip,
@@ -84,6 +85,49 @@ describe("approve pictures before clips", { timeout: 120_000 }, () => {
       'The person asked for a change of "still"',
     );
     expect(approved.isError).toBe(false);
+  });
+
+  it("uses the approved low-resolution portrait as the start frame of a vertical clip", async () => {
+    const harness = await startTakeHarness({ outputs: [tiktokOutput] });
+    await harness.call({ name: "open_take", arguments: { step: "pictures" } });
+    const still = await harness.call({
+      name: "generate_asset",
+      arguments: {
+        asset_id: "still",
+        capability: "image",
+        input: {
+          prompt: "a presenter",
+          width_pixels: 916,
+          height_pixels: 1717,
+        },
+      },
+    });
+    expect(still.data).toMatchObject({
+      width_pixels: 916,
+      height_pixels: 1717,
+    });
+    await harness.call({
+      name: "ready_take",
+      arguments: { items: [{ id: "still", note: "The presenter." }] },
+    });
+    await harness.sendTake({ takeId: "take-1", notes: [] });
+    const made = await makeClip(harness);
+    expect(made.data).toMatchObject({ width_pixels: 720, height_pixels: 1280 });
+    expect(
+      harness.store.read().assets.find((asset) => asset.id === "drift")?.source,
+    ).toMatchObject({
+      input: {
+        first_frame_asset_id: "still",
+        width_pixels: 1080,
+        height_pixels: 1920,
+      },
+    });
+    expect(
+      harness.store
+        .read()
+        .assets.map((asset) => asset.id)
+        .sort(),
+    ).toEqual(["drift", "still"]);
   });
 
   it("an approved start picture opens the design gate as the person's word", async () => {

@@ -30,17 +30,7 @@ export {
   tempoGridOf,
   type TempoGrid,
 } from "./tempo/index.js";
-export {
-  findPlatform,
-  inCatalogOrder,
-  isPlatformId,
-  platformCatalog,
-  platformIds,
-  platformOf,
-  platformsOfSize,
-  type Platform,
-  type PlatformId,
-} from "./platforms/catalog.js";
+export * from "./platforms/catalog.js";
 export {
   firstStartFormatId,
   isStartFormatId,

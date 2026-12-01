@@ -61,6 +61,32 @@ describe("ask_person", () => {
     ]);
   });
 
+  it("accepts written questions and a single suggested answer", async () => {
+    const { harness, rounds } = await harnessThatAsks();
+    const who = { id: "who", text: "Who tells the story?" };
+    const where = { id: "where", text: "Where does it begin?" };
+
+    const asked = await harness.call({
+      name: "ask_person",
+      input: {
+        questions: [
+          who,
+          { ...where, options: [], multiple: true },
+          { ...lengthQuestion, options: ["One minute"] },
+        ],
+      },
+    });
+
+    expect(asked.isError).toBe(false);
+    expect(rounds).toEqual([
+      [
+        { ...who, options: [], multiple: false },
+        { ...where, options: [], multiple: false },
+        { ...lengthQuestion, options: ["One minute"], multiple: false },
+      ],
+    ]);
+  });
+
   it("refuses a round with a repeated question id or a repeated option, and asks nothing", async () => {
     const { harness, rounds } = await harnessThatAsks();
 

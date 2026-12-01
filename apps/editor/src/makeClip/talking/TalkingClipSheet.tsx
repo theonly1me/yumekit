@@ -8,8 +8,19 @@ import {
   useMediaChoices,
 } from "../../settings/services/index.js";
 import { useMediaServers } from "../../tools/useMediaServers.js";
-import { outputsHoldingClip, sceneNumberOf } from "../clipOutputs.js";
-import { madeClipOf, type MadeClip } from "../makeClip.js";
+import {
+  groupOutputsByShape,
+  outputsHoldingClip,
+  sceneNumberOf,
+} from "../clipOutputs.js";
+import { clipVariantsRequest } from "../clipVariants.js";
+import { speakerPictures } from "./speakerPictures.js";
+import {
+  pickedChoiceOf,
+  firstChoiceOf,
+  modelChoicesOf,
+} from "../modelChoices.js";
+import type { MadeClip } from "../makeClip.js";
 import { MadeClipResult } from "../MadeClipResult.js";
 import { talkingRequestOf } from "./makeTalkingClip.js";
 import { TalkingClipForm } from "./TalkingClipForm.js";
@@ -41,8 +52,38 @@ export function TalkingClipSheet(props: {
   const speaker =
     speakers.find((each) => each.key === speakerKey) ?? firstSpeaker;
   const voice = sceneVoiceOf({ snapshot, output, clip: target });
+  const groups = groupOutputsByShape(
+    outputsHoldingClip({ snapshot, clipId: target.id, currentOutput: output }),
+  );
+  const pictures = speakerPictures({ groups, speaker, snapshot });
+  const missingPictures = pictures.filter(
+    (item) => item.picture === undefined,
+  ).length;
+  const imageChoices =
+    media.state.kind === "ready"
+      ? modelChoicesOf({
+          servers: media.state.servers,
+          capability: "image",
+        }).filter(
+          (item) =>
+            item.isReady && item.model.accepts?.includes("reference_images"),
+        )
+      : [];
+  const imageChoice =
+    pickedChoiceOf({
+      choices: imageChoices,
+      picked: currentModelOf({ state: mediaChoices.state, kind: "image" }),
+    }) ?? firstChoiceOf(imageChoices);
+  const missingSource =
+    missingPictures > 0 &&
+    (speaker?.kind === "video" || imageChoice === undefined)
+      ? "Make a version of the speaker for each output shape before making the talking clip."
+      : undefined;
   const talkingChoice = useTalkingChoice({
     servers: media.state.kind === "ready" ? media.state.servers : undefined,
+    clipCount: groups.length,
+    pictureCount: missingPictures,
+    imageChoice,
     kind: speaker?.kind ?? "image",
     seconds: voice === undefined ? 0 : voice.leadSeconds + voice.lengthSeconds,
     pickedModel: currentModelOf({
@@ -65,25 +106,26 @@ export function TalkingClipSheet(props: {
       return;
     }
     if (phase.kind === "making") return;
-    const outputs = outputsHoldingClip({
-      snapshot,
-      clipId: target.id,
-      currentOutput: output,
-    });
-    const { assetId, request } = talkingRequestOf({
-      choice,
-      values,
-      speaker,
-      voice,
-      outputs,
-      clip: target,
-      assets: snapshot.assets,
-    });
-    making.make({
-      exact: request,
-      find: (latest) =>
-        madeClipOf({ snapshot: latest, assetId, clip: target, outputs }),
-    });
+    if (missingSource !== undefined) return;
+    const variants = Array.from(
+      pictures.entries(),
+      ([index, { picture, outputs }]) => ({
+        outputs,
+        ...talkingRequestOf({
+          choice,
+          values,
+          speaker,
+          voice,
+          outputs,
+          index,
+          picture,
+          imageChoice,
+          clip: target,
+          assets: snapshot.assets,
+        }),
+      }),
+    );
+    making.make(clipVariantsRequest({ variants, clip: target }));
   };
 
   return (
@@ -132,9 +174,10 @@ export function TalkingClipSheet(props: {
             talkingChoice={talkingChoice}
             phase={phase}
             leadMissing={
-              making.readiness.kind === "missing"
+              missingSource ??
+              (making.readiness.kind === "missing"
                 ? making.readiness.message
-                : undefined
+                : undefined)
             }
             onMake={make}
           />

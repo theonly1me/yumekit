@@ -6,7 +6,7 @@ const share = z.number().min(0).max(1);
 
 export const videoClipSchema = {
   purpose:
-    "One video asset that fills the picture, with an optional caption line of its own at the top. The clip is the motion, so the scene adds none. A clip that is longer than its video holds the last picture. The scene cuts a wide video in a tall output, so set focus to the subject.",
+    "One video asset that fills the picture, with an optional caption line of its own at the top. The clip is the motion, so the scene adds none. A generated clip must match the output aspect ratio. Remake the shot for each different shape. A clip that is longer than its video holds the last picture.",
   props: z.strictObject({
     assetId: z
       .string()

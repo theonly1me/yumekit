@@ -24,6 +24,7 @@ function amountOf(options: {
 }
 
 export function priceOf(options: {
+  clipCount?: number;
   model: MediaModel;
   values: SettingValues;
 }): Price {
@@ -37,7 +38,9 @@ export function priceOf(options: {
   if (price === undefined) return { kind: "not-known" };
   const usd = amountOf({ price, values });
   if (usd === undefined) return { kind: "not-known" };
-  return usd === 0 ? { kind: "free" } : { kind: "about", usd };
+  return usd === 0
+    ? { kind: "free" }
+    : { kind: "about", usd: usd * (options.clipCount ?? 1) };
 }
 
 export function dollars(usd: number): string {

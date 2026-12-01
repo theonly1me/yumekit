@@ -1,5 +1,9 @@
+import {
+  sameAspectRatio,
+  type JsonObject,
+  type ProjectSnapshot,
+} from "@yumekit/project";
 import { join } from "node:path";
-import type { JsonObject, ProjectSnapshot } from "@yumekit/project";
 import type { HarnessFailure, Outcome } from "../results.js";
 import type { GenerateAssetInput } from "./generateAssetInput.js";
 
@@ -36,6 +40,30 @@ export function mediaPathInput(options: {
   );
   const asset = usable.find((candidate) => candidate.id === assetId);
   if (asset !== undefined) {
+    const { width_pixels: width, height_pixels: height } = request.input;
+    if (
+      request.capability === "talking-clip" &&
+      typeof width === "number" &&
+      typeof height === "number" &&
+      asset.widthPixels !== undefined &&
+      asset.heightPixels !== undefined &&
+      !sameAspectRatio({
+        first: { widthPixels: width, heightPixels: height },
+        second: {
+          widthPixels: asset.widthPixels,
+          heightPixels: asset.heightPixels,
+        },
+      })
+    ) {
+      return {
+        ok: false,
+        failure: {
+          kind: "video-aspect-ratio-mismatch",
+          message: `The speaker asset "${asset.id}" measures ${String(asset.widthPixels)} by ${String(asset.heightPixels)}. The talking model uses its shape.`,
+          hint: `Use a speaker reference with the output aspect ratio, or use a video model that can compose from the approved picture at the target size.`,
+        },
+      };
+    }
     return {
       ok: true,
       value: { media_path: join(options.projectFolder, asset.file) },

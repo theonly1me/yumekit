@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   claudeLines,
+  gateFileOf,
+  openGate,
   requestTextsSent,
   setScenario,
 } from "../testing/chatTesting.js";
@@ -115,10 +117,27 @@ describe("the work area of the project screen", () => {
         .getByRole("article")
         .count(),
     ).toBe(3);
+    await setScenario({
+      engine: runningEngine,
+      scenario: {
+        steps: [
+          { print: claudeLines.init },
+          { waitForFile: gateFileOf(runningEngine) },
+          { print: claudeLines.result("completed") },
+        ],
+      },
+    });
     await next.click();
     await expect
       .poll(async () => (await requestTextsSent(runningEngine)).at(-1))
       .toContain("Take 1 of the pictures: all good. Go on.");
+    await opened.page.locator('main[data-view="waiting"]').waitFor();
+    await opened.page
+      .getByRole("combobox", { name: "Earlier takes" })
+      .selectOption("take-1");
+    await opened.page.getByText("You approved this take.").first().waitFor();
+    await setScenario({ engine: runningEngine, scenario: answered });
+    await openGate(runningEngine);
   });
 
   it("shows the cut of the chapter in a player, with Approve the cut", async () => {
@@ -139,5 +158,10 @@ describe("the work area of the project screen", () => {
     expect(
       await opened.page.getByText("Watch it once at full speed.").count(),
     ).toBeGreaterThan(0);
+    const menu = opened.page.getByRole("combobox", { name: "Earlier takes" });
+    await menu.selectOption("take-1");
+    await opened.page.locator(".slate", { hasText: "1" }).waitFor();
+    await menu.selectOption("take-3");
+    await opened.page.locator(".film video").waitFor();
   });
 });

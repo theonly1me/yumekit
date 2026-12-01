@@ -96,6 +96,12 @@ export function designAnswersOf(options: {
         return {
           question: index + 1,
           answer: broken ? "no" : "yes",
+          ...(broken
+            ? {
+                visible_conflict:
+                  "Long sleeves cover the forearms. The reference has bare forearms.",
+              }
+            : {}),
           seen: broken
             ? "The apron has long sleeves now."
             : "As the turnaround.",

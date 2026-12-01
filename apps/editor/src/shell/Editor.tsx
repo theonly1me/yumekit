@@ -1,8 +1,9 @@
 import { useState } from "react";
+import type { Chat } from "../chat/useChat.js";
 import { useCastSheet } from "../cast/useCastSheet.js";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { Snapshot } from "../engine/snapshot.js";
-import { useExportSheet } from "../export/useExportSheet.js";
+import { useExportSheet, type SceneToShow } from "../export/useExportSheet.js";
 import { useClipTools } from "../makeClip/useClipTools.js";
 import type { StepViewId } from "../parts/frame/stepViewProps.js";
 import { useStepSheet } from "../parts/frame/useStepSheet.js";
@@ -24,6 +25,8 @@ import { useKeyboard } from "./useKeyboard.js";
 import { useTheme } from "./useTheme.js";
 
 export function Editor(props: {
+  chat: Chat;
+  initialScene: SceneToShow | undefined;
   client: EngineClient;
   snapshot: Snapshot;
   projectFolder: string;
@@ -33,8 +36,8 @@ export function Editor(props: {
   const framesPerSecond = snapshot.project.framesPerSecond;
   const { theme, setTheme } = useTheme();
   const [isTimelineOpen, setTimelineOpen] = useState(false);
-  const view = useEditorView({ client, snapshot });
-  const editorChat = useEditorChat({ client, view });
+  const view = useEditorView(props);
+  const editorChat = useEditorChat({ client, view, chat: props.chat });
   const settings = useSettingsSheet({
     client,
     chat: editorChat.chat,

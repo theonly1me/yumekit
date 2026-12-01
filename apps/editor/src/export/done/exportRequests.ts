@@ -12,6 +12,7 @@ const revealedSchema = z.object({ file: z.string() });
 export function startExport(options: {
   client: EngineClient;
   outputIds: string[];
+  platformIds?: string[];
   scale: ExportScale;
   fileSize: FileSizeChoice;
 }) {
@@ -20,6 +21,7 @@ export function startExport(options: {
     schema: exportEntrySchema,
     body: {
       output_ids: options.outputIds,
+      platform_ids: options.platformIds,
       scale: options.scale,
       ...renderInputOf(options.fileSize),
     },

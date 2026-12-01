@@ -2,7 +2,7 @@ import type { EngineClient } from "../engine/engineClient.js";
 import type { Snapshot } from "../engine/snapshot.js";
 import { sceneNameById } from "../names/index.js";
 import type { ExportJob, ExportScale, SceneTarget } from "./exportJobs.js";
-import type { ExportRow } from "./exportRows.js";
+import { jobForRow, type ExportRow } from "./exportRows.js";
 import { ExportRowView } from "./ExportRowView.js";
 import { FailedExport } from "./FailedExport.js";
 import {
@@ -27,12 +27,12 @@ export function ExportRowList(props: {
   return (
     <ul className="export-rows" aria-label="Files to export">
       {props.rows.map((row) => {
-        const job = props.jobs.find((each) => each.outputId === row.output.id);
+        const job = jobForRow({ jobs: props.jobs, row });
         const failed =
           job?.state.kind === "failed" && !failureShownFor.has(row.output.id)
             ? job.state
             : undefined;
-        failureShownFor.add(row.output.id);
+        if (failed !== undefined) failureShownFor.add(row.output.id);
         return (
           <ExportRowView
             key={row.key}

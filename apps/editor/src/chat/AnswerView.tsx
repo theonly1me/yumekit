@@ -1,6 +1,6 @@
 import type { AnswerEntry } from "./chatSchemas.js";
 import { MarkdownText } from "./markdown/MarkdownText.js";
-import { stepLinesOf } from "./stepLines.js";
+import { AnswerActivity } from "./AnswerActivity.js";
 
 const stateLabels: Partial<Record<AnswerEntry["state"], string>> = {
   stopped: "Stopped",
@@ -27,13 +27,19 @@ function isKnown(
 }
 
 export function AnswerView(props: { answer: AnswerEntry; text: string }) {
-  const { answer, text } = props;
+  const { answer } = props;
+  const progressTextLength = answer.progressTextLength ?? 0;
+  const progressText = props.text.slice(0, progressTextLength);
+  const text = props.text.slice(progressTextLength).trimStart();
   const isRunning = answer.state === "running";
-  const lines = isRunning ? stepLinesOf(answer.steps) : [];
-  const isEmpty = text === "" && lines.length === 0;
+  const hasActivity =
+    progressText !== "" ||
+    answer.steps.length > 0 ||
+    (answer.summaries?.length ?? 0) > 0;
+  const isEmpty = text === "" && !hasActivity;
   const label = stateLabels[answer.state];
   const madeWith = isKnown(answer.madeWith) ? answer.madeWith : undefined;
-  if (!isRunning && text === "" && label === undefined) return undefined;
+  if (!isRunning && isEmpty && label === undefined) return undefined;
   return (
     <li className="entry ai" data-state={answer.state}>
       <span className="who">AI</span>
@@ -44,15 +50,9 @@ export function AnswerView(props: { answer: AnswerEntry; text: string }) {
         {text === "" ? undefined : (
           <MarkdownText className="answer-text" text={text} />
         )}
-        {lines.length === 0 ? undefined : (
-          <ul className="steps" aria-label="Steps">
-            {lines.map((line) => (
-              <li key={line.key} data-state={line.state}>
-                {line.text}
-              </li>
-            ))}
-          </ul>
-        )}
+        {hasActivity ? (
+          <AnswerActivity answer={answer} progressText={progressText} />
+        ) : undefined}
         {label === undefined ? undefined : <p className="fact">{label}</p>}
         {madeWith === undefined ? undefined : (
           <p className="made-with">{madeWithTextOf(madeWith)}</p>

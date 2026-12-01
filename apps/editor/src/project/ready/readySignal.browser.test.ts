@@ -70,11 +70,11 @@ describe("the ready signal", () => {
       asks: 1,
     });
     const line = page.locator(".take-ready");
-    expect(await line.locator("p").innerText()).toBe(
-      "Take 1 of the pictures is ready for you: 1 to check.",
+    expect(await line.getByRole("button").innerText()).toBe(
+      "Review the pictures",
     );
     await page.getByRole("button", { name: "Edit by hand" }).click();
-    await page.getByRole("button", { name: "Open take 1" }).click();
+    await page.getByRole("button", { name: "Review the pictures" }).click();
     await page.getByRole("dialog", { name: "Takes" }).waitFor();
     expect(
       await page
