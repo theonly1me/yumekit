@@ -8,7 +8,7 @@ The real editor is in `apps/editor`. The editor follows this prototype. If the e
 
 1. Run `pnpm install` at the root of the repository.
 2. Run `pnpm --filter @yumekit/prototype start`.
-3. Open `http://127.0.0.1:4173/`.
+3. Open `http://127.0.0.1:4173/`. It opens the studio, the seventh pass.
 
 To use a different port, set `PORT`, for example `PORT=5000 pnpm --filter @yumekit/prototype start`.
 
@@ -25,7 +25,7 @@ The page is plain HTML, CSS, and JavaScript modules. It has no build step and no
 - The lead's changes come back in one of three styles: Highlights, Compare, or Suggestions. The picker at the bottom of the cut switches between them (keys 1 to 3).
 - **History** keeps every version of the cut. The media of each chapter lists every file from every round, with Keep, Discard, and Restore.
 
-Open `http://127.0.0.1:4173/studio/`. The sixth pass stays at `/` for comparison until the owner picks a direction.
+The studio is at `/studio/`, and `/` opens it. The sixth pass, with takes, is at `/sixth.html` for comparison.
 
 ## Deploy it
 
