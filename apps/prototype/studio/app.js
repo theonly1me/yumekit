@@ -2,6 +2,7 @@ import { setTheme, storedTheme } from "../theme.js";
 import { bindActions, onClick } from "./actions.js";
 import { renderBoard } from "./chapters/board.js";
 import { bindInlineEdit } from "./inlineEdit.js";
+import { bindDisclosure } from "./disclosure.js";
 import "./shots/shotActions.js";
 import { bindVersionPins } from "./shots/marks.js";
 import { bindPicker, renderPicker } from "./changes/picker.js";
@@ -93,6 +94,7 @@ onClick({
 const root = document.body;
 bindActions(root);
 bindInlineEdit(root);
+bindDisclosure(root);
 bindVersionPins(root);
 bindTimelinePointer(root);
 bindViewerPins(root);

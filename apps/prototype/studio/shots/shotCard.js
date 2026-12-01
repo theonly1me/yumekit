@@ -1,3 +1,4 @@
+import { openAttribute } from "../disclosure.js";
 import { editableMarkup } from "../inlineEdit.js";
 import { priceOf } from "../seed/shots.js";
 import { studio } from "../store.js";
@@ -50,7 +51,7 @@ function presetsMarkup(shot) {
         `<button type="button" class="preset" data-action="cycle-preset" data-shot="${shot.id}" data-preset="${preset}" title="Change the ${preset}">${escapeText(value)}</button>`,
     )
     .join("");
-  return `<details class="presets"><summary>Camera: ${escapeText(Object.values(shot.presets).join(", "))}</summary><div class="chips">${chips}</div></details>`;
+  return `<details class="presets" data-disclosure="presets-${shot.id}" ${openAttribute({ key: `presets-${shot.id}`, openFirst: false })}><summary>Camera: ${escapeText(Object.values(shot.presets).join(", "))}</summary><div class="chips">${chips}</div></details>`;
 }
 
 const groups = [
@@ -73,7 +74,8 @@ function versionGroupsMarkup(shot) {
         .map((asset) => versionRowMarkup({ shot, asset }))
         .join("");
       const summary = `${group.name}, ${countText({ count: group.versions.length, one: "version", many: "versions" })}`;
-      return `<details class="version-group" ${index === 0 ? "open" : ""}><summary>${summary}</summary>${rows}</details>`;
+      const key = `${shot.id}-${group.name}`;
+      return `<details class="version-group" data-disclosure="${key}" ${openAttribute({ key, openFirst: index === 0 })}><summary>${summary}</summary>${rows}</details>`;
     })
     .join("");
 }
