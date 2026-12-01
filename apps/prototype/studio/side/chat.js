@@ -44,8 +44,8 @@ export function renderChat(element) {
     ${activityMarkup()}
     <form class="ask" data-form="ask">
       ${scopeMarkup()}
-      <textarea id="ask-text" rows="2" placeholder="${studio.scope === undefined ? "Ask the lead" : "What should change here?"}"></textarea>
-      <div class="row-end"><button type="submit" class="primary">Send</button></div>
+      <textarea id="ask-text" rows="1" aria-describedby="ask-hint" placeholder="${studio.scope === undefined ? "Ask the lead" : "What should change here?"}"></textarea>
+      <div class="row-end"><span class="fact" id="ask-hint">Enter sends. Shift and Enter add a line.</span><button type="submit" class="primary">Send</button></div>
     </form>`;
   const entries = element.querySelector(".entries");
   if (entries !== null) entries.scrollTop = entries.scrollHeight;

@@ -31,7 +31,7 @@ function composerMarkup() {
   }
   return `<form class="composer" data-form="note">
     <p class="composer-target">${escapeText(composer.label)}</p>
-    <textarea id="note-text" rows="3" placeholder="What should change here?"></textarea>
+    <textarea id="note-text" rows="1" placeholder="What should change here?"></textarea>
     <div class="row-end">
       <button type="button" data-action="cancel-note">Cancel</button>
       <button type="submit" class="primary">Add note</button>
