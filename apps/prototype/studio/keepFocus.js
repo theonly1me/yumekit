@@ -14,6 +14,13 @@ function focusKey(active) {
     : `[data-field="${field}"]`;
 }
 
+function isKeptField(element) {
+  return (
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLInputElement
+  );
+}
+
 function isTextField(element) {
   return (
     element instanceof HTMLTextAreaElement ||
@@ -29,9 +36,11 @@ export function isRendering() {
 
 export function keepFocus(render) {
   const caret = editedCaret(document.activeElement);
-  const values = keptIds
-    .map((id) => document.getElementById(id))
-    .filter((field) => field instanceof HTMLTextAreaElement)
+  const values = [
+    ...keptIds.map((id) => document.getElementById(id)),
+    ...document.querySelectorAll("[data-keep]"),
+  ]
+    .filter(isKeptField)
     .map((field) => ({ id: field.id, value: field.value }));
   const key = focusKey(document.activeElement);
   const active = document.activeElement;
@@ -44,8 +53,7 @@ export function keepFocus(render) {
   restoreCaret(caret);
   values.forEach(({ id, value }) => {
     const field = document.getElementById(id);
-    if (field instanceof HTMLTextAreaElement && value !== "")
-      field.value = value;
+    if (isKeptField(field) && value !== "") field.value = value;
   });
   if (key === undefined) return;
   const next = document.querySelector(key);

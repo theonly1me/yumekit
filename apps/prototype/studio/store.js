@@ -1,4 +1,5 @@
 import { progressProject } from "./seed/progress.js";
+import { firstSettings } from "./seed/settings.js";
 import { firstStory } from "./seed/story.js";
 
 const listeners = [];
@@ -12,6 +13,7 @@ export const studio = {
   platformIds: ["youtube", "tiktok", "reel"],
   length: "Let the AI decide",
   story: firstStory(),
+  settings: firstSettings(),
   chapterId: "c2",
   chapterTab: "shots",
   versionFilter: "all",
