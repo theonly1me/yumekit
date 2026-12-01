@@ -14,6 +14,8 @@ export const studio = {
   story: firstStory(),
   chapterId: "c2",
   chapterTab: "shots",
+  versionFilter: "all",
+  newIds: [],
   scrollToFrame: undefined,
   sideTab: "chat",
   inspectorTab: "clip",
@@ -70,6 +72,7 @@ export function replaceProject(project) {
     scope: undefined,
     confirm: undefined,
     activity: undefined,
+    newIds: [],
     undo: [],
     redo: [],
   });

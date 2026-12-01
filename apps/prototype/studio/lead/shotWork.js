@@ -89,6 +89,7 @@ function makeFor(options) {
     }),
   );
   studio.assets.push(...made);
+  studio.newIds.push(...made.map((asset) => asset.id));
   shot.making = undefined;
   const [first] = made;
   if (work.stage === "final") {
@@ -103,6 +104,7 @@ export function startShotWork(options) {
   const price = shots.length * work.count * work.price;
   const names = shotsText(shots);
   if (!canSpend(price)) return;
+  studio.newIds = [];
   shots.forEach((shot) => {
     shot.making = kind;
   });

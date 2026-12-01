@@ -30,6 +30,7 @@ function remakeOne(old) {
   made.replaces = old.id;
   old.replacedBy = made.id;
   studio.assets.push(made);
+  studio.newIds.push(made.id);
   shot.making = undefined;
   if (shot.usedPictureId === old.id) shot.usedPictureId = made.id;
   if (shot.usedClipId === old.id) shot.usedClipId = made.id;
@@ -47,6 +48,7 @@ export function remakeVersions(versions) {
     0,
   );
   if (!canSpend(price)) return;
+  studio.newIds = [];
   versions.forEach((asset) => {
     const shot = studio.shots.find((each) => each.id === asset.shotId);
     if (shot !== undefined) shot.making = "remake";

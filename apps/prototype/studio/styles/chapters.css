@@ -96,3 +96,20 @@ button.chapter-card strong {
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
+
+.version-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 28px 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.version-filters strong {
+  font-size: var(--step-1);
+  font-weight: 500;
+}

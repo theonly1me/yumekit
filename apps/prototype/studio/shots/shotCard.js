@@ -60,8 +60,12 @@ const groups = [
   { name: "Pictures", test: (asset) => asset.kind === "picture" },
 ];
 
-function versionGroupsMarkup(shot) {
-  const versions = versionsOf({ shot, assets: studio.assets });
+function versionGroupsMarkup(options) {
+  const { shot, filter } = options;
+  const versions = versionsOf({ shot, assets: studio.assets }).filter((asset) =>
+    filter.test({ asset, shot }),
+  );
+  const isFiltered = filter.id !== "all";
   const filled = groups
     .map((group) => ({ ...group, versions: versions.filter(group.test) }))
     .filter((group) => group.versions.length > 0);
@@ -75,12 +79,13 @@ function versionGroupsMarkup(shot) {
         .join("");
       const summary = `${group.name}, ${countText({ count: group.versions.length, one: "version", many: "versions" })}`;
       const key = `${shot.id}-${group.name}`;
-      return `<details class="version-group" data-disclosure="${key}" ${openAttribute({ key, openFirst: index === 0 })}><summary>${summary}</summary>${rows}</details>`;
+      return `<details class="version-group" data-disclosure="${key}" ${isFiltered ? "open" : openAttribute({ key, openFirst: index === 0 })}><summary>${summary}</summary>${rows}</details>`;
     })
     .join("");
 }
 
-export function shotCardMarkup(shot) {
+export function shotCardMarkup(options) {
+  const { shot } = options;
   const stage = stageOf({ shot, assets: studio.assets });
   return `<section class="shot-section" data-stage="${stage}" data-shot="${shot.id}">
     <header class="shot-head">
@@ -92,6 +97,6 @@ export function shotCardMarkup(shot) {
     </header>
     <p class="stage-line">${stageTexts[stage]}. “${escapeText(shot.line)}”</p>
     ${presetsMarkup(shot)}
-    ${versionGroupsMarkup(shot)}
+    ${versionGroupsMarkup(options)}
   </section>`;
 }

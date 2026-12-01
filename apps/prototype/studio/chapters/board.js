@@ -4,7 +4,12 @@ import { mediaListMarkup } from "../media/media.js";
 import { shotRangeText } from "../seed/story.js";
 import { chapterTextMarkup, editableMarkup } from "../inlineEdit.js";
 import { shotCardMarkup } from "../shots/shotCard.js";
-import { nextChapterAction, previewAsset } from "../shots/shotFacts.js";
+import {
+  nextChapterAction,
+  previewAsset,
+  versionsOf,
+} from "../shots/shotFacts.js";
+import { shownFilter, versionFiltersMarkup } from "./versionFilters.js";
 import { runChapterAction } from "./chapterAction.js";
 import { change, studio } from "../store.js";
 import { countText, escapeText } from "../text.js";
@@ -50,6 +55,22 @@ function chapterTab(options) {
   return `<button type="button" class="segment" data-action="chapter-tab" data-tab="${tab}" aria-pressed="${studio.chapterTab === tab}">${name}</button>`;
 }
 
+function shotsMarkup(shots) {
+  const filter = shownFilter();
+  const shown = shots.filter(
+    (shot) =>
+      filter.id === "all" ||
+      versionsOf({ shot, assets: studio.assets }).some((asset) =>
+        filter.test({ asset, shot }),
+      ),
+  );
+  const cards =
+    shown.length === 0
+      ? `<p class="fact">No version matches this filter.</p>`
+      : shown.map((shot) => shotCardMarkup({ shot, filter })).join("");
+  return `${versionFiltersMarkup(studio.chapterId)}<div class="chapter-shots">${cards}</div>`;
+}
+
 function chapterMarkup(chapter) {
   const chapters = studio.story.chapters;
   const index = chapters.indexOf(chapter);
@@ -65,7 +86,7 @@ function chapterMarkup(chapter) {
   const body =
     studio.chapterTab === "media"
       ? mediaListMarkup({ compact: false, chapterId: chapter.id })
-      : `<div class="chapter-shots">${shots.map(shotCardMarkup).join("")}</div>`;
+      : shotsMarkup(shots);
   return `<div class="chapter-page">
     <nav class="chapter-nav" aria-label="Chapters">
       <button type="button" data-action="close-chapter">Board</button>
