@@ -1,5 +1,4 @@
-.board-head,
-.media-head {
+.board-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -7,15 +6,13 @@
   padding: 28px 28px 20px;
 }
 
-.board-head h2,
-.media-head h2 {
+.board-head h2 {
   font-size: var(--step-2);
   letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
-.board-head .fact,
-.media-head .fact {
+.board-head .fact {
   max-width: 70ch;
 }
 
@@ -127,9 +124,14 @@ button.version span {
   font-size: 10px;
 }
 
-.presets {
-  display: flex;
-  flex-wrap: wrap;
+.presets summary {
+  cursor: pointer;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.presets .chips {
+  margin-top: 8px;
   gap: 4px;
 }
 

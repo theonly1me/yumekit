@@ -1,4 +1,8 @@
-#view > .chips {
+.media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
   padding: 0 28px 16px;
 }
 

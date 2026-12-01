@@ -14,3 +14,19 @@ export const storyOutline = chapterRows.map((chapter) => ({
   ...chapter,
   paragraphs: storyChapters[chapter.id].story,
 }));
+
+export function chapterOfShot(shot) {
+  return storyOutline.find(
+    ({ shots: [first, last] }) => shot.number >= first && shot.number <= last,
+  );
+}
+
+export function shotsOfChapter(options) {
+  const { chapterId, shots } = options;
+  return shots.filter((shot) => chapterOfShot(shot)?.id === chapterId);
+}
+
+export function shotRangeText(chapter) {
+  const [first, last] = chapter.shots;
+  return first === last ? `Shot ${first}` : `Shots ${first} to ${last}`;
+}

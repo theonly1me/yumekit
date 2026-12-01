@@ -1,5 +1,6 @@
 import { priceOf } from "../seed/shots.js";
 import { dollarsText } from "../text.js";
+import { shotsText } from "../lead/run.js";
 
 export function versionsOf(options) {
   const { shot, assets } = options;
@@ -39,7 +40,7 @@ export function stageOf(options) {
 export const stageTexts = {
   making: "The lead is making it",
   empty: "No pictures yet",
-  "pick-picture": "Pick a picture, then approve it",
+  "pick-picture": "Pick a picture. Clips start from the one you use",
   "needs-drafts": "Picture approved. Ready for draft clips",
   "pick-draft": "Pick a draft clip",
   "needs-final": "Draft picked. Ready for the final",
@@ -60,7 +61,7 @@ export function nextBoardAction(options) {
     return {
       kind: "approve",
       shots: picked,
-      text: `Approve the ${picked.length === 1 ? "picked picture" : `${picked.length} picked pictures`}`,
+      text: `Use the shown ${picked.length === 1 ? "picture" : `${picked.length} pictures`}`,
     };
   }
   const empty = at("empty");
@@ -69,7 +70,7 @@ export function nextBoardAction(options) {
     return {
       kind: "pictures",
       shots: empty,
-      text: `Make pictures for ${empty.length === 1 ? "shot" : "shots"} ${empty.map((shot) => shot.number).join(", ")}, about ${dollarsText(price)}`,
+      text: `Make pictures for ${shotsText(empty)}, about ${dollarsText(price)}`,
     };
   }
   const drafts = at("needs-drafts");
@@ -78,7 +79,7 @@ export function nextBoardAction(options) {
     return {
       kind: "drafts",
       shots: drafts,
-      text: `Draft clips for ${drafts.length === 1 ? "1 shot" : `${drafts.length} shots`}, about ${dollarsText(price)}`,
+      text: `Draft clips for ${shotsText(drafts)}, about ${dollarsText(price)}`,
     };
   }
   const finals = at("needs-final");
@@ -90,5 +91,5 @@ export function nextBoardAction(options) {
       text: `Make ${finals.length === 1 ? "the final" : `${finals.length} finals`}, about ${dollarsText(price)}`,
     };
   }
-  return { kind: "cut", shots: [], text: "Open the cut" };
+  return { kind: "cut", shots: [], text: "Watch it in the cut" };
 }

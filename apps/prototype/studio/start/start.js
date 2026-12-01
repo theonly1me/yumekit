@@ -3,7 +3,7 @@ import { runLead } from "../lead/run.js";
 import { startShotWork } from "../lead/shotWork.js";
 import { freshProject } from "../seed/fresh.js";
 import { filmName } from "../seed/shots.js";
-import { logline, storyOutline } from "../seed/story.js";
+import { logline, shotRangeText, storyOutline } from "../seed/story.js";
 import { change, notify, replaceProject, studio } from "../store.js";
 import { escapeText } from "../text.js";
 import { destinationsMarkup, destinationsText } from "./destinations.js";
@@ -60,18 +60,13 @@ function questionMarkup() {
   </div>`;
 }
 
-function shotRange(chapter) {
-  const [first, last] = chapter.shots;
-  return first === last ? `Shot ${first}` : `Shots ${first} to ${last}`;
-}
-
 function chapterMarkup(chapter) {
   const paragraphs = chapter.paragraphs
     .map((paragraph) => `<p>${escapeText(paragraph)}</p>`)
     .join("");
   return `<section class="story-chapter">
     <h2>${escapeText(chapter.name)}</h2>
-    <p class="fact">${shotRange(chapter)}</p>
+    <p class="fact">${shotRangeText(chapter)}</p>
     ${paragraphs}
   </section>`;
 }
@@ -127,7 +122,12 @@ onClick({
   "restart-film": () => change({ startStep: "idea" }),
   "approve-story": () => {
     replaceProject(freshProject(flow.idea));
-    change({ view: "board", startStep: "idea" });
+    change({
+      view: "board",
+      chapterId: "c1",
+      chapterTab: "shots",
+      startStep: "idea",
+    });
     startShotWork({ kind: "pictures", shots: studio.shots });
   },
 });

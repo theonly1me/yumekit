@@ -5,7 +5,8 @@ import { timeText } from "../text.js";
 import { mediaListMarkup } from "../media/media.js";
 import { inspectorMarkup } from "./inspector.js";
 import { chosenPlatforms } from "./platforms.js";
-import { tracksMarkup } from "./timeline.js";
+import { chapterBarMarkup } from "./chapterFocus.js";
+import { pixelsOf, tracksMarkup } from "./timeline.js";
 import { viewerMarkup } from "./viewer.js";
 
 function toolButton(options) {
@@ -74,10 +75,16 @@ export function renderCut(element) {
     </div>
     ${reviewStripMarkup()}
     <section class="timeline" aria-label="Timeline">
+      ${chapterBarMarkup()}
       ${toolsMarkup()}
       ${tracksMarkup()}
     </section>
   </div>`;
   const next = element.querySelector("[data-lanes-scroll]");
-  if (next !== null) next.scrollLeft = scrollLeft;
+  if (next === null) return;
+  next.scrollLeft =
+    studio.scrollToFrame === undefined
+      ? scrollLeft
+      : Math.max(0, pixelsOf(studio.scrollToFrame) - 40);
+  studio.scrollToFrame = undefined;
 }

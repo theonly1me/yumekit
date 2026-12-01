@@ -14,7 +14,7 @@ export function freshProject(idea) {
       { from: "you", text: idea },
       {
         from: "lead",
-        text: "You approved the story. Next I make three pictures for each shot. You pick one on each shot and approve it. Clips start only from approved pictures.",
+        text: "You approved the story. I am making three pictures for each shot, starting with chapter 1. Pick the picture you like on each shot. Clips start from the pictures you use.",
       },
     ],
     spend: { used: 0.06, limit: 8 },

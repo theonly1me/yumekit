@@ -1,4 +1,5 @@
-import { change, notify, studio } from "../store.js";
+import { change, notify, showToast, studio } from "../store.js";
+import { countText } from "../text.js";
 
 const stepTime = 650;
 
@@ -40,21 +41,20 @@ export function runLead(options) {
   setTimeout(() => advance(0), stepTime);
 }
 
-export function askToSpend(options) {
-  const { text, price, onYes } = options;
+export function shotsText(shots) {
+  const [first] = shots;
+  return shots.length === 1
+    ? `shot ${first.number}`
+    : countText({ count: shots.length, one: "shot", many: "shots" });
+}
+
+export function canSpend(price) {
   const left = studio.spend.limit - studio.spend.used;
-  change({
-    confirm: {
-      kind: "spend",
-      title: text,
-      body:
-        price > left
-          ? `This costs more than the $${left.toFixed(2)} left in this project. Raise the limit in Settings first.`
-          : `About $${price.toFixed(2)}. $${left.toFixed(2)} is left in this project.`,
-      yes: price > left ? undefined : "Go ahead",
-      onYes,
-    },
-  });
+  if (price <= left) return true;
+  showToast(
+    `This costs about $${price.toFixed(2)}, and $${left.toFixed(2)} is left in this project.`,
+  );
+  return false;
 }
 
 export function stopLead() {

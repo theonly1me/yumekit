@@ -1,6 +1,7 @@
 import { setTheme, storedTheme } from "../theme.js";
 import { bindActions, onClick } from "./actions.js";
-import { renderBoard } from "./board/board.js";
+import { renderBoard } from "./chapters/board.js";
+import "./shots/shotActions.js";
 import { bindPicker, renderPicker } from "./changes/picker.js";
 import "./cut/clipActions.js";
 import { renderCut } from "./cut/cutView.js";
@@ -8,7 +9,7 @@ import { dragState } from "./cut/dragState.js";
 import "./cut/fieldInputs.js";
 import { bindCutKeys, bindMediaDrop, bindViewerPins } from "./cut/keys.js";
 import { bindTimelinePointer } from "./cut/pointer.js";
-import { bindMediaDrag, renderMedia } from "./media/media.js";
+import { bindMediaDrag } from "./media/media.js";
 import { progressProject } from "./seed/progress.js";
 import { renderConfirm, renderSheet } from "./sheets/sheets.js";
 import { renderSide } from "./side/side.js";
@@ -22,8 +23,17 @@ const views = {
   start: renderStart,
   board: renderBoard,
   cut: renderCut,
-  media: renderMedia,
 };
+
+const shownPlace = { key: "" };
+
+function scrollToTopOnNewPlace() {
+  const key = [studio.view, studio.chapterId, studio.startStep].join(":");
+  if (key === shownPlace.key) return;
+  shownPlace.key = key;
+  element("view").scrollTop = 0;
+  window.scrollTo(0, 0);
+}
 
 function render() {
   if (dragState.active) {
@@ -42,6 +52,7 @@ function render() {
   toast.textContent = studio.toast ?? "";
   toast.dataset.shown = String(studio.toast !== undefined);
   renderPicker(element("picker"));
+  scrollToTopOnNewPlace();
 }
 
 onClick({
@@ -62,7 +73,7 @@ onClick({
     }),
   "jump-progress": () => {
     replaceProject(progressProject());
-    change({ view: "board", sheet: undefined });
+    change({ view: "board", chapterId: "c2", sheet: undefined });
   },
   "jump-cut": () => {
     replaceProject(progressProject());
@@ -90,7 +101,6 @@ element("theme").addEventListener("click", () =>
 );
 setTheme(storedTheme());
 const requested = new URL(window.location.href).searchParams.get("view");
-if (requested === "board" || requested === "cut" || requested === "media")
-  studio.view = requested;
+if (requested === "board" || requested === "cut") studio.view = requested;
 onChange(render);
 render();

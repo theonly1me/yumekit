@@ -9,7 +9,7 @@ import {
   priceOfNote,
   shotOfNote,
 } from "./notePlans.js";
-import { askToSpend, leadSays, runLead } from "./run.js";
+import { canSpend, leadSays, runLead } from "./run.js";
 
 function lockedShotOf(note) {
   const kind = kindOf(note);
@@ -82,23 +82,14 @@ function work(notes) {
     (...[sum, note]) => sum + priceOfNote(kindOf(note)),
     0,
   );
-  const run = () =>
-    runLead({
-      label: `Working on ${notes.length === 1 ? "1 note" : `${notes.length} notes`}`,
-      steps: notes.map(
-        (note) => `Note ${note.number}: ${note.text.slice(0, 48)}`,
-      ),
-      price,
-      onDone: () => answer(notes),
-    });
-  if (price === 0) {
-    run();
-    return;
-  }
-  askToSpend({
-    text: `Your notes need ${price === 0.4 ? "1 new final" : "new finals"}. Make them?`,
+  if (!canSpend(price)) return;
+  runLead({
+    label: `Working on ${notes.length === 1 ? "1 note" : `${notes.length} notes`}`,
+    steps: notes.map(
+      (note) => `Note ${note.number}: ${note.text.slice(0, 48)}`,
+    ),
     price,
-    onYes: run,
+    onDone: () => answer(notes),
   });
 }
 

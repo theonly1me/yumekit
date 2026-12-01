@@ -1,4 +1,4 @@
-import { stageOf } from "./board/shotFacts.js";
+import { stageOf } from "./shots/shotFacts.js";
 import { filmName } from "./seed/shots.js";
 import { destinationsText } from "./start/destinations.js";
 import { studio } from "./store.js";
@@ -33,7 +33,6 @@ export function renderStudioBar(element) {
     <nav class="segments views" aria-label="Views">
       ${viewTab({ view: "board", name: "Board", count: waiting })}
       ${viewTab({ view: "cut", name: "Cut", count: changes })}
-      ${viewTab({ view: "media", name: "Media", count: 0 })}
     </nav>
     <div class="bar-right">
       ${working}

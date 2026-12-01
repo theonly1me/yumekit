@@ -1,3 +1,4 @@
+import { chapterOfShot } from "../seed/story.js";
 import { onClick } from "../actions.js";
 import { sendNotes } from "../lead/answerNotes.js";
 import { change, notify, studio } from "../store.js";
@@ -100,8 +101,11 @@ onClick({
     const note = studio.notes.find((each) => each.id === data.note);
     if (note === undefined) return;
     if (note.target.kind === "shot") {
+      const shot = studio.shots.find((each) => each.id === note.target.shotId);
       change({
         view: "board",
+        chapterId: shot === undefined ? undefined : chapterOfShot(shot)?.id,
+        chapterTab: "shots",
         selection: { clipIds: [], shotId: note.target.shotId },
       });
       return;

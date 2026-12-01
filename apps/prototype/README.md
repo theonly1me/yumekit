@@ -18,11 +18,11 @@ The page is plain HTML, CSS, and JavaScript modules. It has no build step and no
 
 `studio/` is the seventh pass. It replaces takes with one board and one cut:
 
-- The **Board** shows every version of each shot. Pictures come first, then cheap draft clips, then the final of the picked draft. An approved shot is locked against the lead.
-- The **Cut** is a timeline editor with video, overlay, caption, voice, music, and sound tracks. It splits, trims, moves, deletes, crops, and reframes clips for each platform.
+- The **Board** lists the chapters of the story. Each chapter page shows its story, its shots, and its media. Pictures come first, then cheap draft clips, then the final of the picked draft. An approved shot is locked against the lead.
+- The **Cut** is a timeline editor with video, overlay, caption, voice, music, and sound tracks. It splits, trims, moves, deletes, crops, and reframes clips for each platform. It can focus on one chapter.
 - **Notes** sit on a moment, a range, a pin on the picture, or a shot. The lead changes the same cut, and only what each note names.
 - The lead's changes come back in one of three styles: Highlights, Compare, or Suggestions. The picker at the bottom of the cut switches between them (keys 1 to 3).
-- **History** keeps every version of the cut. **Media** lists every file from every round, with Keep, Discard, and Restore.
+- **History** keeps every version of the cut. The media of each chapter lists every file from every round, with Keep, Discard, and Restore.
 
 Open `http://127.0.0.1:4173/studio/`. The sixth pass stays at `/` for comparison until the owner picks a direction.
 

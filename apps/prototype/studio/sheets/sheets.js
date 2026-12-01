@@ -33,7 +33,10 @@ export function renderConfirm(element) {
   element.hidden = confirm === undefined;
   if (shown.confirm === confirm) return;
   shown.confirm = confirm;
-  if (confirm === undefined) return;
+  if (confirm === undefined) {
+    element.innerHTML = "";
+    return;
+  }
   const yes =
     confirm.yes === undefined
       ? ""

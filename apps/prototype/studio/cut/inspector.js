@@ -1,4 +1,4 @@
-import { versionsOf } from "../board/shotFacts.js";
+import { versionsOf } from "../shots/shotFacts.js";
 import { assetTitle } from "../art.js";
 import { assetById, findClip, shotOfClip } from "../model/facts.js";
 import { framesPerSecond, studio } from "../store.js";

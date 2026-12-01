@@ -4,7 +4,8 @@ import { editTimeline } from "../edits.js";
 import { usedAssetIds } from "../model/facts.js";
 import { placeAsset } from "../model/operations.js";
 import { change, nextId, notify, showToast, studio } from "../store.js";
-import { escapeText } from "../text.js";
+import { countText, escapeText } from "../text.js";
+import { shotsOfChapter } from "../seed/story.js";
 
 const filters = [
   { id: "all", name: "All", test: ({ asset }) => !asset.discarded },
@@ -26,8 +27,9 @@ const filters = [
   { id: "discarded", name: "Discarded", test: ({ asset }) => asset.discarded },
 ];
 
-function groupsOf(assets) {
-  const shotGroups = studio.shots.map((shot) => ({
+function groupsOf(options) {
+  const { assets, shots } = options;
+  const shotGroups = shots.map((shot) => ({
     name: `Shot ${shot.number}, ${shot.title}`,
     assets: assets.filter(
       (asset) => asset.shotId === shot.id && asset.kind !== "voice",
@@ -64,34 +66,41 @@ function tileMarkup(options) {
   </li>`;
 }
 
+function inChapter(options) {
+  const { chapterId, shots } = options;
+  if (chapterId === undefined) return () => true;
+  const shotIds = new Set(shots.map((shot) => shot.id));
+  return (asset) => asset.shotId === undefined || shotIds.has(asset.shotId);
+}
+
 export function mediaListMarkup(options) {
-  const { compact } = options;
+  const { compact, chapterId } = options;
   const used = usedAssetIds(studio.timeline);
+  const shots =
+    chapterId === undefined
+      ? studio.shots
+      : shotsOfChapter({ chapterId, shots: studio.shots });
+  const assets = studio.assets.filter(inChapter({ chapterId, shots }));
   const filter =
     filters.find((each) => each.id === studio.mediaFilter) ?? filters[0];
-  const shown = studio.assets.filter((asset) => filter.test({ asset, used }));
+  const shown = assets.filter((asset) => filter.test({ asset, used }));
+  const discarded = assets.filter((asset) => asset.discarded).length;
   const chips = filters
     .map(
       (each) =>
-        `<button type="button" class="chip" data-action="media-filter" data-filter="${each.id}" aria-pressed="${each.id === filter.id}">${each.name} <span>${studio.assets.filter((asset) => each.test({ asset, used })).length}</span></button>`,
+        `<button type="button" class="chip" data-action="media-filter" data-filter="${each.id}" aria-pressed="${each.id === filter.id}">${each.name} <span>${assets.filter((asset) => each.test({ asset, used })).length}</span></button>`,
     )
     .join("");
-  const groups = groupsOf(shown)
+  const groups = groupsOf({ assets: shown, shots })
     .map(
       (group) =>
         `<section class="media-group"><h3>${escapeText(group.name)}</h3><ul class="tiles">${group.assets.map((asset) => tileMarkup({ asset, used, compact })).join("")}</ul></section>`,
     )
     .join("");
-  return `<div class="chips">${chips}</div>${groups === "" ? `<p class="fact">Nothing here.</p>` : groups}`;
-}
-
-export function renderMedia(element) {
-  const discarded = studio.assets.filter((asset) => asset.discarded).length;
-  element.innerHTML = `<div class="media-head">
-      <div><h2>Media</h2><p class="fact">Every picture, clip, voice line, and piece of music from every round. Discard hides a file and keeps it until you empty the discarded files. Drag a file onto a track in the cut.</p></div>
-      <button type="button" data-action="empty-discarded" ${discarded === 0 ? "disabled" : ""}>Empty discarded (${discarded})</button>
-    </div>
-    ${mediaListMarkup({ compact: false })}`;
+  const empty = compact
+    ? ""
+    : `<button type="button" data-action="empty-discarded" data-chapter="${chapterId ?? ""}" ${discarded === 0 ? "disabled" : ""}>Empty discarded (${discarded})</button>`;
+  return `<div class="media-bar"><div class="chips">${chips}</div>${empty}</div>${groups === "" ? `<p class="fact">Nothing here.</p>` : groups}`;
 }
 
 function assetOf(assetId) {
@@ -151,17 +160,32 @@ onClick({
     });
     if (added) showToast("Added at the playhead, or in the next gap after it.");
   },
-  "empty-discarded": () => {
-    const count = studio.assets.filter((asset) => asset.discarded).length;
+  "empty-discarded": ({ data }) => {
+    const chapterId = data.chapter === "" ? undefined : data.chapter;
+    const shots =
+      chapterId === undefined
+        ? studio.shots
+        : shotsOfChapter({ chapterId, shots: studio.shots });
+    const isScoped = inChapter({ chapterId, shots });
+    const doomed = studio.assets.filter(
+      (asset) => asset.discarded && isScoped(asset),
+    );
+    const files = countText({
+      count: doomed.length,
+      one: "file",
+      many: "files",
+    });
     change({
       confirm: {
         kind: "danger",
-        title: `Delete ${count === 1 ? "1 file" : `${count} files`} from this computer?`,
+        title: `Delete ${files} from this computer?`,
         body: "You cannot undo this. Kept and used files are not touched.",
         yes: "Delete the files",
         onYes: () => {
-          studio.assets = studio.assets.filter((asset) => !asset.discarded);
-          showToast(`Deleted ${count === 1 ? "1 file" : `${count} files`}.`);
+          studio.assets = studio.assets.filter(
+            (asset) => !doomed.includes(asset),
+          );
+          showToast(`Deleted ${files}.`);
         },
       },
     });

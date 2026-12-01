@@ -2,51 +2,11 @@ import { onClick } from "../actions.js";
 import { placeInCut, startShotWork } from "../lead/shotWork.js";
 import { openComposer } from "../side/notes.js";
 import { presetChoices } from "../seed/shots.js";
-import { change, notify, showToast, studio } from "../store.js";
-import { escapeText } from "../text.js";
-import { shotCardMarkup } from "./shotCard.js";
-import { nextBoardAction, stageOf } from "./shotFacts.js";
+import { notify, showToast, studio } from "../store.js";
 
 const shotOf = (shotId) => studio.shots.find((shot) => shot.id === shotId);
 
-export function renderBoard(element) {
-  const { shots, assets } = studio;
-  const next = nextBoardAction({ shots, assets });
-  const locked = shots.filter((shot) => shot.locked).length;
-  const waiting = shots.filter((shot) =>
-    ["pick-picture", "pick-draft"].includes(stageOf({ shot, assets })),
-  ).length;
-  element.innerHTML = `<div class="board-head">
-      <div>
-        <h2>Board</h2>
-        <p class="fact">${shots.length} shots. ${locked} approved and locked. ${waiting} wait for your pick. Pictures come first, then cheap draft clips, then the final of the draft you pick.</p>
-      </div>
-      <button type="button" class="primary" data-action="board-next" data-kind="${next.kind}">${escapeText(next.text)}</button>
-    </div>
-    <div class="board-grid">${shots.map(shotCardMarkup).join("")}</div>`;
-}
-
 onClick({
-  "board-next": () => {
-    const next = nextBoardAction({
-      shots: studio.shots,
-      assets: studio.assets,
-    });
-    if (next.kind === "cut") {
-      change({ view: "cut" });
-      return;
-    }
-    if (next.kind === "approve") {
-      next.shots.forEach((shot) => {
-        shot.pictureApproved = true;
-      });
-      showToast(
-        `Approved ${next.shots.length === 1 ? "1 picture" : `${next.shots.length} pictures`}. Draft clips start from them.`,
-      );
-      return;
-    }
-    startShotWork({ kind: next.kind, shots: next.shots });
-  },
   "make-shot-work": ({ data }) => {
     const shot = shotOf(data.shot);
     if (shot !== undefined) startShotWork({ kind: data.kind, shots: [shot] });
@@ -59,9 +19,7 @@ onClick({
     const shot = shotOf(data.shot);
     if (shot === undefined) return;
     shot.pictureApproved = true;
-    showToast(
-      `Shot ${shot.number}: picture approved. Its clips start from it.`,
-    );
+    showToast(`Shot ${shot.number}: draft clips start from this picture.`);
   },
   "lock-shot": ({ data }) => {
     const shot = shotOf(data.shot);
@@ -90,12 +48,12 @@ onClick({
     if (asset.kind === "picture") {
       const hadClip = shot.usedClipId !== undefined;
       shot.usedPictureId = asset.id;
-      shot.pictureApproved = false;
+      shot.pictureApproved = true;
       shot.usedClipId = undefined;
       placeInCut(shot);
       if (hadClip) {
         showToast(
-          `Shot ${shot.number} now shows picture ${asset.number} in the cut. Its clips started from another picture, so approve this one and make new drafts.`,
+          `Shot ${shot.number} now uses picture ${asset.number}. Its clips started from another picture, so make new drafts.`,
         );
         return;
       }

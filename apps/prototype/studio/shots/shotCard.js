@@ -29,7 +29,7 @@ function actionsOf(options) {
       button({
         action: "approve-picture",
         shot,
-        text: "Approve picture",
+        text: "Use this picture",
         primary: true,
       }),
       workButton({ shot, kind: "pictures", text: "More pictures" }),
@@ -66,13 +66,14 @@ function versionStrip(options) {
   return `<div class="versions" aria-label="Versions of shot ${shot.number}">${items}</div>`;
 }
 
-function presetChips(shot) {
-  return Object.entries(shot.presets)
+function presetsMarkup(shot) {
+  const chips = Object.entries(shot.presets)
     .map(
       ([preset, value]) =>
         `<button type="button" class="preset" data-action="cycle-preset" data-shot="${shot.id}" data-preset="${preset}" title="Change the ${preset}">${escapeText(value)}</button>`,
     )
     .join("");
+  return `<details class="presets"><summary>Camera: ${escapeText(Object.values(shot.presets).join(", "))}</summary><div class="chips">${chips}</div></details>`;
 }
 
 export function shotCardMarkup(shot) {
@@ -97,7 +98,7 @@ export function shotCardMarkup(shot) {
     </button>
     <p class="stage-line">${stageTexts[stage]}${shot.presetsChanged ? ". New presets apply to the next round" : ""}</p>
     ${versionStrip({ shot, versions })}
-    <div class="presets">${presetChips(shot)}</div>
+    ${presetsMarkup(shot)}
     <p class="shot-line">“${escapeText(shot.line)}”</p>
     <footer class="shot-actions">
       ${actionsOf({ shot, stage })}

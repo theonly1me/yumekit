@@ -1,10 +1,10 @@
-import { picturesOf, clipsOf } from "../board/shotFacts.js";
+import { picturesOf, clipsOf } from "../shots/shotFacts.js";
 import { recordVersion } from "../edits.js";
 import { captionClip, framesOf, mediaClip } from "../model/clips.js";
 import { endOf, shotOfClip, trackOf } from "../model/facts.js";
 import { priceOf, shotAsset } from "../seed/shots.js";
 import { nextId, studio } from "../store.js";
-import { askToSpend, leadSays, runLead } from "./run.js";
+import { canSpend, leadSays, runLead, shotsText } from "./run.js";
 
 const works = {
   pictures: {
@@ -103,34 +103,29 @@ export function startShotWork(options) {
   const { kind, shots } = options;
   const work = works[kind];
   const price = shots.length * work.count * work.price;
-  const names = `${shots.length === 1 ? "shot" : "shots"} ${shots.map((shot) => shot.number).join(", ")}`;
-  askToSpend({
-    text: `Make ${work.noun} for ${names}?`,
+  const names = shotsText(shots);
+  if (!canSpend(price)) return;
+  shots.forEach((shot) => {
+    shot.making = kind;
+  });
+  runLead({
+    label: `Making ${work.noun} for ${names}`,
+    steps: shots.map(
+      (shot) => `Shot ${shot.number}: ${work.count} ${work.noun}`,
+    ),
     price,
-    onYes: () => {
-      shots.forEach((shot) => {
-        shot.making = kind;
-      });
-      runLead({
-        label: `Making ${work.noun} for ${names}`,
-        steps: shots.map(
-          (shot) => `Shot ${shot.number}: ${work.count} ${work.noun}`,
-        ),
-        price,
-        onStep: (index) => makeFor({ work, shot: shots[index] }),
-        onDone: () => {
-          if (kind === "finals")
-            recordVersion({
-              by: "lead",
-              summary: `Final of ${names} in the cut`,
-            });
-          leadSays(
-            kind === "finals"
-              ? `The final of ${names} is in the cut. Open the cut to watch it.`
-              : `The ${work.noun} for ${names} are on the board. Pick the one you like on each shot.`,
-          );
-        },
-      });
+    onStep: (index) => makeFor({ work, shot: shots[index] }),
+    onDone: () => {
+      if (kind === "finals")
+        recordVersion({
+          by: "lead",
+          summary: `Final of ${names} in the cut`,
+        });
+      leadSays(
+        kind === "finals"
+          ? `The final of ${names} is in the cut. Open the cut to watch it.`
+          : `The ${work.noun} for ${names} are ready. Pick the one you like on each shot.`,
+      );
     },
   });
 }
