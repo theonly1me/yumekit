@@ -103,16 +103,16 @@ export function startShotWork(options) {
   const { kind, shots } = options;
   const work = works[kind];
   const price = shots.length * work.count * work.price;
-  const names = shots.map((shot) => shot.number).join(", ");
+  const names = `${shots.length === 1 ? "shot" : "shots"} ${shots.map((shot) => shot.number).join(", ")}`;
   askToSpend({
-    text: `Make ${work.noun} for ${shots.length === 1 ? "shot" : "shots"} ${names}?`,
+    text: `Make ${work.noun} for ${names}?`,
     price,
     onYes: () => {
       shots.forEach((shot) => {
         shot.making = kind;
       });
       runLead({
-        label: `Making ${work.noun} for ${shots.length === 1 ? "shot" : "shots"} ${names}`,
+        label: `Making ${work.noun} for ${names}`,
         steps: shots.map(
           (shot) => `Shot ${shot.number}: ${work.count} ${work.noun}`,
         ),
@@ -122,12 +122,12 @@ export function startShotWork(options) {
           if (kind === "finals")
             recordVersion({
               by: "lead",
-              summary: `Finals of shots ${names} in the cut`,
+              summary: `Final of ${names} in the cut`,
             });
           leadSays(
             kind === "finals"
-              ? `The finals of shots ${names} are in the cut. Open the cut to watch them.`
-              : `The ${work.noun} for shots ${names} are on the board. Pick the one you like on each shot.`,
+              ? `The final of ${names} is in the cut. Open the cut to watch it.`
+              : `The ${work.noun} for ${names} are on the board. Pick the one you like on each shot.`,
           );
         },
       });

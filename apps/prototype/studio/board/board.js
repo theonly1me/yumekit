@@ -88,8 +88,17 @@ onClick({
       return;
     }
     if (asset.kind === "picture") {
+      const hadClip = shot.usedClipId !== undefined;
       shot.usedPictureId = asset.id;
       shot.pictureApproved = false;
+      shot.usedClipId = undefined;
+      placeInCut(shot);
+      if (hadClip) {
+        showToast(
+          `Shot ${shot.number} now shows picture ${asset.number} in the cut. Its clips started from another picture, so approve this one and make new drafts.`,
+        );
+        return;
+      }
     } else {
       shot.usedClipId = asset.id;
       placeInCut(shot);

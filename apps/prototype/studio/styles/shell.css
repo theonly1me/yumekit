@@ -129,7 +129,7 @@ body[data-view="cut"] #view {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 76px;
+  bottom: 92px;
   z-index: 40;
   max-width: 560px;
   padding: 10px 16px;

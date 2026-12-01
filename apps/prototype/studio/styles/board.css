@@ -97,8 +97,8 @@ button.shot-picture {
 
 .versions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
 }
 
 button.version {

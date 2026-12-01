@@ -1,5 +1,10 @@
 import { onClick } from "../actions.js";
-import { editTimeline, redoEdit, undoEdit } from "../edits.js";
+import {
+  editTimeline,
+  redoEdit,
+  refusedWhileWatching,
+  undoEdit,
+} from "../edits.js";
 import { findClip } from "../model/facts.js";
 import { removeClips, splitClip } from "../model/operations.js";
 import { openComposer } from "../side/notes.js";
@@ -14,17 +19,16 @@ export function selectedClips() {
 }
 
 export function splitAtPlayhead() {
+  if (refusedWhileWatching()) return;
   const frame = Math.round(studio.playhead);
-  const chosen = selectedClips();
-  const targets =
-    chosen.length > 0
-      ? chosen
-      : studio.timeline.tracks
-          .slice(0, 1)
-          .flatMap((track) => track.clips.map((clip) => ({ track, clip })));
-  const hits = targets.filter(
-    ({ clip }) => clip.start < frame && frame < clip.start + clip.duration,
-  );
+  const isUnderPlayhead = ({ clip }) =>
+    clip.start < frame && frame < clip.start + clip.duration;
+  const chosen = selectedClips().filter(isUnderPlayhead);
+  const video = studio.timeline.tracks
+    .slice(0, 1)
+    .flatMap((track) => track.clips.map((clip) => ({ track, clip })))
+    .filter(isUnderPlayhead);
+  const hits = chosen.length > 0 ? chosen : video;
   if (hits.length === 0) {
     showToast("Move the playhead over a clip to split it.");
     return;
@@ -42,6 +46,7 @@ export function splitAtPlayhead() {
 
 export function deleteSelected(options) {
   const { ripple } = options;
+  if (refusedWhileWatching()) return;
   const clipIds = [...studio.selection.clipIds];
   if (clipIds.length === 0) {
     showToast("Select a clip first.");

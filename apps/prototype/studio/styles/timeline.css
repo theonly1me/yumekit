@@ -1,12 +1,13 @@
 .timeline {
   display: grid;
   border-top: 1px solid var(--line);
-  padding-bottom: 64px;
+  padding-bottom: 60px;
   background: var(--ground);
 }
 
 .timeline-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
@@ -90,4 +91,15 @@ button.tool[aria-pressed="true"] {
   position: relative;
   border-top: 1px solid var(--line);
   touch-action: none;
+}
+
+@media (max-height: 840px) {
+  .track-heads,
+  .lanes {
+    grid-auto-rows: 32px;
+  }
+
+  .review-strip ol {
+    max-height: 72px;
+  }
 }

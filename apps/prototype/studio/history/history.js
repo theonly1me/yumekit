@@ -48,7 +48,11 @@ onClick({
     studio.watching = undefined;
     studio.sheet = undefined;
     studio.review = undefined;
-    recordVersion({ by: "you", summary: `Restored version ${entry.number}` });
+    recordVersion({
+      by: "you",
+      summary: `Restored version ${entry.number}`,
+      separate: true,
+    });
     showToast(
       `Version ${entry.number} is the cut again. Undo brings back the one before.`,
     );

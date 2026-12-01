@@ -55,6 +55,14 @@ function shotsAt(options) {
 export function nextBoardAction(options) {
   const { shots, assets } = options;
   const at = (stage) => shotsAt({ shots, assets, stage });
+  const picked = at("pick-picture");
+  if (picked.length > 0) {
+    return {
+      kind: "approve",
+      shots: picked,
+      text: `Approve the ${picked.length === 1 ? "picked picture" : `${picked.length} picked pictures`}`,
+    };
+  }
   const empty = at("empty");
   if (empty.length > 0) {
     const price = empty.length * 3 * priceOf("picture");
@@ -62,14 +70,6 @@ export function nextBoardAction(options) {
       kind: "pictures",
       shots: empty,
       text: `Make pictures for ${empty.length === 1 ? "shot" : "shots"} ${empty.map((shot) => shot.number).join(", ")}, about ${dollarsText(price)}`,
-    };
-  }
-  const picked = at("pick-picture");
-  if (picked.length > 0) {
-    return {
-      kind: "approve",
-      shots: picked,
-      text: `Approve the ${picked.length === 1 ? "picked picture" : `${picked.length} picked pictures`}`,
     };
   }
   const drafts = at("needs-drafts");

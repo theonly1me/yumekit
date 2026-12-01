@@ -1,6 +1,6 @@
 import { reviewStripMarkup } from "../changes/reviewStrip.js";
 import { endFrame } from "../model/facts.js";
-import { studio } from "../store.js";
+import { shownTimeline, studio } from "../store.js";
 import { timeText } from "../text.js";
 import { mediaListMarkup } from "../media/media.js";
 import { inspectorMarkup } from "./inspector.js";
@@ -24,7 +24,7 @@ function transportMarkup() {
     .join("");
   return `<div class="transport">
     ${toolButton({ action: "toggle-play", text: studio.playing ? "Pause" : "Play", key: "Space" })}
-    <span class="clock" data-clock="true">${timeText(studio.playhead)} <span>of ${timeText(endFrame(studio.timeline))}</span></span>
+    <span class="clock" data-clock="true">${timeText(studio.playhead)} <span>of ${timeText(endFrame(shownTimeline()))}</span></span>
     <div class="segments" role="group" aria-label="Platform">${platformsMarkup}</div>
   </div>`;
 }

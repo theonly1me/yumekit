@@ -34,6 +34,23 @@ export function splitClip(options) {
   return second.id;
 }
 
+export function closeGap(options) {
+  const { tracks, from, length } = options;
+  const end = from + length;
+  tracks.forEach((track) => {
+    track.clips = track.clips.filter(
+      (clip) => clip.start < from || endOf(clip) > end,
+    );
+    track.clips.forEach((clip) => {
+      if (clip.start >= end) {
+        clip.start -= length;
+      } else if (clip.start < from && endOf(clip) > from) {
+        clip.duration -= Math.min(length, endOf(clip) - from);
+      }
+    });
+  });
+}
+
 export function removeClips(options) {
   const { timeline, clipIds, ripple } = options;
   clipIds.forEach((clipId) => {
@@ -42,11 +59,8 @@ export function removeClips(options) {
     const { track, clip } = placed;
     track.clips = track.clips.filter((other) => other.id !== clipId);
     if (!ripple) return;
-    track.clips
-      .filter((other) => other.start >= endOf(clip))
-      .forEach((other) => {
-        other.start -= clip.duration;
-      });
+    const tracks = track.kind === "video" ? timeline.tracks : [track];
+    closeGap({ tracks, from: clip.start, length: clip.duration });
   });
 }
 

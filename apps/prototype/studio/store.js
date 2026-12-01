@@ -33,6 +33,11 @@ export const studio = {
   ...progressProject(),
 };
 
+export function shownTimeline() {
+  const watched = studio.history.find((entry) => entry.id === studio.watching);
+  return watched?.timeline ?? studio.timeline;
+}
+
 export function onChange(listener) {
   listeners.push(listener);
 }

@@ -6,7 +6,8 @@ const intros = {
   highlights:
     "Changed parts glow on the timeline. Undo any change you do not want.",
   compare: "The picture shows the cut before and after each change.",
-  suggestions: "Nothing is in the cut until you accept it.",
+  suggestions:
+    "Accept or reject each change. Only accepted changes are in the cut.",
 };
 
 function actionsOf(item) {

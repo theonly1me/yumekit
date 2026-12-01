@@ -1,5 +1,5 @@
 import { endFrame } from "../model/facts.js";
-import { change, framesPerSecond, studio } from "../store.js";
+import { change, framesPerSecond, shownTimeline, studio } from "../store.js";
 import { timeText } from "../text.js";
 import { pixelsOf } from "./timeline.js";
 import { viewerMarkup } from "./viewer.js";
@@ -13,14 +13,14 @@ export function refreshFrame() {
   }
   const clock = document.querySelector("[data-clock]");
   if (clock !== null) {
-    clock.innerHTML = `${timeText(studio.playhead)} <span>of ${timeText(endFrame(studio.timeline))}</span>`;
+    clock.innerHTML = `${timeText(studio.playhead)} <span>of ${timeText(endFrame(shownTimeline()))}</span>`;
   }
 }
 
 export function seek(frame) {
   studio.playhead = Math.max(
     0,
-    Math.min(endFrame(studio.timeline), Math.round(frame)),
+    Math.min(endFrame(shownTimeline()), Math.round(frame)),
   );
   refreshFrame();
 }
@@ -30,7 +30,7 @@ export function togglePlay() {
     change({ playing: false });
     return;
   }
-  const end = endFrame(studio.timeline);
+  const end = endFrame(shownTimeline());
   if (studio.playhead >= end) studio.playhead = 0;
   change({ playing: true });
   let last = performance.now();

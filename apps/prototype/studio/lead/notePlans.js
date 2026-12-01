@@ -1,4 +1,5 @@
 import { framesOf } from "../model/clips.js";
+import { closeGap } from "../model/operations.js";
 import {
   clipAt,
   endOf,
@@ -12,7 +13,7 @@ import { nextId, studio } from "../store.js";
 const rules = [
   { kind: "music", pattern: /music|loud|quiet|volume|drum/i },
   { kind: "caption", pattern: /caption|word|spell|typo|text|say/i },
-  { kind: "trim", pattern: /long|slow|drag|short|tight|trim|cut/i },
+  { kind: "trim", pattern: /long|slow|drag|short|tight|trim|cut|fast/i },
 ];
 
 function frameOf(target) {
@@ -66,10 +67,13 @@ function shorter(text) {
 }
 
 const apply = {
-  music: ({ timeline, frame }) => {
+  music: ({ timeline, frame, note }) => {
     const clip = clipOnTrack({ timeline, trackId: "music", frame });
     if (clip === undefined) return undefined;
-    clip.volume -= 4;
+    const louder = /louder|too quiet|cannot hear|can't hear|turn it up/i.test(
+      note.text,
+    );
+    clip.volume += louder ? 4 : -4;
     return { summary: `Music 4 dB quieter (now ${clip.volume} dB)` };
   },
   caption: ({ timeline, frame, note }) => {
@@ -79,20 +83,26 @@ const apply = {
     clip.text = quotedWords(note.text) ?? shorter(before);
     return { summary: `Caption now says “${clip.text}”` };
   },
-  trim: ({ timeline, frame, shot }) => {
+  trim: ({ timeline, frame, note, shot }) => {
     const clip = clipOnTrack({ timeline, trackId: "video", frame });
     if (clip === undefined) return undefined;
-    const cut = framesOf(0.75);
+    const step = framesOf(0.75);
     const oldEnd = endOf(clip);
-    clip.duration -= cut;
-    const shifted = ["video", "captions", "voice"].flatMap((trackId) =>
-      (trackOf({ timeline, trackId })?.clips ?? []).filter(
-        (other) => other.start >= oldEnd,
-      ),
-    );
-    shifted.forEach((other) => {
-      other.start -= cut;
-    });
+    if (/slower|longer|more time|linger|hold/i.test(note.text)) {
+      timeline.tracks.forEach((track) =>
+        track.clips
+          .filter((other) => other.start >= oldEnd)
+          .forEach((other) => {
+            other.start += step;
+          }),
+      );
+      clip.duration += step;
+      return {
+        summary: `Shot ${shot?.number ?? ""} 0.8 s longer, the rest moves back`,
+      };
+    }
+    clip.duration -= step;
+    closeGap({ tracks: timeline.tracks, from: oldEnd - step, length: step });
     return {
       summary: `Shot ${shot?.number ?? ""} 0.8 s shorter, the rest moves up`,
     };

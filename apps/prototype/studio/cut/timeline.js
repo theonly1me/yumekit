@@ -1,7 +1,7 @@
 import { assetArt } from "../art.js";
 import { changedClipIds, isApplied } from "../changes/review.js";
 import { assetById, endFrame, shotOfClip } from "../model/facts.js";
-import { framesPerSecond, studio } from "../store.js";
+import { framesPerSecond, shownTimeline, studio } from "../store.js";
 import { escapeText, timeText } from "../text.js";
 import { platformOf } from "./platforms.js";
 
@@ -51,7 +51,7 @@ function clipMarkup(options) {
   const { track, clip, changed } = options;
   const selected = studio.selection.clipIds.includes(clip.id);
   const fades =
-    track.kind === "video" || track.kind === "captions"
+    track.kind === "captions"
       ? ""
       : `<span class="fade-in" style="width:${pixelsOf(clip.fadeIn)}px"></span><span class="fade-out" style="width:${pixelsOf(clip.fadeOut)}px"></span>`;
   return `<div class="clip" data-clip="${clip.id}" data-kind="${track.kind}" data-selected="${selected}" data-changed="${changed}" style="left:${pixelsOf(clip.start)}px;width:${pixelsOf(clip.duration)}px">
@@ -108,19 +108,20 @@ function rangeMarkup() {
 }
 
 export function timelineWidthSeconds() {
-  return Math.max(60, endFrame(studio.timeline) / framesPerSecond + 12);
+  return Math.max(60, endFrame(shownTimeline()) / framesPerSecond + 12);
 }
 
 export function tracksMarkup() {
   const seconds = timelineWidthSeconds();
   const changed = changedClipIds();
-  const heads = studio.timeline.tracks
+  const timeline = shownTimeline();
+  const heads = timeline.tracks
     .map(
       (track) =>
         `<div class="track-head" data-kind="${track.kind}">${track.name}</div>`,
     )
     .join("");
-  const lanes = studio.timeline.tracks
+  const lanes = timeline.tracks
     .map((track) => laneMarkup({ track, changed }))
     .join("");
   return `<div class="timeline-body">

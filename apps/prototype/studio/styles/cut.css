@@ -1,7 +1,13 @@
 .cut {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(180px, 1fr) auto auto;
   height: 100%;
+  min-width: 0;
+}
+
+.cut > *,
+.cut-top > * {
+  min-width: 0;
 }
 
 .cut-top {
