@@ -16,7 +16,7 @@ function stepperMarkup({ scope, field, unit }) {
 
 function rowsMarkup(scope) {
   return `
-    <div class="setting-row"><span>Money<em>The lead stops and asks when a project reaches it.</em></span>${stepperMarkup({ scope, field: "dollars", unit: "dollars" })}</div>
+    <div class="setting-row"><span>Budget<em>The lead stops and asks when a project reaches it.</em></span>${stepperMarkup({ scope, field: "dollars", unit: "dollars" })}</div>
     <div class="setting-row"><span>Seconds of real video<em>Clips from a video model count. Pictures and drawn scenes do not.</em></span>${stepperMarkup({ scope, field: "seconds", unit: "seconds" })}</div>`;
 }
 
