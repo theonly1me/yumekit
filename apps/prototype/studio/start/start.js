@@ -1,8 +1,9 @@
-import { onClick } from "../actions.js";
+import { onClick, onInput } from "../actions.js";
 import { runLead } from "../lead/run.js";
 import { startShotWork } from "../lead/shotWork.js";
 import { freshProject } from "../seed/fresh.js";
-import { filmName, firstShots } from "../seed/shots.js";
+import { filmName } from "../seed/shots.js";
+import { logline, storyOutline } from "../seed/story.js";
 import { change, notify, replaceProject, studio } from "../store.js";
 import { escapeText } from "../text.js";
 import { destinationsMarkup, destinationsText } from "./destinations.js";
@@ -10,31 +11,28 @@ import { destinationsMarkup, destinationsText } from "./destinations.js";
 const sampleIdea =
   "A trailer for The Ninth Bell. A ferry pilot, Wren, crosses the fog to ring the broken ninth bell of her island.";
 
-const questions = [
-  {
-    id: "length",
-    text: "How long should the trailer be?",
-    options: ["30 seconds", "48 seconds", "90 seconds"],
-  },
-  {
-    id: "look",
-    text: "Which look fits the film?",
-    options: ["Paper cut", "Painted", "Live action"],
-  },
+const kinds = ["A trailer", "A movie", "A video", "An ad", "A music video"];
+
+const looks = [
+  "Paper cut",
+  "Painted",
+  "Live action",
+  "Anime",
+  "3D animation",
+  "Stop motion",
+  "Watercolor",
+  "Pixel art",
+  "Black and white film",
+  "Comic book",
+  "Let the lead decide",
 ];
 
-const flow = { idea: sampleIdea, answers: {}, index: 0 };
-
-function asked() {
-  return studio.length === "Let the AI decide"
-    ? questions
-    : questions.filter((question) => question.id !== "length");
-}
+const flow = { idea: sampleIdea, kind: "A trailer", look: undefined };
 
 function ideaMarkup() {
   return `<div class="start">
     <h1>What do you want to make?</h1>
-    <div class="chips">${["A trailer", "A movie", "A video"].map((name) => `<button type="button" class="chip" aria-pressed="${name === "A trailer"}">${name}</button>`).join("")}</div>
+    <div class="chips">${kinds.map((kind) => `<button type="button" class="chip" data-action="pick-kind" data-kind="${kind}" aria-pressed="${kind === flow.kind}">${kind}</button>`).join("")}</div>
     <div class="idea-box">
       <textarea id="idea-text" rows="4">${escapeText(flow.idea)}</textarea>
       <div class="row-end"><button type="button" class="primary" data-action="start-film">Start</button></div>
@@ -45,41 +43,48 @@ function ideaMarkup() {
 }
 
 function questionMarkup() {
-  const questionList = asked();
-  const question = questionList[flow.index];
-  const chips = question.options
+  const ownLook = looks.includes(flow.look ?? "") ? "" : (flow.look ?? "");
+  const chips = looks
     .map(
-      (option) =>
-        `<button type="button" class="chip" data-action="answer-question" data-answer="${option}" aria-pressed="${flow.answers[question.id] === option}">${option}</button>`,
+      (look) =>
+        `<button type="button" class="chip" data-action="pick-look" data-look="${look}" aria-pressed="${flow.look === look}">${look}</button>`,
     )
     .join("");
-  const last = flow.index === questionList.length - 1;
   return `<div class="start">
-    <p class="fact">Question ${flow.index + 1} of ${questionList.length}</p>
-    <h1 class="question-text">${question.text}</h1>
+    <h1 class="question-text">Which look fits the film?</h1>
     <div class="chips">${chips}</div>
+    <label class="own-look"><span>Or describe your own</span><input id="look-text" type="text" data-input="own-look" placeholder="For example: grainy 1970s film, warm light, handheld" value="${escapeText(ownLook)}" /></label>
     <div class="row-end">
-      ${flow.index === 0 ? "" : `<button type="button" data-action="question-step" data-step="-1">Back</button>`}
-      <button type="button" class="primary" data-action="question-step" data-step="1" ${flow.answers[question.id] === undefined ? "disabled" : ""}>${last ? "Send my answers" : "Next"}</button>
+      <button type="button" class="primary" data-action="send-answers" ${flow.look === undefined ? "disabled" : ""}>Send my answers</button>
     </div>
   </div>`;
+}
+
+function shotRange(chapter) {
+  const [first, last] = chapter.shots;
+  return first === last ? `Shot ${first}` : `Shots ${first} to ${last}`;
+}
+
+function chapterMarkup(chapter) {
+  const paragraphs = chapter.paragraphs
+    .map((paragraph) => `<p>${escapeText(paragraph)}</p>`)
+    .join("");
+  return `<section class="story-chapter">
+    <h2>${escapeText(chapter.name)}</h2>
+    <p class="fact">${shotRange(chapter)}</p>
+    ${paragraphs}
+  </section>`;
 }
 
 function storyMarkup() {
   if (studio.activity !== undefined) {
     return `<div class="start"><p class="fact">The lead is writing the story.</p><span class="making-line wide" aria-hidden="true"></span></div>`;
   }
-  const lines = firstShots()
-    .map(
-      (shot) =>
-        `<li><strong>${shot.number}. ${escapeText(shot.title)}</strong> ${escapeText(shot.line)}</li>`,
-    )
-    .join("");
   return `<div class="start story">
-    <p class="fact">The story for ${destinationsText()}, ${(flow.answers.look ?? "Paper cut").toLowerCase()}</p>
+    <p class="fact">${flow.kind} for ${escapeText(destinationsText())}. Look: ${escapeText(flow.look?.trim() ?? "Let the lead decide")}</p>
     <h1>${filmName}</h1>
-    <p>A ferry pilot crosses a fog that has closed her island for three days. The bell ringer is ill, one bell is cracked, and only the ninth bell can call the boats home.</p>
-    <ol class="story-shots">${lines}</ol>
+    <p class="logline">${logline}</p>
+    ${storyOutline.map(chapterMarkup).join("")}
     <div class="row-end"><button type="button" data-action="restart-film">Start again</button><button type="button" class="primary" data-action="approve-story">Approve the story</button></div>
   </div>`;
 }
@@ -94,23 +99,20 @@ export function renderStart(element) {
 }
 
 onClick({
+  "pick-kind": ({ data }) => {
+    flow.kind = data.kind;
+    notify();
+  },
   "start-film": () => {
     const text = document.getElementById("idea-text")?.value.trim() ?? "";
     flow.idea = text === "" ? sampleIdea : text;
-    flow.index = 0;
     change({ startStep: "questions" });
   },
-  "answer-question": ({ data }) => {
-    flow.answers[asked()[flow.index].id] = data.answer;
+  "pick-look": ({ data }) => {
+    flow.look = data.look;
     notify();
   },
-  "question-step": ({ data }) => {
-    const next = flow.index + Number(data.step);
-    if (next < asked().length) {
-      flow.index = Math.max(0, next);
-      notify();
-      return;
-    }
+  "send-answers": () => {
     studio.startStep = "story";
     runLead({
       label: "Writing the story",
@@ -127,5 +129,18 @@ onClick({
     replaceProject(freshProject(flow.idea));
     change({ view: "board", startStep: "idea" });
     startShotWork({ kind: "pictures", shots: studio.shots });
+  },
+});
+
+onInput({
+  "own-look": ({ target }) => {
+    const text = target instanceof HTMLInputElement ? target.value : "";
+    flow.look = text.trim() === "" ? undefined : text;
+    document
+      .querySelectorAll('[data-action="pick-look"]')
+      .forEach((chip) => chip.setAttribute("aria-pressed", "false"));
+    document
+      .querySelector('[data-action="send-answers"]')
+      ?.toggleAttribute("disabled", flow.look === undefined);
   },
 });

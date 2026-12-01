@@ -1,0 +1,16 @@
+import { storyChapters } from "../../storyText.js";
+
+export const logline =
+  "A ferry pilot crosses a fog that has closed her island for three days. The bell ringer is ill, one bell is cracked, and only the ninth bell can call the boats home.";
+
+const chapterRows = [
+  { id: "c1", name: "The last crossing", shots: [1, 3] },
+  { id: "c2", name: "Into the fog", shots: [4, 6] },
+  { id: "c3", name: "Snow on Hollin", shots: [7, 7] },
+  { id: "c4", name: "The ninth bell", shots: [8, 8] },
+];
+
+export const storyOutline = chapterRows.map((chapter) => ({
+  ...chapter,
+  paragraphs: storyChapters[chapter.id].story,
+}));
