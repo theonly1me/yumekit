@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/theonly1me/yumekit/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+
+### Features
+
+* **editor:** choose lead models, revisit takes and export each platform in its own shape ([edd63f7](https://github.com/theonly1me/yumekit/commit/edd63f70faa660d7ce25f2d51851522883c33ba7))
+* **media:** add the full BeatAPI video catalog ([#146](https://github.com/theonly1me/yumekit/issues/146)) ([5906aa2](https://github.com/theonly1me/yumekit/commit/5906aa2577fe3c2a423d4e6fe8cc10468860c05e))
+* **tools:** use stored gateway keys across providers ([#147](https://github.com/theonly1me/yumekit/issues/147)) ([b322d9e](https://github.com/theonly1me/yumekit/commit/b322d9e7030afdc327b09a37116c3d7cbd2fb125))
+
 ## [0.2.0](https://github.com/theonly1me/yumekit/compare/v0.1.1...v0.2.0) (2026-11-30)
 
 
