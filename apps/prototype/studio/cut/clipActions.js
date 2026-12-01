@@ -8,6 +8,7 @@ import {
 import { findClip } from "../model/facts.js";
 import { removeClips, splitClip } from "../model/operations.js";
 import { openComposer } from "../side/notes.js";
+import { clampZoom } from "./zoom.js";
 import { change, nextId, notify, showToast, studio } from "../store.js";
 import { rangeText, timeText } from "../text.js";
 import { togglePlay } from "./play.js";
@@ -89,12 +90,8 @@ onClick({
   redo: () => redoEdit(),
   zoom: ({ data }) =>
     change({
-      pixelsPerSecond: Math.max(
-        6,
-        Math.min(
-          120,
-          studio.pixelsPerSecond * (data.step === "1" ? 1.5 : 1 / 1.5),
-        ),
+      pixelsPerSecond: clampZoom(
+        studio.pixelsPerSecond * (data.step === "1" ? 1.5 : 1 / 1.5),
       ),
     }),
   "note-here": () =>

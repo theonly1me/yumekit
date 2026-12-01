@@ -3,6 +3,7 @@ import { endOf, shotOfClip, trackOf } from "../model/facts.js";
 import { chapterNumber, chapterOfShot } from "../chapters/chapterFacts.js";
 import { change, framesPerSecond, studio } from "../store.js";
 import { escapeText } from "../text.js";
+import { clampZoom } from "./zoom.js";
 
 export function chapterRange(chapterId) {
   const { timeline, assets, shots } = studio;
@@ -40,7 +41,7 @@ export function focusChapter(chapterId) {
     range,
     playhead: range.start,
     playing: false,
-    pixelsPerSecond: Math.max(6, Math.min(120, (width * 0.85) / seconds)),
+    pixelsPerSecond: clampZoom((width * 0.85) / seconds),
     scrollToFrame: range.start,
   });
 }

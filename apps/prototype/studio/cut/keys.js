@@ -12,6 +12,7 @@ import {
 import { timeText } from "../text.js";
 import { deleteSelected, splitAtPlayhead } from "./clipActions.js";
 import { seek, togglePlay } from "./play.js";
+import { clampZoom } from "./zoom.js";
 
 export function isTyping(target) {
   return (
@@ -23,10 +24,7 @@ export function isTyping(target) {
 
 const zoomBy = (factor) =>
   change({
-    pixelsPerSecond: Math.max(
-      6,
-      Math.min(120, studio.pixelsPerSecond * factor),
-    ),
+    pixelsPerSecond: clampZoom(studio.pixelsPerSecond * factor),
   });
 
 const keyTable = {

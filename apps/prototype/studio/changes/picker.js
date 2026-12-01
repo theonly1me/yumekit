@@ -22,8 +22,12 @@ function choose(variantId) {
   setVariant(variantId);
 }
 
+function hasChanges() {
+  return studio.view === "cut" && (studio.review?.changes.length ?? 0) > 0;
+}
+
 export function renderPicker(picker) {
-  picker.hidden = studio.view !== "cut";
+  picker.hidden = !hasChanges();
   picker.querySelectorAll(".proto-picker-item").forEach((item) => {
     const isActive =
       item.getAttribute("data-variant") === studio.changesVariant;
@@ -38,7 +42,7 @@ export function bindPicker(picker) {
   picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>${variants
     .map(
       (variant) =>
-        `<button class="proto-picker-item" data-variant="${variant.id}">${variant.name}</button>`,
+        `<button class="proto-picker-item" data-variant="${variant.id}" title="Show the lead's changes as ${variant.name.toLowerCase()}">${variant.name}</button>`,
     )
     .join("")}`;
   picker.addEventListener("click", (event) => {
@@ -48,7 +52,7 @@ export function bindPicker(picker) {
     if (variantId) choose(variantId);
   });
   document.addEventListener("keydown", (event) => {
-    if (studio.view !== "cut" || isTyping(event.target)) return;
+    if (!hasChanges() || isTyping(event.target)) return;
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
       return;
     const variant = variants[Number(event.key) - 1];
