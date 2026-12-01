@@ -1,0 +1,65 @@
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art-empty,
+.art-sound {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--well);
+  color: var(--faint);
+  font-size: var(--step--2);
+  text-align: center;
+  padding: 8px;
+}
+
+.art-sound {
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--line-strong) 0 2px,
+        transparent 2px 6px
+      )
+      center / 100% 36% no-repeat,
+    var(--well);
+  color: var(--muted);
+}
+
+.making-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0
+    0 / 40% 100% no-repeat;
+  animation: sweep 1.1s linear infinite;
+}
+
+.making-line.wide {
+  position: relative;
+  display: block;
+  width: 240px;
+  margin-top: 12px;
+}
+
+@keyframes sweep {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .making-line {
+    transition: none;
+    animation: none;
+  }
+}

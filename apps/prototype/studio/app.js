@@ -1,0 +1,89 @@
+import { setTheme, storedTheme } from "../theme.js";
+import { bindActions, onClick } from "./actions.js";
+import { renderBoard } from "./board/board.js";
+import { bindPicker, renderPicker } from "./changes/picker.js";
+import "./cut/clipActions.js";
+import { renderCut } from "./cut/cutView.js";
+import { dragState } from "./cut/dragState.js";
+import "./cut/fieldInputs.js";
+import { bindCutKeys, bindMediaDrop, bindViewerPins } from "./cut/keys.js";
+import { bindTimelinePointer } from "./cut/pointer.js";
+import { bindMediaDrag, renderMedia } from "./media/media.js";
+import { progressProject } from "./seed/progress.js";
+import { renderConfirm, renderSheet } from "./sheets/sheets.js";
+import { renderSide } from "./side/side.js";
+import { renderStart } from "./start/start.js";
+import { change, onChange, replaceProject, studio } from "./store.js";
+import { renderStudioBar } from "./studioBar.js";
+import { keepFocus } from "./keepFocus.js";
+
+const element = (id) => document.getElementById(id);
+const views = {
+  start: renderStart,
+  board: renderBoard,
+  cut: renderCut,
+  media: renderMedia,
+};
+
+function render() {
+  if (dragState.active) {
+    dragState.pending = true;
+    return;
+  }
+  keepFocus(() => {
+    document.body.dataset.view = studio.view;
+    renderStudioBar(element("studio-bar"));
+    views[studio.view](element("view"));
+    if (studio.view !== "start") renderSide(element("side"));
+    renderSheet(element("sheet-root"));
+    renderConfirm(element("confirm-root"));
+  });
+  const toast = element("toast");
+  toast.textContent = studio.toast ?? "";
+  toast.dataset.shown = String(studio.toast !== undefined);
+  renderPicker(element("picker"));
+}
+
+onClick({
+  "go-view": ({ data }) =>
+    change({
+      view: data.view,
+      playing: false,
+      watching: data.view === "cut" ? studio.watching : undefined,
+    }),
+  "jump-start": () =>
+    change({ view: "start", startStep: "idea", sheet: undefined }),
+  "jump-progress": () => {
+    replaceProject(progressProject());
+    change({ view: "board", sheet: undefined });
+  },
+  "jump-cut": () => {
+    replaceProject(progressProject());
+    change({ view: "cut", sheet: undefined });
+  },
+});
+
+const root = document.body;
+bindActions(root);
+bindTimelinePointer(root);
+bindViewerPins(root);
+bindMediaDrag(root);
+bindMediaDrop(root);
+bindCutKeys();
+bindPicker(element("picker"));
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (studio.confirm !== undefined) change({ confirm: undefined });
+  else if (studio.sheet !== undefined) change({ sheet: undefined });
+});
+element("theme").addEventListener("click", () =>
+  setTheme(
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+  ),
+);
+setTheme(storedTheme());
+const requested = new URL(window.location.href).searchParams.get("view");
+if (requested === "board" || requested === "cut" || requested === "media")
+  studio.view = requested;
+onChange(render);
+render();

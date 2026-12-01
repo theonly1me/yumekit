@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>yumekit studio, seventh pass</title>
+    <link rel="stylesheet" href="../fonts.css" />
+    <link rel="stylesheet" href="../tokens.css" />
+    <link rel="stylesheet" href="styles/shell.css" />
+    <link rel="stylesheet" href="styles/controls.css" />
+    <link rel="stylesheet" href="styles/art.css" />
+    <link rel="stylesheet" href="styles/start.css" />
+    <link rel="stylesheet" href="styles/board.css" />
+    <link rel="stylesheet" href="styles/cut.css" />
+    <link rel="stylesheet" href="styles/frame.css" />
+    <link rel="stylesheet" href="styles/timeline.css" />
+    <link rel="stylesheet" href="styles/clips.css" />
+    <link rel="stylesheet" href="styles/review.css" />
+    <link rel="stylesheet" href="styles/media.css" />
+    <link rel="stylesheet" href="styles/side.css" />
+    <link rel="stylesheet" href="styles/sheets.css" />
+    <link rel="stylesheet" href="styles/picker.css" />
+  </head>
+  <body data-view="start">
+    <header class="review-bar">
+      <p>Editor design, seventh pass: one cut, no takes</p>
+      <nav class="review-nav" aria-label="Places to start">
+        <button type="button" class="tab" data-action="jump-start">
+          Start a new film
+        </button>
+        <button type="button" class="tab" data-action="jump-progress">
+          A film in progress
+        </button>
+        <button type="button" class="tab" data-action="jump-cut">
+          The cut
+        </button>
+        <a class="tab-link" href="../">Sixth pass, with takes</a>
+        <a class="tab-link" href="../iphone/">iPhone</a>
+      </nav>
+      <button type="button" class="tab" id="theme">
+        Show the light version
+      </button>
+    </header>
+    <div class="studio">
+      <header class="studio-bar" id="studio-bar"></header>
+      <div class="studio-main">
+        <main id="view"></main>
+        <aside class="side" id="side" aria-label="The lead"></aside>
+      </div>
+    </div>
+    <div id="sheet-root" hidden></div>
+    <div id="confirm-root" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <nav class="proto-picker" id="picker" aria-label="Prototype variants"></nav>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

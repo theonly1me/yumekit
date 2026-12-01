@@ -1,0 +1,54 @@
+.start {
+  display: grid;
+  gap: 24px;
+  width: min(720px, 100% - 48px);
+  margin: 72px auto;
+}
+
+.start h1 {
+  font-size: var(--step-3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.start h1.question-text {
+  font-size: var(--step-2);
+}
+
+.idea-box {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+.idea-box textarea {
+  border: 0;
+  font-size: var(--step-1);
+}
+
+.start.story p {
+  max-width: 65ch;
+}
+
+.story-shots {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.story-shots li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.story-shots strong {
+  color: var(--text);
+  font-weight: 500;
+  margin-right: 8px;
+}

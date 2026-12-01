@@ -1,0 +1,118 @@
+.caption {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 7%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.caption span {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: clamp(11px, 2.2vh, 20px);
+  line-height: 1.6;
+  box-decoration-break: clone;
+}
+
+.caption[data-style="Large and bold"] span {
+  font-weight: 700;
+  font-size: clamp(14px, 3.2vh, 28px);
+  background: none;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.8);
+}
+
+.caption[data-style="Word by word"] span {
+  background: var(--accent);
+  color: #15140f;
+}
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #15140f;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.frame-badges {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.frame-tag,
+button.frame-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11px;
+  border: 0;
+}
+
+button.frame-badge {
+  background: var(--accent);
+  color: #15140f;
+}
+
+.frame figcaption {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 11px;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+}
+
+.clock span {
+  color: var(--faint);
+}
+
+.transport .segments {
+  margin-left: auto;
+}
+
+.watching-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  background: var(--accent);
+  color: #15140f;
+  font-size: var(--step--1);
+}
+
+.watching-bar p {
+  margin-right: auto;
+}
+
+.watching-bar button {
+  border-color: rgb(0 0 0 / 0.3);
+}
