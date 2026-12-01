@@ -143,3 +143,29 @@
 .export-row[data-picked="false"] {
   color: var(--muted);
 }
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.sheet .destination-grid {
+  grid-template-columns: minmax(0, 1fr);
+}

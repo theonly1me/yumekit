@@ -52,7 +52,7 @@ export function canSpend(price) {
   const left = studio.spend.limit - studio.spend.used;
   if (price <= left) return true;
   showToast(
-    `This costs about $${price.toFixed(2)}, and $${left.toFixed(2)} is left in this project.`,
+    `This costs about $${price.toFixed(2)}, and $${left.toFixed(2)} is left in the budget. Raise it in Settings.`,
   );
   return false;
 }

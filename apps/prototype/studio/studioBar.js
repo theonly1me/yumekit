@@ -38,6 +38,7 @@ export function renderStudioBar(element) {
       ${working}
       <span class="spend">${dollarsText(studio.spend.used)} of ${dollarsText(studio.spend.limit)}</span>
       <button type="button" data-action="open-history">History</button>
+      <button type="button" data-action="open-settings">Settings</button>
       <button type="button" class="primary" data-action="open-export">Export</button>
     </div>`;
 }

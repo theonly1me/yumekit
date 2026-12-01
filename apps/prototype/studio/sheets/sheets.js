@@ -3,8 +3,13 @@ import { historyMarkup } from "../history/history.js";
 import { change, notify, studio } from "../store.js";
 import { escapeText } from "../text.js";
 import { exportMarkup } from "./export.js";
+import { settingsMarkup } from "./settings.js";
 
-const sheets = { history: historyMarkup, export: exportMarkup };
+const sheets = {
+  history: historyMarkup,
+  settings: settingsMarkup,
+  export: exportMarkup,
+};
 
 const shown = { sheet: undefined, confirm: undefined };
 
