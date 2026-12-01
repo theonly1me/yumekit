@@ -1,7 +1,9 @@
 import { setTheme, storedTheme } from "../theme.js";
 import { bindActions, onClick } from "./actions.js";
 import { renderBoard } from "./chapters/board.js";
+import { bindInlineEdit } from "./inlineEdit.js";
 import "./shots/shotActions.js";
+import { bindVersionPins } from "./shots/marks.js";
 import { bindPicker, renderPicker } from "./changes/picker.js";
 import "./cut/clipActions.js";
 import { renderCut } from "./cut/cutView.js";
@@ -11,6 +13,7 @@ import { bindCutKeys, bindMediaDrop, bindViewerPins } from "./cut/keys.js";
 import { bindTimelinePointer } from "./cut/pointer.js";
 import { bindMediaDrag } from "./media/media.js";
 import { progressProject } from "./seed/progress.js";
+import { firstStory } from "./seed/story.js";
 import { renderConfirm, renderSheet } from "./sheets/sheets.js";
 import { renderSide } from "./side/side.js";
 import { renderStart } from "./start/start.js";
@@ -70,19 +73,27 @@ onClick({
       platformIds: ["youtube"],
       platformId: "youtube",
       length: "Let the AI decide",
+      story: firstStory(),
     }),
   "jump-progress": () => {
     replaceProject(progressProject());
-    change({ view: "board", chapterId: "c2", sheet: undefined });
+    change({
+      view: "board",
+      chapterId: "c2",
+      sheet: undefined,
+      story: firstStory(),
+    });
   },
   "jump-cut": () => {
     replaceProject(progressProject());
-    change({ view: "cut", sheet: undefined });
+    change({ view: "cut", sheet: undefined, story: firstStory() });
   },
 });
 
 const root = document.body;
 bindActions(root);
+bindInlineEdit(root);
+bindVersionPins(root);
 bindTimelinePointer(root);
 bindViewerPins(root);
 bindMediaDrag(root);

@@ -1,4 +1,4 @@
-import { chapterOfShot } from "../seed/story.js";
+import { chapterOfShot } from "../chapters/chapterFacts.js";
 import { onClick } from "../actions.js";
 import { sendNotes } from "../lead/answerNotes.js";
 import { change, notify, studio } from "../store.js";

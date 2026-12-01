@@ -1,4 +1,4 @@
-export const filmName = "The Ninth Bell";
+import { versionName } from "./versionNames.js";
 
 export const presetChoices = {
   camera: ["Slow push in", "Static", "Pan left", "Handheld", "Crane up"],
@@ -48,15 +48,17 @@ export function priceOf(stage) {
 export function shotAsset(options) {
   const { id, shot, kind, stage, number, round } = options;
   const isClip = kind === "clip";
+  const variant = (number - 1) % 3;
   return {
     id,
     kind,
     stage,
     number,
     round,
+    name: versionName({ shot, kind, variant }),
     shotId: shot.id,
     art: shot.art,
-    variant: (number - 1) % 3,
+    variant,
     mirror: number % 2 === 0,
     seconds: isClip ? shot.seconds + 1 : undefined,
     quality: !isClip ? "Picture" : stage === "final" ? "1080p" : "480p",
@@ -64,6 +66,10 @@ export function shotAsset(options) {
     cost: isClip ? priceOf(stage) : priceOf("picture"),
     discarded: false,
     kept: false,
+    verdict: undefined,
+    tags: [],
+    marks: [],
+    comment: "",
   };
 }
 

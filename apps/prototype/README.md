@@ -18,7 +18,8 @@ The page is plain HTML, CSS, and JavaScript modules. It has no build step and no
 
 `studio/` is the seventh pass. It replaces takes with one board and one cut:
 
-- The **Board** lists the chapters of the story. Each chapter page shows its story, its shots, and its media. Pictures come first, then cheap draft clips, then the final of the picked draft. An approved shot is locked against the lead.
+- The **Board** lists the chapters of the story. Each chapter page shows its story, its shots, and its media. Every version of a shot sits under the shot name, with pins, quick tags, and words, as in takes. Pictures come first, then cheap draft clips, then the final. An approved shot is locked against the lead.
+- The film name, the chapter names, the chapter text, the shot names, and the version names change in place.
 - The **Cut** is a timeline editor with video, overlay, caption, voice, music, and sound tracks. It splits, trims, moves, deletes, crops, and reframes clips for each platform. It can focus on one chapter.
 - **Notes** sit on a moment, a range, a pin on the picture, or a shot. The lead changes the same cut, and only what each note names.
 - The lead's changes come back in one of three styles: Highlights, Compare, or Suggestions. The picker at the bottom of the cut switches between them (keys 1 to 3).

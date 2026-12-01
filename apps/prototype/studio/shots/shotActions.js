@@ -1,6 +1,5 @@
 import { onClick } from "../actions.js";
 import { placeInCut, startShotWork } from "../lead/shotWork.js";
-import { openComposer } from "../side/notes.js";
 import { presetChoices } from "../seed/shots.js";
 import { notify, showToast, studio } from "../store.js";
 
@@ -10,16 +9,6 @@ onClick({
   "make-shot-work": ({ data }) => {
     const shot = shotOf(data.shot);
     if (shot !== undefined) startShotWork({ kind: data.kind, shots: [shot] });
-  },
-  "select-shot": ({ data }) => {
-    studio.selection = { clipIds: [], shotId: data.shot };
-    notify();
-  },
-  "approve-picture": ({ data }) => {
-    const shot = shotOf(data.shot);
-    if (shot === undefined) return;
-    shot.pictureApproved = true;
-    showToast(`Shot ${shot.number}: draft clips start from this picture.`);
   },
   "lock-shot": ({ data }) => {
     const shot = shotOf(data.shot);
@@ -71,13 +60,5 @@ onClick({
     shot.presets[data.preset] = choices[(index + 1) % choices.length];
     shot.presetsChanged = true;
     notify();
-  },
-  "note-shot": ({ data }) => {
-    const shot = shotOf(data.shot);
-    if (shot === undefined) return;
-    openComposer({
-      target: { kind: "shot", shotId: shot.id },
-      label: `Shot ${shot.number}, ${shot.title}`,
-    });
   },
 });

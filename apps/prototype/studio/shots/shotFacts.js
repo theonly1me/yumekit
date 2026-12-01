@@ -40,55 +40,83 @@ export function stageOf(options) {
 export const stageTexts = {
   making: "The lead is making it",
   empty: "No pictures yet",
-  "pick-picture": "Pick a picture. Clips start from the one you use",
+  "pick-picture": "Pictures ready. Mark what is wrong, or use one",
   "needs-drafts": "Picture approved. Ready for draft clips",
-  "pick-draft": "Pick a draft clip",
+  "pick-draft": "Draft clips ready. Mark what is wrong, or use one",
   "needs-final": "Draft picked. Ready for the final",
   final: "Final in the cut. Approve it to lock it",
   locked: "Approved and locked",
 };
 
-function shotsAt(options) {
-  const { shots, assets, stage } = options;
-  return shots.filter((shot) => stageOf({ shot, assets }) === stage);
+export function isMarked(asset) {
+  return asset.verdict === "mistakes" && asset.replacedBy === undefined;
 }
 
-export function nextBoardAction(options) {
+export function markedVersions(options) {
   const { shots, assets } = options;
-  const at = (stage) => shotsAt({ shots, assets, stage });
-  const picked = at("pick-picture");
-  if (picked.length > 0) {
+  return shots.flatMap((shot) => versionsOf({ shot, assets }).filter(isMarked));
+}
+
+export function previewAsset(options) {
+  const { shot, assets } = options;
+  const shown = assets.find((asset) => asset.id === shownAssetId(shot));
+  return shown ?? picturesOf(options).at(-1);
+}
+
+const remakePrice = (asset) =>
+  priceOf(asset.kind === "picture" ? "picture" : asset.stage);
+
+function shotsAt(options) {
+  const { shots, assets, stages } = options;
+  return shots.filter((shot) => stages.includes(stageOf({ shot, assets })));
+}
+
+export function nextChapterAction(options) {
+  const { shots, assets } = options;
+  const at = (...stages) => shotsAt({ shots, assets, stages });
+  const marked = markedVersions(options);
+  if (marked.length > 0) {
+    const price = marked.reduce(
+      (...[sum, asset]) => sum + remakePrice(asset),
+      0,
+    );
     return {
-      kind: "approve",
-      shots: picked,
-      text: `Use the shown ${picked.length === 1 ? "picture" : `${picked.length} pictures`}`,
+      kind: "remake",
+      shots: [],
+      versions: marked,
+      text: `Remake ${marked.length === 1 ? "1 version" : `${marked.length} versions`} from your marks, about ${dollarsText(price)}`,
     };
   }
   const empty = at("empty");
   if (empty.length > 0) {
-    const price = empty.length * 3 * priceOf("picture");
     return {
       kind: "pictures",
       shots: empty,
-      text: `Make pictures for ${shotsText(empty)}, about ${dollarsText(price)}`,
+      text: `Make pictures for ${shotsText(empty)}, about ${dollarsText(empty.length * 3 * priceOf("picture"))}`,
     };
   }
-  const drafts = at("needs-drafts");
+  const drafts = at("pick-picture", "needs-drafts");
   if (drafts.length > 0) {
-    const price = drafts.length * 2 * priceOf("draft");
     return {
       kind: "drafts",
       shots: drafts,
-      text: `Draft clips for ${shotsText(drafts)}, about ${dollarsText(price)}`,
+      text: `All good. Make draft clips for ${shotsText(drafts)}, about ${dollarsText(drafts.length * 2 * priceOf("draft"))}`,
     };
   }
-  const finals = at("needs-final");
+  const finals = at("pick-draft", "needs-final");
   if (finals.length > 0) {
-    const price = finals.length * priceOf("final");
     return {
       kind: "finals",
       shots: finals,
-      text: `Make ${finals.length === 1 ? "the final" : `${finals.length} finals`}, about ${dollarsText(price)}`,
+      text: `All good. Make the final of ${shotsText(finals)}, about ${dollarsText(finals.length * priceOf("final"))}`,
+    };
+  }
+  const unlocked = at("final");
+  if (unlocked.length > 0) {
+    return {
+      kind: "lock",
+      shots: unlocked,
+      text: `All good. Approve ${shotsText(unlocked)}`,
     };
   }
   return { kind: "cut", shots: [], text: "Watch it in the cut" };

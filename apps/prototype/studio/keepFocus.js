@@ -1,3 +1,5 @@
+import { editedCaret, restoreCaret } from "./editableCaret.js";
+
 const keptIds = ["ask-text", "note-text", "idea-text"];
 
 function focusKey(active) {
@@ -12,18 +14,34 @@ function focusKey(active) {
     : `[data-field="${field}"]`;
 }
 
+function isTextField(element) {
+  return (
+    element instanceof HTMLTextAreaElement ||
+    (element instanceof HTMLInputElement && element.type === "text")
+  );
+}
+
+const renderState = { active: false };
+
+export function isRendering() {
+  return renderState.active;
+}
+
 export function keepFocus(render) {
+  const caret = editedCaret(document.activeElement);
   const values = keptIds
     .map((id) => document.getElementById(id))
     .filter((field) => field instanceof HTMLTextAreaElement)
     .map((field) => ({ id: field.id, value: field.value }));
   const key = focusKey(document.activeElement);
   const active = document.activeElement;
-  const selection =
-    active instanceof HTMLTextAreaElement
-      ? { start: active.selectionStart, end: active.selectionEnd }
-      : undefined;
+  const selection = isTextField(active)
+    ? { start: active.selectionStart, end: active.selectionEnd }
+    : undefined;
+  renderState.active = true;
   render();
+  renderState.active = false;
+  restoreCaret(caret);
   values.forEach(({ id, value }) => {
     const field = document.getElementById(id);
     if (field instanceof HTMLTextAreaElement && value !== "")
@@ -33,7 +51,7 @@ export function keepFocus(render) {
   const next = document.querySelector(key);
   if (!(next instanceof HTMLElement) || next === document.activeElement) return;
   next.focus();
-  if (selection !== undefined && next instanceof HTMLTextAreaElement) {
+  if (selection !== undefined && isTextField(next)) {
     next.setSelectionRange(selection.start, selection.end);
   }
 }

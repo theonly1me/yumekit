@@ -91,8 +91,6 @@ function makeFor(options) {
   studio.assets.push(...made);
   shot.making = undefined;
   const [first] = made;
-  if (work.kind === "picture" && shot.usedPictureId === undefined)
-    shot.usedPictureId = first.id;
   if (work.stage === "final") {
     shot.usedClipId = first.id;
     placeInCut(shot);
@@ -124,7 +122,7 @@ export function startShotWork(options) {
       leadSays(
         kind === "finals"
           ? `The final of ${names} is in the cut. Open the cut to watch it.`
-          : `The ${work.noun} for ${names} are ready. Pick the one you like on each shot.`,
+          : `The ${work.noun} for ${names} are ready. Mark what is wrong on any of them. Everything else counts as approved.`,
       );
     },
   });

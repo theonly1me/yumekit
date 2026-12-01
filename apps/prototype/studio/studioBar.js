@@ -1,5 +1,5 @@
 import { stageOf } from "./shots/shotFacts.js";
-import { filmName } from "./seed/shots.js";
+import { editableMarkup } from "./inlineEdit.js";
 import { destinationsText } from "./start/destinations.js";
 import { studio } from "./store.js";
 import { dollarsText, escapeText } from "./text.js";
@@ -27,7 +27,7 @@ export function renderStudioBar(element) {
       : `<span class="working"><span class="pulse" aria-hidden="true"></span>${escapeText(studio.activity.label)}</span>`;
   element.innerHTML = `<div class="bar-left">
       <button type="button" class="wordmark" data-action="jump-start">yumekit</button>
-      <span class="film-name">${filmName}</span>
+      ${editableMarkup({ tag: "span", field: "title", text: studio.story.title, label: "Film name", className: "film-name" })}
       <span class="fact destinations-line">${escapeText(destinationsText())}</span>
     </div>
     <nav class="segments views" aria-label="Views">

@@ -1,10 +1,24 @@
 import { stageOf } from "../shots/shotFacts.js";
-import { shotsOfChapter, storyOutline } from "../seed/story.js";
 import { studio } from "../store.js";
 import { countText } from "../text.js";
 
 export function chapterById(chapterId) {
-  return storyOutline.find((chapter) => chapter.id === chapterId);
+  return studio.story.chapters.find((chapter) => chapter.id === chapterId);
+}
+
+export function chapterNumber(chapter) {
+  return studio.story.chapters.indexOf(chapter) + 1;
+}
+
+export function chapterOfShot(shot) {
+  return studio.story.chapters.find(
+    ({ shots: [first, last] }) => shot.number >= first && shot.number <= last,
+  );
+}
+
+export function shotsOfChapter(options) {
+  const { chapterId, shots } = options;
+  return shots.filter((shot) => chapterOfShot(shot)?.id === chapterId);
 }
 
 export function chapterShots(chapterId) {

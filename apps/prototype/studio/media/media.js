@@ -5,7 +5,7 @@ import { usedAssetIds } from "../model/facts.js";
 import { placeAsset } from "../model/operations.js";
 import { change, nextId, notify, showToast, studio } from "../store.js";
 import { countText, escapeText } from "../text.js";
-import { shotsOfChapter } from "../seed/story.js";
+import { shotsOfChapter } from "../chapters/chapterFacts.js";
 
 const filters = [
   { id: "all", name: "All", test: ({ asset }) => !asset.discarded },

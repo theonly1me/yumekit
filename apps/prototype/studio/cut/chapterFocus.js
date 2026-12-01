@@ -1,6 +1,6 @@
 import { onClick } from "../actions.js";
 import { endOf, shotOfClip, trackOf } from "../model/facts.js";
-import { chapterOfShot, storyOutline } from "../seed/story.js";
+import { chapterNumber, chapterOfShot } from "../chapters/chapterFacts.js";
 import { change, framesPerSecond, studio } from "../store.js";
 import { escapeText } from "../text.js";
 
@@ -46,10 +46,10 @@ export function focusChapter(chapterId) {
 }
 
 export function chapterBarMarkup() {
-  const chips = storyOutline
+  const chips = studio.story.chapters
     .map((chapter) => {
       const hasClips = chapterRange(chapter.id) !== undefined;
-      return `<button type="button" class="segment" data-action="focus-chapter" data-chapter="${chapter.id}" aria-pressed="${isFocused(chapter.id)}" ${hasClips ? "" : `disabled title="No clips in the cut yet"`}>${storyOutline.indexOf(chapter) + 1} ${escapeText(chapter.name)}</button>`;
+      return `<button type="button" class="segment" data-action="focus-chapter" data-chapter="${chapter.id}" aria-pressed="${isFocused(chapter.id)}" ${hasClips ? "" : `disabled title="No clips in the cut yet"`}>${chapterNumber(chapter)} ${escapeText(chapter.name)}</button>`;
     })
     .join("");
   return `<div class="segments chapter-bar" role="group" aria-label="Chapter">

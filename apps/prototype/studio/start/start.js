@@ -2,8 +2,8 @@ import { onClick, onInput } from "../actions.js";
 import { runLead } from "../lead/run.js";
 import { startShotWork } from "../lead/shotWork.js";
 import { freshProject } from "../seed/fresh.js";
-import { filmName } from "../seed/shots.js";
-import { logline, shotRangeText, storyOutline } from "../seed/story.js";
+import { chapterTextMarkup, editableMarkup } from "../inlineEdit.js";
+import { shotRangeText } from "../seed/story.js";
 import { change, notify, replaceProject, studio } from "../store.js";
 import { escapeText } from "../text.js";
 import { destinationsMarkup, destinationsText } from "./destinations.js";
@@ -61,13 +61,10 @@ function questionMarkup() {
 }
 
 function chapterMarkup(chapter) {
-  const paragraphs = chapter.paragraphs
-    .map((paragraph) => `<p>${escapeText(paragraph)}</p>`)
-    .join("");
   return `<section class="story-chapter">
-    <h2>${escapeText(chapter.name)}</h2>
+    ${editableMarkup({ tag: "h2", field: "chapter-name", owner: chapter.id, text: chapter.name, label: "Chapter name" })}
     <p class="fact">${shotRangeText(chapter)}</p>
-    ${paragraphs}
+    ${chapterTextMarkup(chapter)}
   </section>`;
 }
 
@@ -76,10 +73,10 @@ function storyMarkup() {
     return `<div class="start"><p class="fact">The lead is writing the story.</p><span class="making-line wide" aria-hidden="true"></span></div>`;
   }
   return `<div class="start story">
-    <p class="fact">${flow.kind} for ${escapeText(destinationsText())}. Look: ${escapeText(flow.look?.trim() ?? "Let the lead decide")}</p>
-    <h1>${filmName}</h1>
-    <p class="logline">${logline}</p>
-    ${storyOutline.map(chapterMarkup).join("")}
+    <p class="fact">${flow.kind} for ${escapeText(destinationsText())}. Look: ${escapeText(flow.look?.trim() ?? "Let the lead decide")}. Click any text to change it.</p>
+    ${editableMarkup({ tag: "h1", field: "title", text: studio.story.title, label: "Film name" })}
+    ${editableMarkup({ tag: "p", field: "logline", text: studio.story.logline, label: "Logline", className: "logline" })}
+    ${studio.story.chapters.map(chapterMarkup).join("")}
     <div class="row-end"><button type="button" data-action="restart-film">Start again</button><button type="button" class="primary" data-action="approve-story">Approve the story</button></div>
   </div>`;
 }
