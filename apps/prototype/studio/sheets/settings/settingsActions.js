@@ -27,18 +27,6 @@ onClick({
     studio.sheet = "settings";
     notify();
   },
-  "step-budget": ({ data }) => {
-    const next = studio.spend.limit + Number(data.step);
-    if (next < studio.spend.used || next < 1) return;
-    studio.spend.limit = next;
-    notify();
-  },
-  "step-seconds": ({ data }) => {
-    const next = studio.settings.secondsLimit + Number(data.step) * 30;
-    if (next < 30) return;
-    studio.settings.secondsLimit = next;
-    notify();
-  },
   "set-setting": ({ data }) => {
     if (data.field === "theme") setTheme(data.value);
     else studio.settings[data.field] = data.value;

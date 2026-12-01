@@ -78,6 +78,8 @@ export function replaceProject(project) {
     undo: [],
     redo: [],
   });
+  studio.settings.own = undefined;
+  studio.spend = { ...studio.spend, limit: studio.settings.every.budget };
   notify();
 }
 

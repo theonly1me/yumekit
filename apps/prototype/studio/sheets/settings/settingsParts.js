@@ -17,19 +17,19 @@ export function rowMarkup(options) {
 }
 
 export function switchMarkup(options) {
-  const { field, isOn, name, about } = options;
+  const { field, isOn, name, about, action = "toggle-setting" } = options;
   return rowMarkup({
     name,
     about,
-    control: `<button type="button" class="switch-button" role="switch" aria-checked="${isOn}" aria-label="${name}" data-action="toggle-setting" data-field="${field}">${isOn ? "On" : "Off"}</button>`,
+    control: `<button type="button" class="switch-button" role="switch" aria-checked="${isOn}" aria-label="${name}" data-action="${action}" data-field="${field}">${isOn ? "On" : "Off"}</button>`,
   });
 }
 
 export function stepperMarkup(options) {
-  const { action, value, lowerOff, name } = options;
+  const { action, value, lowerOff, name, attributes = "" } = options;
   return `<span class="stepper">
-    <button type="button" data-action="${action}" data-step="-1" aria-label="Lower the ${name}" ${lowerOff ? "disabled" : ""}>-</button>
+    <button type="button" data-action="${action}" ${attributes} data-step="-1" aria-label="Lower the ${name}" ${lowerOff ? "disabled" : ""}>-</button>
     <output aria-live="polite">${value}</output>
-    <button type="button" data-action="${action}" data-step="1" aria-label="Raise the ${name}">+</button>
+    <button type="button" data-action="${action}" ${attributes} data-step="1" aria-label="Raise the ${name}">+</button>
   </span>`;
 }

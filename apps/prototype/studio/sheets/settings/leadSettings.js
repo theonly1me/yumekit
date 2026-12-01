@@ -1,6 +1,7 @@
 import { agents } from "../../../aiTools.js";
 import { efforts, leadModels } from "../../seed/settings.js";
 import { studio } from "../../store.js";
+import { leadAccessMarkup } from "./leadAccessSettings.js";
 import { rowMarkup, segmentsMarkup } from "./settingsParts.js";
 
 function agentMarkup(agent) {
@@ -69,5 +70,6 @@ export function leadSettingsMarkup() {
         current: settings.access,
       })}
       <p class="fact">${accessText(settings.access)}</p>
+      ${settings.access === "ask-me" ? leadAccessMarkup() : ""}
     </section>`;
 }

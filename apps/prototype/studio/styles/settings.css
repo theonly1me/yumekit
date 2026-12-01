@@ -144,3 +144,49 @@ button.tool-head {
 .tool-row[data-ready="true"] .tool-state {
   color: var(--accent);
 }
+
+.setting-group h4 {
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.own-limits {
+  padding-left: 14px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.lead-access {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.lead-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lead-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-add,
+.lead-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lead-add input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}

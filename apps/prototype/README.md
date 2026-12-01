@@ -23,7 +23,7 @@ The page is plain HTML, CSS, and JavaScript modules. It has no build step and no
 - The **Cut** is a timeline editor with video, overlay, caption, voice, music, and sound tracks. It splits, trims, moves, deletes, crops, and reframes clips for each platform. It can focus on one chapter.
 - **Notes** sit on a moment, a range, a pin on the picture, or a shot. The lead changes the same cut, and only what each note names.
 - The lead's changes come back in one of three styles: Highlights, Compare, or Suggestions. The picker at the bottom of the cut switches between them (keys 1 to 3).
-- **Settings** holds the same groups as the editor on `main`: the AI app and its model and effort, what the lead may do, the limits, the platforms, and the theme. Under More settings are the video options, a service for each kind of media, the media gateway, the keys for each tool, and an agent in your own terminal.
+- **Settings** holds the same groups as the editor on `main`: the AI app and its model and effort, what the lead may do (with the folders it may read and the rules you allowed), the limits for every project (with other limits for this project), the platforms, and the theme. Under More settings are the video options (how the video is made, the look, and the change between scenes), a service for each kind of media, the media gateway, the keys for each tool, and an agent in your own terminal.
 - **History** keeps every version of the cut. The media of each chapter lists every file from every round, with Keep, Discard, and Restore.
 
 The studio is at `/studio/`, and `/` opens it. The sixth pass, with takes, is at `/sixth.html` for comparison.
