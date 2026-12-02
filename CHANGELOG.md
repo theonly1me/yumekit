@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/theonly1me/yumekit/compare/v0.4.1...v0.4.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **editor:** fix the findings of the 0.4.1 dogfood and keep the prototype in line with the editor ([#192](https://github.com/theonly1me/yumekit/issues/192)) ([0338984](https://github.com/theonly1me/yumekit/commit/03389848eb124b4bc4b51f4eb7a22bfe18d0b684))
+
 ## [0.4.1](https://github.com/theonly1me/yumekit/compare/v0.4.0...v0.4.1) (2026-12-02)
 
 
