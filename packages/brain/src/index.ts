@@ -36,4 +36,8 @@ export {
   criticInstructions,
   criticInstructionsOf,
 } from "./criticInstructions.js";
-export { defaultPersonSentence, personSentenceOf } from "./personSentences.js";
+export {
+  defaultPersonSentence,
+  leadSentenceOf,
+  personSentenceOf,
+} from "./personSentences.js";

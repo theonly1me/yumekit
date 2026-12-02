@@ -23,7 +23,7 @@ export function changedClipIdsOf(options: {
 }): string[] {
   const before = clipRecords(options.before);
   const changed = [...clipRecords(options.after)].flatMap(([key, content]) =>
-    before.get(key) === content ? [] : [key.slice(key.indexOf("/") + 1)],
+    before.get(key) === content ? [] : [key],
   );
   return [...new Set(changed)];
 }

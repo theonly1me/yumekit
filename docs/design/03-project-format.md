@@ -18,12 +18,12 @@ my-project/
   assets/files/<assetId>.<ext>  the media file
   assets/files/<assetId>.words.json   word timings of a speech asset
   renders/                      finished files (not in git)
-  exports/                      the exported films of the person (not in git, document 21, "Details of WP93")
+  exports/                      the exported films of the person (not in git, document 21, "Details of the newest take and the export")
   .yumekit/                     undo history and cache (not in git)
-  .yumekit/spending.json        the record of paid calls (document 15, "Details of WP64")
-  .yumekit/requests.json        the record of media requests (document 20, "Details of WP73")
+  .yumekit/spending.json        the record of paid calls (document 15, "Details of the spending limit")
+  .yumekit/requests.json        the record of media requests (document 20, "Details of lessons and prompts")
   .yumekit/clock.json           the clock of the film: the target and the time of each stage (document 20, C63)
-  .yumekit/take-drafts/<id>.json  the review of a take that the person has not sent yet (document 21, "Details of WP86")
+  .yumekit/take-drafts/<id>.json  the review of a take that the person has not sent yet (document 21, "Details of the review on the page")
   .cache/                       frame pictures of video assets (not in git)
 ```
 
@@ -209,11 +209,11 @@ type WordTimings = {
 };
 ```
 
-WP75 (document 20, C50 to C55) adds `looks` to a cast member: `facts` are then the base facts of the person, which no look changes, and each look is a named set of clothes and props with its own sheets. The look `default` is the design: its turnaround and its hands stay in `referenceAssetIds`, so a project of WP74 loads and works as before, and `looks` of `default` holds only its other sheets. A shot gets `castLooks` (a cast id to a look id, `default` when it names none) and `designChecks` (one `DesignCheck` for each checked picture or clip: `assetId`, `by` (`critic`, `lead`, or, since WP76, `person`), `frames` with an answer `yes`, `no`, or `cannot-see` for each question, `breaks`, `cleanUntilSeconds` of a clip, `endPictureAssetId` of a clip (WP76), and `personKept`). A check `by` `person` has no frames: it holds the words of the person who chose a picture or a clip with no other check. A start review gets `endPictureAssetId`. Rule 7 counts each sheet of a look as a use of its asset.
+Document 20 (C50 to C55) adds `looks` to a cast member: `facts` are then the base facts of the person, which no look changes, and each look is a named set of clothes and props with its own sheets. The look `default` is the design: its turnaround and its hands stay in `referenceAssetIds`, so an older project loads and works as before, and `looks` of `default` holds only its other sheets. A shot gets `castLooks` (a cast id to a look id, `default` when it names none) and `designChecks` (one `DesignCheck` for each checked picture or clip: `assetId`, `by` (`critic`, `lead`, or `person`), `frames` with an answer `yes`, `no`, or `cannot-see` for each question, `breaks`, `cleanUntilSeconds` of a clip, `endPictureAssetId` of a clip, and `personKept`). A check `by` `person` has no frames: it holds the words of the person who chose a picture or a clip with no other check. A start review gets `endPictureAssetId`. Rule 7 counts each sheet of a look as a use of its asset.
 
-Document 20 defines `StoryPlan`, the kind `prop`, the fixed `facts` of a cast member, and its `sheetReview` (WP66). WP68 adds to a cast member `sheetTries`, `sheetPrompts`, `restrictions`, and `briefFacts`; to a shot `startPicturePrompt`, `videoPrompt`, and `startReviews`; to a clip review and a sheet review `notes`; and to the plan `review` (the plan check) and `lessons`. Each is optional, so a project of WP66 loads as before. A plan of WP66 holds the start and end states of a shot as a list of entries; a plan of WP65 with states in words still loads. WP74 adds the `story` of the bible, `storyCharacterId` of a cast member, `form` of the plan, `storyFact` of a shot, and `hits` of a music check (document 20, C44 to C47). Each is optional, so a project of WP72 loads as before. WP78 adds `form` of the story (document 20, C59). The form of the film is the form of the story, else the form of the plan, so a project of WP74 loads as before.
+Document 20 defines `StoryPlan`, the kind `prop`, the fixed `facts` of a cast member, and its `sheetReview`. Document 20 also adds to a cast member `sheetTries`, `sheetPrompts`, `restrictions`, and `briefFacts`; to a shot `startPicturePrompt`, `videoPrompt`, and `startReviews`; to a clip review and a sheet review `notes`; and to the plan `review` (the plan check) and `lessons`. Each is optional, so an older project loads as before. A plan holds the start and end states of a shot as a list of entries; a plan with states in words still loads. Document 20 adds the `story` of the bible, `storyCharacterId` of a cast member, `form` of the plan, `storyFact` of a shot, and `hits` of a music check (document 20, C44 to C47). Each is optional, so an older project loads as before. Document 20 adds `form` of the story (document 20, C59). The form of the film is the form of the story, else the form of the plan, so an older project loads as before.
 
-WP80 (document 21) adds `chapters` to the plan: a list of `id`, `title`, and `shotIds`. A plan with no chapters is one chapter, `film`. It adds `approvePicturesFirst` to `project.json`: no value means true, and the store writes only `false`. It adds `takes.json`, `{ "takes": Take[] }`, which the store writes only when the project has a take. A project of WP76 loads and works as before.
+Document 21 adds `chapters` to the plan: a list of `id`, `title`, and `shotIds`. A plan with no chapters is one chapter, `film`. It adds `approvePicturesFirst` to `project.json`: no value means true, and the store writes only `false`. It adds `takes.json`, `{ "takes": Take[] }`, which the store writes only when the project has a take. An older project loads and works as before.
 
 ```ts
 type Take = {
@@ -360,7 +360,7 @@ function openProject(options: {
 | `removeClip`         | `outputId`, `clipId`                | Removes one clip                                                                                                                       |
 | `copyTimeline`       | `fromOutputId`, `toOutputId`        | Replaces one timeline with a copy of another                                                                                           |
 
-WP80 adds these edits (document 21):
+Document 21 adds these edits:
 
 | Kind                      | Effect                                                                                      |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
@@ -395,9 +395,3 @@ The platform catalog of document 13 is a fixed list in `@yumekit/project`. The p
 `videoStyle` says how the scenes of the project are made (document 15). A project with no value has `graphics`, so the format version stays 1. `videoStyleOf(project)` from `@yumekit/project` applies this default, and `videoStyles` lists the three values.
 
 `checks` says how the work of a film is checked (document 20, C60). A project with no value has `draft`. `checkModeOf(project)` applies this default, and `checkModes` lists the two values.
-
-## Not in milestone 1
-
-- Migration between format versions. Version 1 is the only version.
-- A watch on the folder for changes from another program.
-- Removal of media files that no record references.

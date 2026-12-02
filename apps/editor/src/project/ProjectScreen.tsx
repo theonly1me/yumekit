@@ -121,21 +121,21 @@ export function ProjectScreen(props: {
               />
             )}
           </div>
-          {money === undefined ? (
-            <NextActionBar
-              action={work.action}
-              isBusy={work.isBusy}
-              failure={work.failure}
-              onAction={work.act}
-            />
-          ) : (
+          {money !== undefined ? (
             <MoneyFoot
               entry={money}
               onChoose={(choice) =>
                 chat.chooseMoney({ entryId: money.id, choice })
               }
             />
-          )}
+          ) : place === "shots" ? (
+            <NextActionBar
+              action={work.action}
+              isBusy={work.isBusy}
+              failure={work.failure}
+              onAction={work.act}
+            />
+          ) : undefined}
         </main>
         <aside className="project-chat" aria-label="Chat with the lead">
           <ChatEdge />

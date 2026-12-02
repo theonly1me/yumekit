@@ -52,7 +52,12 @@ function sceneLabelOf(options: { snapshot: Snapshot; sceneId: string }) {
     );
     if (index >= 0) return `Scene ${String(index + 1)}`;
   }
-  const title = sceneNameById({ sceneId, scenes, assets: snapshot.assets });
+  const title = sceneNameById({
+    sceneId,
+    scenes,
+    assets: snapshot.assets,
+    shots: snapshot.bible.storyPlan?.shots,
+  });
   return `The scene ${title}, not in the video`;
 }
 

@@ -95,8 +95,8 @@ describe("the changes in the chat", () => {
     );
     expect(changes.map((entry) => entry["clipIds"])).toEqual([
       undefined,
-      ["a", "b"],
-      ["b"],
+      ["wide/a", "wide/b"],
+      ["wide/b"],
     ]);
   });
 
@@ -140,7 +140,7 @@ describe("the changes in the chat", () => {
     expect((await chat.readChat()).entries).toEqual([
       expect.objectContaining({
         by: "ai",
-        summary: "An agent changed the project.",
+        summary: "The lead changed the script.",
         undoSteps: 1,
       }),
     ]);

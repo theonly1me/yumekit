@@ -1,19 +1,14 @@
-# 15. Open steps, own files, and the choice of services
+# 15. Step views, own files, and the choice of services
 
-The owner used the Making screen with a real project. The person could only watch. The script, the pictures, the voice, and the music were not visible, and the person could not change them. The person could not pick the service that makes a picture or a voice. The person could not say if the video is drawn by code, made by a video model, or both.
-
-Document 21 replaces the Making screen with the project screen. The step views stay in "Edit by hand".
-
-This document gives the person that control. The prototype in `apps/prototype` is the visual reference for the step views: the screens "Making", "Script", "Pictures", and "Music".
+The person can see and change each part of the work: the script, the pictures, the voice, and the music. The person can bring their own files, choose the service and the model for each kind, set the video style, and set a spending limit. The prototype in `apps/prototype` shows the step views.
 
 ## Decisions
 
 | Id  | Decision                                                                                                                                          | Why                                                                                                             |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| S1  | Each step of the Making screen opens a view: Script, Pictures, Voice, Music                                                                       | The person sees what the AI made, at the moment it exists                                                       |
+| S1  | The editor opens four step views: Script, Pictures, Voice, Music                                                                                  | The person sees what the AI made, at the moment it exists                                                       |
 | S2  | The editor opens the same four views                                                                                                              | One place to learn. The views do not depend on the first request                                                |
 | S3  | A person can look at any time. A change waits until the request ends, or until "Stop"                                                             | One writer at a time (document 12, B6). "Stop" gives the control back in one click                              |
-| S4  | When the video is ready, the Making screen stays. "Open the editor" is the main button                                                            | The person checks the steps first. This replaces the rule of 1.2 seconds, document 13                           |
 | S5  | A view changes the project in two ways: a direct tool call for an exact change, and a fixed request to the AI for a thing that must be made again | An exact change is fast and free. A thing that must be made needs the AI and a tool                             |
 | S6  | A person can bring a picture, a sound, or a video file, and can save each made file                                                               | The work belongs to the person                                                                                  |
 | S7  | A person picks the service and the model for each kind: pictures, voice, music, and video clips                                                   | yumekit is a harness. No service is the only one (document 10, P1)                                              |
@@ -27,15 +22,12 @@ This document gives the person that control. The prototype in `apps/prototype` i
 
 A view has two states. It is `locked` while a chat request runs: each control that changes the project is off, and one line says "The AI still works on the video. You can look now. You can change this when the AI finishes, or after you stop it." Play, the large picture, and each download stay on.
 
-The views are components in `apps/editor/src/parts/`. Each view takes the engine client, the snapshot, and `locked`. The Making screen shows a view next to the steps. The editor shows a view in a sheet.
+The views are components in `apps/editor/src/parts/`. Each view takes the engine client, the snapshot, and `locked`. The editor shows a view in a sheet.
 
-| Where              | How a view opens                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Making screen      | A step that is done is a button with the line "See and change". The first done step opens by itself, one time |
-| Editor, top bar    | The buttons "Script" and "Pictures"                                                                           |
-| Editor, sound rows | "Open" on the rows Voice and Music. The row Captions keeps "Change"                                           |
-
-The Making screen has two columns from 900 pixels: the steps with "Stop" or "Open the editor" on the left, and the open view on the right. Below 900 pixels it has one column. The scene cards of document 13 move into the Pictures view.
+| Where              | How a view opens                                                    |
+| ------------------ | ------------------------------------------------------------------- |
+| Editor, top bar    | The buttons "Script" and "Pictures"                                 |
+| Editor, sound rows | "Open" on the rows Voice and Music. The row Captions keeps "Change" |
 
 ### A fixed request
 
@@ -57,7 +49,7 @@ A fixed request is a chat request (document 12) with a text that the editor buil
 
 - A page that the person types in, with the buttons Bold, Italic, Heading, and List. It shows the script as formatted text, never as marks of Markdown.
 - The page reads `script` of the snapshot and saves with `set_script` as Markdown, 1 second after the last key and when the view closes. One save is one undo step.
-- The library is Tiptap (`@tiptap/react`, `@tiptap/starter-kit`, and the official Markdown extension), with the MIT license. The builder checks the current documents first. If the Markdown extension does not keep a heading, bold, italic, and a list through a save and a load, the builder uses Milkdown (MIT) and records it.
+- The library is Tiptap (`@tiptap/react`, `@tiptap/starter-kit`, and the official Markdown extension), with the MIT license. The Markdown extension keeps a heading, bold, italic, and a list through a save and a load.
 - After a save that changed the script, the line under the page says "You changed the script. The video still follows the old script." with "Update the video" (a fixed request) and "Undo my changes" (an undo of the saves of this view).
 - "Download the script" saves `script.md`.
 
@@ -99,7 +91,7 @@ A fixed request is a chat request (document 12) with a text that the editor buil
 
 ### The order with no pick
 
-Document 06 says that a call with no server uses `defaults`, then the first server that started with the capability. That gave the sample server for each kind. The new rule: with no default for a capability, the call uses the first server that has the capability and is ready, in the order `codex` ("Details of WP67"), `openai`, `gemini`, `fal`, each other server of the file, `local-voice` (document 18), `local-music` (document 19), and `sample` last. A server is ready when it started and each key that it needs is there. If no server is ready, the call fails with `media-key-missing` for the first of them, as before.
+With no default for a capability, the call uses the first server that has the capability and is ready, in the order `codex` ("Codex as a picture service"), `openai`, `gemini`, `fal`, each other server of the file, `local-voice` (document 18), `local-music` (document 19), and `sample` last. A server is ready when it started and each key that it needs is there. If no server is ready, the call fails with `media-key-missing` for the first of them, as before.
 
 ### The picker
 
@@ -129,35 +121,9 @@ Document 06 says that a call with no server uses `defaults`, then the first serv
 - `get_project` gives `video_style`. The new tool `set_video_style` changes it, as one undo step. Settings of the editor shows the choice in the group "This video".
 - The instructions of the AI replace rule 4: "Read the video style of the project. With `graphics`, make no video clip from a paid model, unless the person asks for one. With `ai-video` and `mix`, make the clips with no question. If a clip fails because of the limit or a missing key, say so in one sentence, and draw that scene by code."
 - The limit `generatedVideoSeconds` of document 09 still holds. With "AI video" or "Mix", the start screen shows the limit and the place to change it: "yumekit makes at most 30 seconds of AI video for this project. You can change this in Settings."
-- A scene card of the editor says "Graphics" or "Video clip". "Make a real video clip" (WP32) changes one scene to a clip. "Back to graphics" on a scene with a clip is the fixed request "Draw this scene by code, with no video clip.", about that scene.
+- A scene card of the editor says "Graphics" or "Video clip". "Make a real video clip" changes one scene to a clip. "Back to graphics" on a scene with a clip is the fixed request "Draw this scene by code, with no video clip.", about that scene.
 
-## Work packages
-
-| Id   | Scope                                                                                                                       | Needs |
-| ---- | --------------------------------------------------------------------------------------------------------------------------- | ----- |
-| WP37 | The frame of the step views, the Making screen with two columns, the Script view, the Pictures view, and the editor buttons | WP36  |
-| WP38 | The order with no pick, the two media routes, the group "Services", and the rule of the instructions                        |       |
-| WP39 | The video style: the project field, the tool, the start screen, the instructions, and the scene label                       |       |
-| WP40 | The upload and the download, the Voice view, the Music view, and "Open" on the sound rows                                   |       |
-
-WP37 and WP40 share the folder `apps/editor/src/parts/`. WP37 owns the frame (`parts/frame/`), Script, and Pictures. WP40 owns `parts/voice/`, `parts/music/`, and the fixed request table (`parts/fixedRequests.ts`), which WP37 also uses. The package that merges second adds its views to the other places.
-
-### Checks
-
-1. WP37: a done step opens its view on the Making screen. A view is locked while a request runs, and open after "Stop". A change of the script saves as Markdown and keeps a heading, bold, italic, and a list. "Update the video" sends the fixed request. The Making screen stays when the answer is done.
-2. WP38: with no pick and an OpenAI key, a picture call uses `openai`, and with no key it uses `sample`. A pick in Settings changes the next call with no restart. A pick of a service with no key opens the key guide.
-3. WP39: each style reaches the first request. `set_video_style` is one undo step. A project file with no `videoStyle` loads as `graphics`.
-4. WP40: an upload of a sound file becomes the music of the video, and "Download the music" gives the same bytes. A file name with `../` writes nothing outside the project. A file past the limit gives `upload-too-large`.
-5. Each work package shows screenshots next to the prototype, in dark and in light, at 1440 pixels and at the width of a phone.
-
-## Not in this version
-
-- A change by the person while a request runs.
-- More than one music clip, and a fade that the person sets.
-- A voice that the person records in the browser.
-- A picker for the model of the AI in the chat.
-
-## Details of WP38
+## Details of the choice of services
 
 1. `MediaTools` of document 06 gets `choices()` and `pick()`. The two media routes call them. `pick` checks the server and the model, writes the user file, and then reads both files again. So the next call uses the merged `defaults` with no restart. The project file still wins for a kind that it names.
 2. A server is ready when it started and no key of its description is missing. A server with no valid description is ready, because yumekit knows no key of it.
@@ -176,7 +142,7 @@ WP37 and WP40 share the folder `apps/editor/src/parts/`. WP37 owns the frame (`p
     - `useMediaChoices(client)` and `currentModelOf({ state, kind })` give the model that applies now, with `server` and `model`. "Make a real video clip" can start its list on that model.
 12. The rule of the instructions is rule 10, at the end of the list, so the numbers of the other rules do not change.
 
-## Details of WP39
+## Details of the video style
 
 1. `videoStyle` is optional in `project.json`. `videoStyleOf(project)` from `@yumekit/project` gives `graphics` when the field is absent. `createProject` takes an optional `videoStyle`, and the home server always gives one.
 2. `POST /api/home/projects` takes `video_style` as optional, with `graphics` as the default. A value that is not in the list gives status 400.
@@ -187,11 +153,9 @@ WP37 and WP40 share the folder `apps/editor/src/parts/`. WP37 owns the frame (`p
 7. The lines of the three choices: "Each scene is drawn by code. It is exact, and it costs nothing.", "Each scene is a video clip from a video model. It looks real, and it costs money.", and "The AI picks for each scene: graphics for words and numbers, a video clip for a real shot."
 8. The group "This video" is the first group of Settings. A pick calls `set_video_style` at once. The group stays on while a request runs, because the AI reads the style at the start of its next request.
 9. A scene card shows "Graphics" or "Video clip" after its length. A scene is a video clip when it shows the kit scene `video-clip`.
-10. "Back to graphics" shows next to "Make a real video clip", only on a picked scene with a clip. It is off while a request runs. Its text is in `apps/editor/src/videoStyle/videoStyles.ts` until the table of fixed requests (WP40) exists.
+10. "Back to graphics" shows next to "Make a real video clip", only on a picked scene with a clip. It is off while a request runs. Its text is in `apps/editor/src/videoStyle/videoStyles.ts` in the table of fixed requests.
 
-## Details of WP40
-
-These rules came from the build of WP40.
+## Details of own files, the Voice view, and the Music view
 
 1. The upload keeps the part of the name after the last `/` or `\`. It keeps letters, digits, dots, dashes, and underscores, removes the dots at the start, and keeps at most 200 characters. An empty result gives `upload-name-not-valid` (400). So `../../song.mp3` and `/tmp/song.mp3` both become `song.mp3` in a new temporary folder.
 2. The asset id is the name without its extension, in lower case, with each other run of characters as one hyphen. An id in use gets `-2`, `-3`, and so on.
@@ -205,20 +169,17 @@ These rules came from the build of WP40.
 10. The voice row is the track with a voice clip, or else an audio track with the id `narration` or `voice`, also with `-<number>`. So the row stays Voice after an own recording.
 11. "How loud the music is under the voice" goes from -30 to 0 decibels. It saves 0.4 seconds after the last move, with `update_clip` for each music clip of each output.
 12. Each change of a view applies to each output. The Voice view lists the voice clips of the first output that has a voice track.
-13. The names of the voices come from the `voice` setting of the model in the asset record of the first voice clip. The pressed name is the `voice` of its input, or the default. With no such setting, the view hides "Who speaks". The picks of WP38 can replace this source.
+13. The names of the voices come from the `voice` setting of the model in the asset record of the first voice clip. The pressed name is the `voice` of its input, or the default. With no such setting, the view hides "Who speaks".
 14. A second music row keeps "Change", because this version has one music clip.
-15. The Voice view and the Music view show the line `MadeWith` of WP38 for the pick of Settings, under "What the voice says" and "In your video now". A second line in one-time mode sits under "Who speaks" and under "Or describe the music". Its pick adds the sentence of the model to the fixed request.
-16. The text of "Back to graphics" of WP39 moves into the table of fixed requests, as the kind `back-to-graphics`.
-17. Until the frame of WP37 is on `main`, the editor opens a view in a sheet with its title, the locked line, and "Stop".
+15. The Voice view and the Music view show the line `MadeWith` for the pick of Settings, under "What the voice says" and "In your video now". A second line in one-time mode sits under "Who speaks" and under "Or describe the music". Its pick adds the sentence of the model to the fixed request.
+16. The text of "Back to graphics" is in the table of fixed requests, as the kind `back-to-graphics`.
 
-## Details of WP37
-
-WP37 made these choices where this document and the prototype give no rule.
+## Details of the step views
 
 1. The Script view uses Tiptap 3.35.0: `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/markdown`, `@tiptap/pm`, and `@tiptap/core`, each with the MIT license. The documents of `@tiptap/markdown` call it an early release. A test keeps a heading, bold, italic, and a list through a save and a load, so Milkdown is not needed.
 2. "Heading" makes a heading of level 2, as in the prototype. A heading of level 1 from the AI stays.
 3. The editor reads `script` from `GET /api/project`. The engine already sends it.
-4. A view takes `ask` (item 6 of "Details of WP40"). On the Making screen, a sent request opens the editor, so the person sees it in the chat. In the editor, the sheet stays open and locks, and the side panel shows the Chat tab. A request that does not start shows "The request did not start. Try again in a moment."
+4. A view takes `ask` (item 6 of "Details of own files, the Voice view, and the Music view"). In the editor, the sheet stays open and locks, and the side panel shows the Chat tab. A request that does not start shows "The request did not start. Try again in a moment."
 5. The line under the script page is empty before a change, because the editor cannot know if the video matches the script. "Update the video" saves the text that waits first.
 6. "Undo my changes" calls `undo` one time for each save of the view, when the last change of the project is the last save of the view. Otherwise it calls `set_script` with the script from before the first save, so it never undoes a change of another writer.
 7. With two or more outputs, the Pictures view shows one button for each output, with the names of its platforms and its shape.
@@ -226,15 +187,13 @@ WP37 made these choices where this document and the prototype give no rule.
 9. A scene with no clip has no `about_clip_id`, so the view shows no "Change the picture" and no "Use my own picture" for it. One line says "This scene is not in the video yet. Ask the AI in the chat to change its picture."
 10. "Download the picture" saves `<scene id>.png`. A scene with a clip uses `render_still` at the frame of item 27 of document 13. A scene with no clip uses `preview_scenes` at scale 1, because `render_still` needs a frame of the output.
 11. "Use my own picture" sends the file to `POST /api/uploads?name=<file name>` with `upload` of the engine client. The request names the `originalName` of the new asset. A failed upload shows its message and sends no request. `upload-too-large` says "This file is larger than 500 megabytes. Pick a smaller picture." The prototype has "Remove my picture". This document has no rule for it, so the view leaves it out.
-12. The step "Put it together" opens the view "The video", with "Open the editor". The steps Voice and Music open the Voice view and the Music view of WP40 in the frame.
-13. A view is locked on the Making screen while the first answer runs, and in the editor while a chat request runs.
-14. The scene cards of the Making screen move into the Pictures view. The hook that reads their pictures is now `parts/pictures/useScenePictures.ts`.
-15. The editor has one sheet for the four views, with the frame of WP37. It replaces the sheet of item 17 of "Details of WP40". While a request runs, the frame shows the locked line with "Stop". On the Making screen, the frame has no "Stop", because "Stop" is next to the steps.
-16. The Pictures view shows `MadeWith` of WP38 for the pick of Settings above the cards. A second line in one-time mode sits under "Change the picture". The kind `change-the-picture` of the fixed requests takes `model`, as `another-voice` and `make-this-music` do.
+12. A view is locked while a chat request runs.
+13. The editor has one sheet for the four views, with one frame. While a request runs, the frame shows the locked line with "Stop".
+14. The Pictures view shows `MadeWith` for the pick of Settings above the cards. A second line in one-time mode sits under "Change the picture". The kind `change-the-picture` of the fixed requests takes `model`, as `another-voice` and `make-this-music` do.
 
-## Details of WP64
+## Details of the spending limit
 
-The first film with paid media found these defects: no limit in money, no record of most paid calls, an expired key that showed as ready, music longer than the cut, and silent changes of a picture size. WP64 made these choices.
+These rules keep paid calls inside a limit and on record, and keep a service with a rejected key out of the order.
 
 ### The spending limit
 
@@ -244,7 +203,7 @@ The first film with paid media found these defects: no limit in money, no record
 4. The harness text of the failure names the limit, the amount spent, and the price: "This call costs about 0.40 US dollars. The project has spent 0.80 US dollars of its limit of 1.00 US dollars, so the call would pass the limit. yumekit did not make it." The hint tells the AI that only the person can raise the limit, and to make the rest with free tools.
 5. The price estimate comes from `prices` of the model in the description of the server. The price whose `when` matches the most setting values applies. A setting with no value in the input uses its default. The unit `image` and the new unit `call` count once. `second` and `minute` use `duration_seconds`, or the expected length that the harness gives (the voice of a talking clip), or the words of `text` at 2.5 words for each second. `thousand-characters` uses the length of `text`.
 6. A server that runs on this computer is free, and a price of 0 is free. A free call needs no check and makes no record, also with a limit of 0.
-7. A model with no known price counts at a cautious price of its kind. The choice was between a cautious price and a consent of the person for each call. A consent needs a person in the loop at each paid call, and the AI cannot give it for the person. A cautious price keeps the AI working and keeps the limit safe, because each cautious price is higher than each known price of its kind on 2026-11-24:
+7. A model with no known price counts at a cautious price of its kind. The choice was between a cautious price and a consent of the person for each call. A consent needs a person in the loop at each paid call, and the AI cannot give it for the person. A cautious price keeps the AI working and keeps the limit safe, because each cautious price is higher than each known price of its kind:
 
    | Kind           | Cautious price         |
    | -------------- | ---------------------- |
@@ -259,7 +218,7 @@ The first film with paid media found these defects: no limit in money, no record
 
    A length that is not known counts as 10 seconds.
 
-8. `PUT /api/media/limits` takes `generated_video_seconds`, `spending_usd`, or both, and answers with both values that apply. Since WP73 (document 20, C42), it writes them to the `media-tools.json` of the open project. `spending_usd` is from 0 to 10,000 and keeps cents. A request with the header `x-yumekit-client: agent` fails with `limit-not-for-the-ai` (403) and changes no file. No harness tool changes a limit. So the AI can read the limits, and only the person can change them.
+8. `PUT /api/media/limits` takes `generated_video_seconds`, `spending_usd`, or both, and answers with both values that apply. It writes them to the `media-tools.json` of the open project. `spending_usd` is from 0 to 10,000 and keeps cents. A request with the header `x-yumekit-client: agent` fails with `limit-not-for-the-ai` (403) and changes no file. No harness tool changes a limit. So the AI can read the limits, and only the person can change them.
 9. Settings, group "Limits", shows "Money for paid services in this project" above the video seconds: a field in US dollars, a bar of the money spent, and the line "About $0.84 of $5.00 spent in this project. $4.16 left."
 
 ### The record of paid calls
@@ -288,13 +247,11 @@ The first film with paid media found these defects: no limit in money, no record
 22. When a picture has another size than the asked one, the result says the real size and the next value of the `resolution` setting of the model, for example 'For a larger picture, ask again with input.resolution "2K".'
 23. Rule 32 of the instructions of the AI: a video model that always makes sound takes no `with_audio` false; the AI places its clip with `sound_gain_decibels` "off" when the film needs no sound from it. Rule 33 tells the AI about the spending limit.
 
-## Details of WP67
+## Codex as a picture service
 
-The owner asked why yumekit did not use the Codex program that the person already has. Codex CLI can make a picture with the ChatGPT plan of the person and no key. WP67 adds the bundled server `codex` (`tools/codex-images`, document 06) and made these choices.
+Codex CLI can make a picture with the ChatGPT plan of the person and no key. The bundled server `codex` (`tools/codex-images`, document 06) uses it.
 
 ### What the sources say
-
-Read on 2026-11-24. The installed program is Codex CLI 0.163.0. The newest release on that day is 0.172.0.
 
 1. Codex has a built-in picture tool, `image_gen.imagegen`. The feature `image_generation` is stable and on by default (`codex features list`, and `codex-rs/features/src/lib.rs` at the tag `rust-v0.163.0`). The tool is there only with an OpenAI sign-in or provider (`codex-rs/ext/image-generation/src/extension.rs`).
 2. The tool uses the model `gpt-image-2` with the size `auto` and the quality `auto` (`codex-rs/ext/image-generation/src/tool.rs`). The only option of the model is a transparent background. An edit takes up to 5 pictures.
@@ -304,12 +261,12 @@ Read on 2026-11-24. The installed program is Codex CLI 0.163.0. The newest relea
 6. The pricing page (https://developers.openai.com/codex/pricing, which now opens https://learn.chatgpt.com/docs/pricing) says: "Image generation counts toward the same general usage limits as local messages and cloud chats." A turn with a picture uses the limits 3 to 5 times faster. The Free plan has no picture generation. With an API key sign-in, API prices apply.
 7. The same page lists "Codex SDK, codex exec, and scriptable workflows" for the Plus, Pro, Business, and Enterprise plans. The non-interactive page (https://learn.chatgpt.com/docs/non-interactive-mode) says that `codex exec` reuses the saved sign-in. The terms of use (https://openai.com/policies/terms-of-use/, in effect from 2026-01-01) forbid making an account available to others and extracting output programmatically. yumekit runs the program of the person, on the computer of the person, for that person, as a documented `codex exec` workflow. That this use is inside the terms is an inference. The owner can ask OpenAI to confirm it.
 8. The text of a usage limit starts with "You’ve hit your usage limit" (`codex-rs/protocol/src/error.rs`). A limit of the picture tool reaches the model as "image generation failed: <message>".
-9. Claude Code has no built-in way to make a picture, a sound, or a video (https://support.claude.com/en/articles/9002504-can-claude-produce-images, 2026-03-16). Cursor 2.4 can make a picture with Nano Banana Pro inside the editor (https://cursor.com/changelog/2-4, 2026-01-22). That page says nothing about the use of a plan or a key, and it describes no command line use. WP67 builds nothing for Claude Code or Cursor.
+9. Claude Code has no built-in way to make a picture, a sound, or a video (https://support.claude.com/en/articles/9002504-can-claude-produce-images, 2026-03-16). Cursor 2.4 can make a picture with Nano Banana Pro inside the editor (https://cursor.com/changelog/2-4, 2026-01-22). That page says nothing about the use of a plan or a key, and it describes no command line use. yumekit has no picture service for Claude Code or Cursor.
 
 ### How the server runs Codex
 
 10. Each picture is one `codex exec --json --ephemeral` turn in a new temporary folder, with `--skip-git-repo-check`, `--ignore-user-config`, `--ignore-rules`, `--sandbox read-only`, `approval_policy="never"`, and `web_search="disabled"`. It turns off these features: `apps`, `plugins`, `shell_tool`, `unified_exec`, `computer_use`, `browser_use`, `browser_use_external`, `in_app_browser`, `hooks`, `multi_agent`, and `goals`. It turns on `image_generation`.
-11. The real check found the limit of this: with `code_mode_host` off, the picture tool was not there, and Codex answered "The image generation tool is unavailable in this session". So `code_mode_host` stays on. The sandbox is read-only, the folder is empty, and no shell tool is there.
+11. With `code_mode_host` off, the picture tool was not there, and Codex answered "The image generation tool is unavailable in this session". So `code_mode_host` stays on. The sandbox is read-only, the folder is empty, and no shell tool is there.
 12. The project folder is never the working folder, and the request names no file of the project. A reference picture goes to Codex with `--image`.
 13. The server reads the PNG of the thread, checks the PNG header and the size, and removes `generated_images/<thread id>` after each call. It never touches another folder of `CODEX_HOME`.
 14. The time limit of a turn is 300 seconds. Then the server sends `SIGINT`, and `SIGKILL` 5 seconds later.
@@ -324,27 +281,13 @@ Read on 2026-11-24. The installed program is Codex CLI 0.163.0. The newest relea
 
 18. The server has no key. It is ready when `check_key` passes: Codex is found, `codex login status` exits with 0 and says ChatGPT, and `codex features list` has `image_generation`. Each check is a local command of less than a second, and it makes no picture and no network request of yumekit.
 19. A sign-in with an API key is not ready, with its own message. With an API key, each picture costs money on that key, and the spending limit of yumekit cannot see it.
-20. The key health of WP64 now also checks a server with a description and no key that lists `check_key`. `MediaTools.run` runs this check before each call, with the 5 minute cache of WP64, so the order with no pick skips Codex when it is not installed or signed out.
+20. The key health check also checks a server with a description and no key that lists `check_key`. `MediaTools.run` runs this check before each call, with the 5 minute cache of the key check, so the order with no pick skips Codex when it is not installed or signed out.
 21. Such a server has the new state `not-ready`. Its reason is `keyProblem` (`key_problem` on the wire), for example "Codex is not signed in. Open a terminal and run: codex login. Pick "Sign in with ChatGPT".". The picker shows "Not ready" and the reason. A pick of it still saves, because the person can fix the sign-in later.
 22. A call that names a server that is not ready fails with `media-service-not-ready` and calls no tool, as `media-key-not-working` does for a key.
 
 ### The price and the order
 
-23. The model has the price 0 for each picture. So the spending limit does not count it and the record of paid calls has no entry (WP64, item 6). The picker line says: "No key. Each picture uses your ChatGPT plan through the Codex program on this computer, so yumekit counts it as $0."
+23. The model has the price 0 for each picture. So the spending limit does not count it and the record of paid calls has no entry ("Details of the spending limit", item 6). The picker line says: "No key. Each picture uses your ChatGPT plan through the Codex program on this computer, so yumekit counts it as $0."
 24. The order with no pick puts `codex` first, before `openai`. The choice was between first and after the services with a key. A person with Codex and a key pays nothing extra for a picture from Codex, and a person who wants another service picks it. A pick and a server in the call still win. The cost of this choice is item 17.
 25. A usage limit is the failure `media-usage-limit-reached`. The server marks it with `_meta`, and the key health marks `codex` as not ready for 5 minutes with the message.
-26. After a usage limit, a call with no pick and no server tries the order once more, so it reaches the next ready service. It does so only when the spending limit is above 0, because that next service can cost money. Its price passes the spending check of WP64. When the spending limit refuses it, the call returns the usage limit failure. A call with a pick or a named server does not try another service.
-
-### Proof
-
-27. The tests run a fake Codex program, as the tests of the brain adapters do: ready, not installed, signed out, an API key sign-in, no picture feature, a picture, a turn with no file, a file that is not a PNG, a picture of the wrong shape, a usage limit, a time limit, and two calls at the same time with their own threads and folders. The tests of `@yumekit/tools` use a fake server with no key for the order, the state `not-ready`, and the usage limit.
-28. No test starts the real Codex. The test configuration sets `YUMEKIT_CODEX_PATH` to a path that does not exist, so the bundled server is never ready in a test.
-29. The real check ran on 2026-11-24 on the computer of the owner, with Codex CLI 0.163.0 by its real path (`/opt/homebrew/Caskroom/codex/0.163.0/bin/codex`, not the shim of the terminal app), signed in with ChatGPT. It made 3 pictures:
-
-    | Picture                                           | Seconds | File    | Size        |
-    | ------------------------------------------------- | ------- | ------- | ----------- |
-    | A red mug, landscape                              | 22      | 1.90 MB | 1672 x 941  |
-    | The character sheet of the brief, landscape       | 47      | 1.76 MB | 1536 x 1024 |
-    | His hand on the grip, with picture 2 as reference | 35      | 1.54 MB | 1536 x 1024 |
-
-    The mug ran through a direct command with the same settings. Pictures 2 and 3 ran through the built server. The sheet has the same face, hair streak, coat, sash, and sandals in each view, with clean hands. The scar is on his right side in the front and side views and on his left side in the close up. The side view shows his right side with the sword in front of it, so the side of the sword is not clear. Picture 3 kept the colors, the grip wrap, the sash knot, and the line style of the sheet, with a hand of five clean fingers. Its arm comes from his left side, so it is likely his left hand, not the right hand of the request.
+26. After a usage limit, a call with no pick and no server tries the order once more, so it reaches the next ready service. It does so only when the spending limit is above 0, because that next service can cost money. Its price passes the spending check. When the spending limit refuses it, the call returns the usage limit failure. A call with a pick or a named server does not try another service.

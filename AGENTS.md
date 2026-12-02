@@ -15,7 +15,7 @@ Edit film guidance under `skills/`. Add a delivery entry there to reach an exist
 Change a product decision in its owning package. Exercise each public writer that uses that decision.
 For a new package edge, update the dependency table, manifest, and public interface together.
 When a decision changes, replace its old rule in the design and link other guides to the current owner.
-Keep dated run results as observations. Link to a skill passage wherever a design document describes its wording.
+Link to a skill passage wherever a design document describes its wording.
 
 ## Code rules
 
@@ -56,7 +56,23 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 
 ## Use what you build
 
-Before you open a pull request, use your change in the way a user would. Follow the dogfood rules in `docs/design/07-build-plan-m1.md`: free sample media, small renders, a look at the real result, and evidence in the pull request.
+Before you open a pull request, use your change in the way a user would:
+
+- Use the free `tools/sample-media` server. A check never calls a paid API.
+- Keep renders small: scale 0.25, and 90 frames or fewer.
+- Use the public interface: the command line, an MCP client, or the editor in a browser.
+- Look at the result. Open the picture or the video. A check that only reads an exit code is not a use of the change.
+- Put 1 to 3 pictures in the pull request, each with one line that says what it shows.
+
+Keep the prototype (`apps/prototype/studio`) and the editor (`apps/editor`) the same. A pull request that changes what a person sees in the editor changes the prototype too. When the two differ, the editor is the reference.
+
+## Documents
+
+- A design document says how yumekit works now and why: its interfaces, formats, rules, and the reason for each. Write it as the owner of the design would.
+- Write no plan, status, work package, checklist of what is done, run report, timing of one run, date of a lookup or a decision, or quote of who asked for what. Give the reason, not the history.
+- When a decision changes, rewrite its section to state the new decision, and delete the old one. Do not add a note that one text replaces another.
+- A README says what a package or a tool is and how to use it. It has no status line such as "not tested yet".
+- Put the evidence of a change in its pull request: test results, screenshots, and measurements.
 
 ## Text
 

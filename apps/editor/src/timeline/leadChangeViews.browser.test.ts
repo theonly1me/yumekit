@@ -78,6 +78,8 @@ describe("the ways to show the lead's changes", () => {
     const editor = await openTimeline();
     await editor.page.getByRole("button", { name: "Compare" }).click();
 
+    await expect.poll(editor.scrubberFrame).toBe(clipLengthFrames);
+
     await expect
       .poll(() =>
         editor.page.getByTitle("Preview before the change").getAttribute("src"),
@@ -115,6 +117,17 @@ describe("the ways to show the lead's changes", () => {
           .count(),
       )
       .toBe(0);
+    await editor.close();
+  });
+
+  it("marks the lead's change only on the output that it changed", async () => {
+    const editor = await openTimeline();
+    const marked = editor.page.locator('.scene-clip[data-changed="true"]');
+    await expect.poll(() => marked.count()).toBe(1);
+
+    await editor.page.getByRole("tab", { name: /Tall/ }).click();
+
+    await expect.poll(() => marked.count()).toBe(0);
     await editor.close();
   });
 });

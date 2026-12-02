@@ -6,6 +6,20 @@ import type { Chapter } from "../project/takes/takeTypes.js";
 import { boardCallOf, type BoardCall } from "./boardCalls.js";
 import { shotIdOfAsset, shotNameOf, shotsOfChapter } from "./shotFacts.js";
 
+const kindNames: Record<Asset["kind"], string> = {
+  image: "Picture",
+  video: "Clip",
+  audio: "Sound",
+  font: "Font",
+};
+
+function pictureIdOf(asset: Asset): string | undefined {
+  if (asset.kind === "image") return asset.id;
+  if (asset.kind !== "video" || asset.source.kind !== "tool") return undefined;
+  const firstFrame = asset.source.input["first_frame_asset_id"];
+  return typeof firstFrame === "string" ? firstFrame : undefined;
+}
+
 function MediaRow(props: {
   client: EngineClient;
   asset: Asset;
@@ -14,7 +28,7 @@ function MediaRow(props: {
   const { asset } = props;
   const url = useAssetUrl({
     client: props.client,
-    assetId: asset.kind === "image" ? asset.id : undefined,
+    assetId: pictureIdOf(asset),
   });
   const isDiscarded = asset.discarded === true;
   return (
@@ -26,8 +40,9 @@ function MediaRow(props: {
       )}
       <span className="media-name">
         {asset.label ?? asset.id}
-        {asset.draft === true ? <em> Draft</em> : undefined}
-        {isDiscarded ? <em> Discarded</em> : undefined}
+        <em> · {kindNames[asset.kind]}</em>
+        {asset.draft === true ? <em> · Draft</em> : undefined}
+        {isDiscarded ? <em> · Discarded</em> : undefined}
       </span>
       <button
         type="button"

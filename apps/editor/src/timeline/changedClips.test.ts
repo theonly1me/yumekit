@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newestLeadChangeOf } from "./changedClips.js";
+import { clipIdsOn, newestLeadChangeOf } from "./changedClips.js";
 
 const change = (options: {
   id: string;
@@ -29,5 +29,14 @@ describe("the newest change of the lead", () => {
     expect(
       newestLeadChangeOf([change({ id: "mine", by: "person", undone: false })]),
     ).toBeUndefined();
+  });
+});
+
+describe("the changed clips of one output", () => {
+  it("keeps the clips of this output, and a clip of an older entry with no output", () => {
+    const keys = ["wide/a", "tall/a", "wide/b", "c"];
+
+    expect(clipIdsOn({ keys, outputId: "wide" })).toEqual(["a", "b", "c"]);
+    expect(clipIdsOn({ keys, outputId: "tall" })).toEqual(["a", "c"]);
   });
 });

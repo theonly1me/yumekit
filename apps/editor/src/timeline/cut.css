@@ -98,13 +98,16 @@
 .reframe-mark {
   flex: 0 0 auto;
   align-self: center;
-  margin-right: 4px;
-  padding: 0 5px;
-  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 3px;
+  border-radius: 50%;
   background: var(--solid);
   color: var(--on-solid);
-  font-size: var(--step--2);
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .frame-controls .fact {
@@ -155,7 +158,30 @@
 }
 
 .suggestion-buttons button {
-  padding: 0 5px;
-  font-size: var(--step--2);
-  line-height: 16px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.cut-history-all {
+  display: block;
+  margin-top: 6px;
+}
+
+.cut-history li button.link {
+  font-size: var(--step--1);
+}
+
+.zoom-buttons {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.zoom-buttons button {
+  min-width: 32px;
 }

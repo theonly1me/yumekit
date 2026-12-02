@@ -1,23 +1,45 @@
 import { useState } from "react";
 import type { Chat } from "../chat/useChat.js";
-import { changeEntriesOf, newestLeadChangeOf } from "./changedClips.js";
+import type { Timeline } from "../engine/snapshot.js";
+import {
+  changeEntriesOf,
+  clipIdsOn,
+  newestLeadChangeOf,
+  type ChangeEntry,
+} from "./changedClips.js";
 import { ChangeViewPicker } from "./ChangeViewPicker.js";
-import { useVersionWatch } from "./versionWatch.js";
+import { CutHistory } from "./CutHistory.js";
+import { useCutOutput, useVersionWatch } from "./versionWatch.js";
 
-function timeOf(at: string | undefined): string {
-  if (at === undefined) return "";
-  return new Date(at).toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+function clipCountText(count: number): string {
+  if (count === 0) return "Its clips are in another shape.";
+  return count === 1
+    ? "1 clip is marked on the timeline."
+    : `${String(count)} clips are marked on the timeline.`;
 }
 
-export function LeadChanges(props: { chat: Chat }) {
+export function LeadChanges(props: {
+  chat: Chat;
+  timeline: Timeline;
+  onSeek: (frame: number) => void;
+}) {
   const { chat } = props;
   const [failure, setFailure] = useState<string>();
   const watch = useVersionWatch();
+  const outputId = useCutOutput();
   const newest = newestLeadChangeOf(chat.entries);
   const changes = changeEntriesOf(chat.entries).toReversed();
+  const clipsOf = (change: ChangeEntry) =>
+    clipIdsOn({ keys: change.clipIds ?? [], outputId });
+  const jumpTo = (change: ChangeEntry | undefined) => {
+    if (change === undefined) return;
+    const changed = new Set(clipsOf(change));
+    const starts = props.timeline.tracks
+      .flatMap((track) => [...track.clips])
+      .filter((clip) => changed.has(clip.id))
+      .map((clip) => clip.startFrame);
+    if (starts.length > 0) props.onSeek(Math.min(...starts));
+  };
   const undo = (changeId: string) => {
     chat
       .undo(changeId)
@@ -31,9 +53,8 @@ export function LeadChanges(props: { chat: Chat }) {
       {newest === undefined ? undefined : (
         <p className="lead-change-line">
           <span>
-            The lead changed {newest.clipIds?.length ?? 0}{" "}
-            {newest.clipIds?.length === 1 ? "clip" : "clips"}: {newest.summary}{" "}
-            They are marked on the timeline.
+            The lead's newest change: {newest.summary}{" "}
+            {clipCountText(clipsOf(newest).length)}
           </span>
           <button
             type="button"
@@ -45,48 +66,21 @@ export function LeadChanges(props: { chat: Chat }) {
           </button>
         </p>
       )}
-      {newest === undefined ? undefined : <ChangeViewPicker />}
-      {changes.length === 0 ? undefined : (
-        <details className="cut-history">
-          <summary>History, {changes.length} changes</summary>
-          <ol>
-            {changes.map((change) => (
-              <li key={change.id} data-undone={change.undone}>
-                <span className="fact">
-                  {timeOf(change.at)} {change.by === "ai" ? "The lead" : "You"}
-                </span>
-                <span>{change.summary}</span>
-                {change.undone ? (
-                  <span className="fact">Undone</span>
-                ) : (
-                  <button
-                    type="button"
-                    aria-pressed={watch.watched?.changeId === change.id}
-                    onClick={() => {
-                      watch.watch({
-                        changeId: change.id,
-                        summary: change.summary,
-                      });
-                    }}
-                  >
-                    Watch the cut before
-                  </button>
-                )}
-                {change.undone ? undefined : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      undo(change.id);
-                    }}
-                  >
-                    Go back to before this change
-                  </button>
-                )}
-              </li>
-            ))}
-          </ol>
-        </details>
+      {newest === undefined ? undefined : (
+        <ChangeViewPicker
+          onCompare={() => {
+            jumpTo(newest);
+          }}
+        />
       )}
+      <CutHistory
+        changes={changes}
+        onWatch={(change) => {
+          watch.watch({ changeId: change.id, summary: change.summary });
+          jumpTo(change);
+        }}
+        onUndo={undo}
+      />
       {failure === undefined ? undefined : (
         <p className="change-failure" role="alert">
           {failure}

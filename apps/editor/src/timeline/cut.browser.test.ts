@@ -107,4 +107,20 @@ describe("the Cut", () => {
     await expect.poll(widthOf).toBeGreaterThan(100);
     await editor.close();
   });
+
+  it("zooms the timeline with the zoom buttons, for a touch screen", async () => {
+    const editor = await openTimeline();
+    const scroller = editor.page.locator(".tracks-scroll");
+    const widthOf = () =>
+      scroller.evaluate((element) => element.scrollWidth - element.clientWidth);
+
+    await editor.page.getByRole("button", { name: "Zoom in" }).click();
+    await editor.page.getByRole("button", { name: "Zoom in" }).click();
+
+    await expect.poll(widthOf).toBeGreaterThan(100);
+    await editor.page.getByRole("button", { name: "Zoom out" }).click();
+    await editor.page.getByRole("button", { name: "Zoom out" }).click();
+    await expect.poll(widthOf).toBeLessThanOrEqual(1);
+    await editor.close();
+  });
 });

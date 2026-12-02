@@ -1,7 +1,7 @@
 import { reviewStripMarkup } from "../changes/reviewStrip.js";
 import { endFrame } from "../model/facts.js";
-import { shownTimeline, studio } from "../store.js";
-import { timeText } from "../text.js";
+import { shownTimeline, studio, watchedChange } from "../store.js";
+import { escapeText, timeText } from "../text.js";
 import { mediaListMarkup } from "../media/media.js";
 import { inspectorMarkup } from "./inspector.js";
 import { chosenPlatforms } from "./platforms.js";
@@ -45,14 +45,15 @@ function toolsMarkup() {
     ${toolButton({ action: "zoom", data: 'data-step="1"', text: "Zoom in", key: "+" })}
     <span class="tool-spacer"></span>
     ${toolButton({ action: "note-here", text: `Note at ${timeText(studio.playhead)}`, key: "M" })}
+    <button type="button" class="tool" data-action="note-clip" ${studio.selection.clipIds.length === 1 ? "" : "disabled"}>Note on this clip</button>
     <button type="button" class="tool" data-action="ask-about-selection" ${hasScope ? "" : "disabled"}>Ask the lead about this</button>
   </div>`;
 }
 
 function watchingMarkup() {
-  const entry = studio.history.find((each) => each.id === studio.watching);
+  const entry = watchedChange()?.entry;
   if (entry === undefined) return "";
-  return `<div class="watching-bar"><p>You are watching version ${entry.number}: ${entry.summary}</p><button type="button" data-action="stop-watching">Back to the cut</button><button type="button" class="primary" data-action="restore-version" data-version="${entry.id}">Restore this version</button></div>`;
+  return `<div class="watching-bar"><p>You are watching the cut before this change: ${escapeText(entry.summary)}</p><button type="button" data-action="stop-watching">Back to the cut</button><button type="button" class="primary" data-action="restore-version" data-version="${entry.id}">Restore this version</button></div>`;
 }
 
 export function renderCut(element) {

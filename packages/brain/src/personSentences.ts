@@ -18,6 +18,13 @@ const personSentencesByToolName: Record<string, string> = {
   place_video: "You added a video clip to a scene.",
   place_picture: "You put a picture in a scene.",
   set_chapters: "You changed the chapters.",
+  set_chapter_text: "You changed the story of a chapter.",
+  set_shot_name: "You renamed a shot.",
+  set_shot_look: "You changed the light or the color of a shot.",
+  set_shot_lock: "You locked or unlocked a shot.",
+  set_asset_label: "You renamed a version.",
+  discard_asset: "You discarded or restored a version.",
+  split_clip: "You split a clip.",
   generate_asset: "You made a new picture or sound.",
   import_asset: "You added a file to the project.",
   remove_asset: "You removed a file from the project.",
@@ -60,6 +67,13 @@ const personSentencesByToolName: Record<string, string> = {
 };
 
 export const defaultPersonSentence = "You changed the project.";
+
+export function leadSentenceOf(toolName: string): string | undefined {
+  const sentence = personSentenceOf(toolName);
+  return sentence === defaultPersonSentence
+    ? undefined
+    : sentence.replace(/^You /, "The lead ");
+}
 
 export function personSentenceOf(toolName: string): string {
   return (

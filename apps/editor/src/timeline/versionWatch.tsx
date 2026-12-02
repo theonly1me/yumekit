@@ -4,7 +4,9 @@ import type { Chat } from "../chat/useChat.js";
 import type { EngineClient } from "../engine/engineClient.js";
 import { failureTextOf } from "../tools/requestText.js";
 import {
-  ChangedClips,
+  clipIdsOn,
+  CutOutput,
+  keysOn,
   newestLeadChangeOf,
   type ChangeEntry,
 } from "./changedClips.js";
@@ -24,10 +26,11 @@ export interface VersionWatch {
   restore: () => Promise<string | undefined>;
   view: ChangeView;
   setView: (view: ChangeView) => void;
+  newest: ChangeEntry | undefined;
   compared: ChangeEntry | undefined;
-  suggestedClipIds: readonly string[];
-  keep: (clipIds: readonly string[]) => void;
-  reject: (clipId: string) => Promise<string | undefined>;
+  suggestedKeys: readonly string[];
+  keep: (keys: readonly string[]) => void;
+  reject: (key: string) => Promise<string | undefined>;
 }
 
 const nothingDone = () => Promise.resolve(undefined);
@@ -39,8 +42,9 @@ const noWatch: VersionWatch = {
   restore: nothingDone,
   view: "highlights",
   setView: () => undefined,
+  newest: undefined,
   compared: undefined,
-  suggestedClipIds: [],
+  suggestedKeys: [],
   keep: () => undefined,
   reject: nothingDone,
 };
@@ -51,12 +55,23 @@ export function useVersionWatch(): VersionWatch {
   return useContext(VersionWatchContext);
 }
 
+export function useCutOutput(): string {
+  return useContext(CutOutput);
+}
+
+export function useSuggestedKeys(): string[] {
+  const outputId = useCutOutput();
+  return keysOn({ keys: useVersionWatch().suggestedKeys, outputId });
+}
+
 export function useChangedClips(): ReadonlySet<string> {
-  const changed = useContext(ChangedClips);
+  const outputId = useCutOutput();
   const watch = useVersionWatch();
-  return watch.view === "suggestions"
-    ? new Set(watch.suggestedClipIds)
-    : changed;
+  const keys =
+    watch.view === "suggestions"
+      ? watch.suggestedKeys
+      : (watch.newest?.clipIds ?? []);
+  return new Set(clipIdsOn({ keys, outputId }));
 }
 
 export function VersionWatchProvider(props: {
@@ -68,11 +83,11 @@ export function VersionWatchProvider(props: {
   const { client, chat, revision } = props;
   const [shown, setShown] = useState<WatchedVersion & { revision: number }>();
   const [view, setView] = useState<ChangeView>("highlights");
-  const [kept, setKept] = useState<{ changeId: string; clipIds: string[] }>();
+  const [kept, setKept] = useState<{ changeId: string; keys: string[] }>();
   const watched = shown?.revision === revision ? shown : undefined;
   const newest = newestLeadChangeOf(chat.entries);
   const keptNow =
-    kept !== undefined && kept.changeId === newest?.id ? kept.clipIds : [];
+    kept !== undefined && kept.changeId === newest?.id ? kept.keys : [];
   const post = async (path: string) => {
     const done = await client.readJson({
       path,
@@ -83,15 +98,12 @@ export function VersionWatchProvider(props: {
     chat.reload();
     return undefined;
   };
-  const keep = (clipIds: readonly string[]) => {
+  const keep = (keys: readonly string[]) => {
     if (newest === undefined) return;
     const changeId = newest.id;
     setKept((current) => ({
       changeId,
-      clipIds: [
-        ...(current?.changeId === changeId ? current.clipIds : []),
-        ...clipIds,
-      ],
+      keys: [...(current?.changeId === changeId ? current.keys : []), ...keys],
     }));
   };
   const value: VersionWatch = {
@@ -112,18 +124,20 @@ export function VersionWatchProvider(props: {
     },
     view,
     setView,
+    newest,
     compared: view === "compare" ? newest : undefined,
-    suggestedClipIds:
+    suggestedKeys:
       view === "suggestions" && newest !== undefined
-        ? (newest.clipIds ?? []).filter((clipId) => !keptNow.includes(clipId))
+        ? (newest.clipIds ?? []).filter((key) => !keptNow.includes(key))
         : [],
     keep,
-    reject: async (clipId) => {
+    reject: async (key) => {
+      const clipId = key.split("/").at(-1) ?? key;
       if (newest === undefined) return undefined;
       const failure = await post(
         `/api/chat/changes/${encodeURIComponent(newest.id)}/clips/${encodeURIComponent(clipId)}/reject`,
       );
-      if (failure === undefined) keep([clipId]);
+      if (failure === undefined) keep([key]);
       return failure;
     },
   };

@@ -125,13 +125,15 @@ describe("export from the editor", () => {
       const message = (await failure.textContent()) ?? "";
       expect(message).toContain("This scene breaks on purpose.");
       expect(await sheet.getByText("Did not export").count()).toBe(1);
-      expect(
-        await sheet
-          .getByText(
-            "Ask your agent to correct the scene Broken, or change it in the Scene tab.",
-          )
-          .count(),
-      ).toBe(1);
+      await expect
+        .poll(() =>
+          sheet
+            .getByText(
+              "Ask your agent to correct the scene Broken, or change it in the Scene tab.",
+            )
+            .count(),
+        )
+        .toBe(1);
       expect(await sheet.getByText(/get_scene|put_scene/).count()).toBe(0);
       const failedFrame = Number(/at frame (\d+)/.exec(message)?.[1]);
 

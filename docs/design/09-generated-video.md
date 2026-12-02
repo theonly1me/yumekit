@@ -2,24 +2,7 @@
 
 A generated clip is a short video file that a video model makes from a prompt, a first frame, or both. This document adds generated clips to yumekit. It covers how a scene shows a video file, how the sound of a clip gets into the mix, how a video server connects, and the limit that protects the money of the user.
 
-Code scenes stay the base of a project. A generated clip is one more kind of scene content, next to text, charts, and images.
-
-## Facts behind this design
-
-The lead agent read these on 2026-11-21. A price is the price on that date.
-
-| Provider                       | Model                    | Price for one second at 720p | Clip length  | Shapes                      | Source                                                   |
-| ------------------------------ | ------------------------ | ---------------------------- | ------------ | --------------------------- | -------------------------------------------------------- |
-| Google Gemini API              | `gemini-omni-1.2-flash`  | About 0.07 US dollars        | 3 to 15 s    | 16:9, 9:16                  | `aistudio.google.com/docs/pricing`, `/docs/omni`         |
-| fal                            | Seedance 2.5             | About 0.47 US dollars        | 4 to 30 s    | 21:9 to 9:16, 6 and `auto`  | `fal.ai/models/bytedance/seedance-2.5/us/image-to-video` |
-| Replicate                      | `bytedance/seedance-2.5` | Not shown on the model page  | 4 to 30 s    | Not shown on the model page | `replicate.com/bytedance/seedance-2.5`                   |
-| The computer of the user (MLX) | LTX-2, Wan 2.2           | Free                         | Not measured | Not measured                | `github.com/Blaizzy/mlx-video`                           |
-
-- Each hosted model accepts a text prompt, and a first frame image with a prompt. Each one makes sound with the picture by default.
-- The Gemini API has no free tier for video.
-- OpenAI shut down its video API on 2026-09-24, as several secondary sources report. The lead agent did not confirm this on an OpenAI page. So `tools/openai-media` gets no video tool.
-- The BytePlus documents did not load in a plain fetch. Their prices are not confirmed.
-- The `mlx-video` README gives no memory need and no speed. A probe must measure both before a local server gets a design.
+Code scenes stay the base of a project. A generated clip is one more kind of scene content, next to text, charts, and images. `tools/openai-media` has no video tool, because OpenAI offers no video API.
 
 ## Decisions
 
@@ -135,11 +118,11 @@ The server instructions of document 05 get one step after step 5: "For a shot th
 { "limits": { "generatedVideoSeconds": 30 } }
 ```
 
-- The default is 60 (since WP76, document 20, C65). The project file wins over the user file. The value 0 turns generated video off.
+- The default is 60 (document 20, C65). The project file wins over the user file. The value 0 turns generated video off.
 - Before a call with the capability `video` or `talking-clip` (document 16), the harness adds the length of each video asset with a source of kind `tool` to `duration_seconds` of the request. If the sum is larger than the limit, the harness makes no call and returns the failure `generated-video-limit-reached` with the seconds used, the seconds requested, and the limit.
 - A repeated request that reuses a file does not count again.
 - The message of the failure tells the agent to ask the person, and names the field that the person changes.
-- The limit counts each generated video asset in the project, placed or not. Undo of the `generate_asset` call frees its seconds. The cost guard of milestone 4 replaces this limit with a spend record.
+- The limit counts each generated video asset in the project, placed or not. Undo of the `generate_asset` call frees its seconds.
 - `list_media_tools` returns `generated_video: { limit_seconds, used_seconds }`. `used_seconds` is counted in the same way as the limit check, so the agent sees the limit before it asks for a clip.
 
 ## The convention for `generate_video`
@@ -170,7 +153,7 @@ The default of `toolTimeoutSeconds` stays 600.
 - The server asks for 16:9 when the requested width is larger than the requested height, and for 9:16 in each other case. With no size, it asks for 16:9.
 - The server asks for 720p by default. It asks for 1080p only when the optional input `resolution` is `1080p`. 720p costs about 0.07 US dollars for one second, and 1080p about 0.104. The model also offers `360p` and `4k`. The server does not offer them yet.
 - `first_frame_path` becomes the image input. `reference_image_paths` accepts up to 6 images. The server rejects `last_frame_path` when `duration_seconds` is more than 10, because the model supports two frames only up to 10 seconds. It also rejects `last_frame_path` without `first_frame_path`.
-- The server returns `cost_usd` when the response reports the video output tokens. The price for one million tokens is one constant (12 US dollars on 2026-11-21), and the variable `YUMEKIT_GEMINI_VIDEO_USD_PER_MILLION_TOKENS` can replace it. The tool description says that the amount is an estimate.
+- The server returns `cost_usd` when the response reports the video output tokens. The price for one million tokens is one constant (12 US dollars), and the variable `YUMEKIT_GEMINI_VIDEO_USD_PER_MILLION_TOKENS` can replace it. The tool description says that the amount is an estimate.
 - With no key, the tool returns a failure that names `GEMINI_API_KEY` and `passEnvironment`.
 - The server checks the input before any request, so a call that cannot work costs nothing.
 - The model always makes sound, and the API has no field that turns the sound off. So the server rejects `with_audio` set to false, with a message, and its catalog has no `with_audio` setting. To leave out the sound of a clip, the agent calls `place_video` with `sound_gain_decibels` set to `off`.
@@ -178,7 +161,7 @@ The default of `toolTimeoutSeconds` stays 600.
 
 ### The Gemini API calls
 
-The builder read these on 2026-11-21 in `aistudio.google.com/docs/omni`, `/docs/background-execution`, `/docs/api-errors`, `/api-reference/interactions-api/create-interaction`, and `/api-reference/models/get-model`.
+The calls follow `aistudio.google.com/docs/omni`, `/docs/background-execution`, `/docs/api-errors`, `/api-reference/interactions-api/create-interaction`, and `/api-reference/models/get-model`.
 
 | Step                | Request                                                                  |
 | ------------------- | ------------------------------------------------------------------------ |
@@ -207,60 +190,3 @@ The sample server gets `generate_video`, so tests and dogfood cost nothing.
 - It makes an MP4 with FFmpeg: a flat color from a hash of the prompt, a frame counter as large text, and a quiet tone as sound. With `with_audio` set to false, the file has no audio stream.
 - It makes 1280 by 720 by default, and 720 by 1280 when the requested height is larger than the requested width. The frame rate is 24, so a 30 frame project proves the frame rate conversion.
 - If FFmpeg is not installed, the tool returns a failure that says so.
-
-## Work packages
-
-Each work package is one pull request, as in document 07.
-
-| Id   | Scope                                                                                                                                               | Needs      |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| WP11 | Frame pictures in `@yumekit/render`, `framePictures` and `VideoFrame` in `@yumekit/scene`, `hasAudio` in `@yumekit/project`, kit scene `video-clip` |            |
-| WP12 | The convention fields, `generate_video` in `tools/sample-media`, `place_video`, and the limit in `@yumekit/harness-mcp`                             | WP11       |
-| WP13 | `tools/gemini-media`                                                                                                                                |            |
-| WP14 | The acceptance content                                                                                                                              | WP12, WP13 |
-
-WP11 and WP13 start together. Document 10 adds WP15 to WP17: keys and model descriptions, `tools/fal-media`, and `tools/local-video`.
-
-### WP11 checks
-
-1. A 24 frames per second test video in a 30 frames per second project gives a picture count equal to `durationFrames`, within one frame.
-2. A test video encodes its frame number as the position of a marker. A scene with `VideoFrame` renders frame 0, frame 15, and the last frame. The marker in each PNG is at the position of the expected source frame.
-3. Frames asked in the order 10, 3, 10 give the same picture for both calls of frame 10.
-4. A second render does not run FFmpeg for frame pictures again. A cache folder without `complete.json` is made again.
-5. A damaged video file gives `video-frames-failed` with the asset id.
-6. `video-clip` holds the last picture when the clip is longer than the asset, and `startSeconds` moves the first picture.
-7. `video-clip` with `cover` in a tall output keeps the `focus` point inside the picture.
-8. An audio clip that references a video asset with sound is in the mix. `ffprobe` and a level measurement prove it. An audio clip that references a video asset without sound is rejected by the store.
-9. Scene code with a `<video>` element is rejected by `checkSceneCode`.
-10. The repeat check of document 04 passes for a timeline with a `video-clip` scene.
-
-### WP12 checks
-
-1. The sample `generate_video` gives a file of the requested length and shape, with and without sound. `ffprobe` proves each one.
-2. `generate_asset` with the capability `video` and `first_frame_asset_id` passes the path of that asset as `first_frame_path`.
-3. `place_video` gives one scene, one scene clip, and one sound clip in one revision. `undo` removes all three.
-4. `place_video` with `sound_gain_decibels` set to `off`, and for an asset without sound, adds no sound clip.
-5. The limit: a request inside the limit works, a request past it returns `generated-video-limit-reached` and starts no tool call, a reused request does not count again, and the value 0 rejects each request.
-6. Dogfood: a headless agent with only the harness and the sample server builds a 10 second output with 2 generated clips and narration, and renders it.
-
-### WP13 checks
-
-1. Tests replace the network call at that outside boundary. They never spend money.
-2. Tests cover text to video, a first frame, a rejected length, a rejected `last_frame_path`, a missing key, an API error, and a result that is not ready at the first poll.
-3. A test proves the `cost_usd` value from a known token count, and that the variable replaces the price.
-4. One manual check with a real key makes one 3 second clip at 720p. The pull request shows the `ffprobe` output and one frame.
-
-### WP14 checks
-
-1. An agent with only the harness builds a 20 to 30 second tall short with 3 generated clips, each one from a still image, with narration and captions.
-2. `ffprobe` confirms the size, the frame rate, and the audio stream.
-3. The paid video is 30 seconds or less in total.
-4. The lead agent watches the file and lists each defect. A defect in yumekit becomes a fix or a follow-up in `README.md`.
-
-## Not in this design
-
-- Change of an existing clip: extension, edit by prompt, or a new sound.
-- Speed change, reverse play, and a cut inside the frame pictures.
-- Conversion of only the used part of a long video asset. Today the renderer converts the whole file at the first frame that shows it, inside the time limit of a scene.
-- A spend record in dollars for each project (milestone 4).
-- Preview of a clip with sound in the editor (milestone 2).

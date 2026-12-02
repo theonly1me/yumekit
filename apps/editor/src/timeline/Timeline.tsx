@@ -48,7 +48,7 @@ export function Timeline(props: {
   const { timeline, snapshot, lengthFrames, film, edits } = props;
   const { scenes, assets } = snapshot;
   const framesPerSecond = snapshot.project.framesPerSecond;
-  const { zoomLevel, scrollerRef, focus } = useTimelineZoom();
+  const { zoomLevel, scrollerRef, focus, zoomBy } = useTimelineZoom();
   if (lengthFrames === 0) {
     return (
       <p className="fact">
@@ -86,7 +86,7 @@ export function Timeline(props: {
       return (
         <SceneLane
           film={film}
-          titleOf={(clip) => cutClipNameOf({ snapshot, film, clip })}
+          titleOf={(clip) => cutClipNameOf({ snapshot, clip })}
           needsReframe={(clip) =>
             needsReframeOf({ snapshot, outputId: timeline.outputId, clip })
           }
@@ -118,6 +118,7 @@ export function Timeline(props: {
         track={track}
         scenes={scenes}
         assets={assets}
+        shots={snapshot.bible.storyPlan?.shots}
         lengthFrames={lengthFrames}
         selectedClipId={props.selectedClipId}
         onPick={props.onPick}
@@ -141,6 +142,7 @@ export function Timeline(props: {
         frame={props.frame}
         selectedClipId={props.selectedClipId}
         onFocus={focus}
+        onZoom={zoomBy}
         edits={edits}
       />
       <div className="tracks-scroll" ref={scrollerRef}>

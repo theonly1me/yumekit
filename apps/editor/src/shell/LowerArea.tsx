@@ -1,4 +1,4 @@
-import { ChangedClips, newestLeadChangeOf } from "../timeline/changedClips.js";
+import { CutOutput } from "../timeline/changedClips.js";
 import { LeadChanges } from "../timeline/LeadChanges.js";
 import { useMemo, useState } from "react";
 import { chapterEditsOf, type WaitingFilm } from "../chapters/chapterEdits.js";
@@ -94,6 +94,7 @@ export function LowerArea(props: {
           outputId: output.id,
           scenes: snapshot.scenes,
           assets: snapshot.assets,
+          shots: snapshot.bible.storyPlan?.shots,
           stills,
           pickedClipId: props.picked?.clip.id,
           shownClipId: props.shownClipId,
@@ -154,12 +155,12 @@ export function LowerArea(props: {
           Detailed timeline
         </label>
         {props.isTimelineOpen ? (
-          <ChangedClips.Provider
-            value={
-              new Set(newestLeadChangeOf(editorChat.chat.entries)?.clipIds)
-            }
-          >
-            <LeadChanges chat={editorChat.chat} />
+          <CutOutput value={props.output.id}>
+            <LeadChanges
+              chat={editorChat.chat}
+              timeline={props.timeline}
+              onSeek={props.onSeek}
+            />
             <Timeline
               client={client}
               snapshot={snapshot}
@@ -177,7 +178,7 @@ export function LowerArea(props: {
               onPick={props.onPick}
               onSeek={props.onSeek}
             />
-          </ChangedClips.Provider>
+          </CutOutput>
         ) : undefined}
         {timelineFailure === undefined ? undefined : (
           <p className="change-failure" role="alert">

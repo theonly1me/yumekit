@@ -40,6 +40,7 @@ export function CutBar(props: {
   frame: number;
   selectedClipId: string | undefined;
   onFocus: ZoomFocus;
+  onZoom: (factor: number) => void;
   edits: TimelineEdits;
 }) {
   const { film, lengthFrames, frame } = props;
@@ -94,6 +95,30 @@ export function CutBar(props: {
             })
           : undefined}
       </div>
+      <span
+        className="zoom-buttons"
+        role="group"
+        aria-label="Zoom the timeline"
+      >
+        <button
+          type="button"
+          aria-label="Zoom out"
+          onClick={() => {
+            props.onZoom(1 / 1.5);
+          }}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          onClick={() => {
+            props.onZoom(1.5);
+          }}
+        >
+          +
+        </button>
+      </span>
       <button
         type="button"
         disabled={!canSplit}

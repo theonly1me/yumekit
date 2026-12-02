@@ -47,12 +47,10 @@ function startReview(changes) {
     index: 0,
   };
   studio.view = "cut";
-  if (studio.changesVariant !== "suggestions") {
-    recordVersion({
-      by: "lead",
-      summary: changes.map((each) => each.summary).join("; "),
-    });
-  }
+  recordVersion({
+    by: "lead",
+    summary: changes.map((each) => each.summary).join("; "),
+  });
 }
 
 function answer(notes) {

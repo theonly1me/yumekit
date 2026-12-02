@@ -44,14 +44,17 @@ function actionsOf(options) {
   return byStage[stage].join("");
 }
 
-function presetsMarkup(shot) {
-  const chips = Object.entries(shot.presets)
+function lookMarkup(shot) {
+  const chips = [
+    { field: "light", name: "Light" },
+    { field: "color", name: "Color" },
+  ]
     .map(
-      ([preset, value]) =>
-        `<button type="button" class="preset" data-action="cycle-preset" data-shot="${shot.id}" data-preset="${preset}" title="Change the ${preset}">${escapeText(value)}</button>`,
+      ({ field, name }) =>
+        `<button type="button" class="look-choice" data-action="cycle-look" data-shot="${shot.id}" data-field="${field}" title="Change the ${field}">${name}: ${escapeText(shot.look[field] ?? "not set")}</button>`,
     )
     .join("");
-  return `<details class="presets" data-disclosure="presets-${shot.id}" ${openAttribute({ key: `presets-${shot.id}`, openFirst: false })}><summary>Camera: ${escapeText(Object.values(shot.presets).join(", "))}</summary><div class="chips">${chips}</div></details>`;
+  return `<div class="shot-look" role="group" aria-label="Camera choices">${chips}</div>`;
 }
 
 const groups = [
@@ -96,7 +99,7 @@ export function shotCardMarkup(options) {
       <div class="shot-actions">${actionsOf({ shot, stage })}</div>
     </header>
     <p class="stage-line">${stageTexts[stage]}. “${escapeText(shot.line)}”</p>
-    ${presetsMarkup(shot)}
+    ${lookMarkup(shot)}
     ${versionGroupsMarkup(options)}
   </section>`;
 }

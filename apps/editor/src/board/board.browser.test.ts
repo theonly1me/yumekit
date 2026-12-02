@@ -135,6 +135,9 @@ describe("the Board", () => {
       .click();
     const cards = page.getByRole("region", { name: "Chapters" });
     expect(await cards.getByRole("listitem").count()).toBe(3);
+    expect(await page.getByText(/^Mark only what needs a change/).count()).toBe(
+      0,
+    );
     await cards
       .getByRole("button", { name: "Open chapter 2, Into the fog" })
       .click();
@@ -152,6 +155,11 @@ describe("the Board", () => {
 
     await page.getByRole("button", { name: "Media", exact: true }).click();
     const media = page.getByRole("region", { name: "Media of the chapter" });
+    const shotA = media.getByRole("listitem").filter({ hasText: "Shot a" });
+    await expect
+      .poll(() => shotA.filter({ hasText: "Clip" }).locator("img").count())
+      .toBe(1);
+    expect(await shotA.filter({ hasText: "Picture" }).count()).toBe(1);
     const row = media
       .getByRole("listitem")
       .filter({ hasText: "Shot a" })

@@ -1,4 +1,9 @@
-import { useVersionWatch } from "./versionWatch.js";
+import { clipIdOfKey } from "./changedClips.js";
+import {
+  useCutOutput,
+  useSuggestedKeys,
+  useVersionWatch,
+} from "./versionWatch.js";
 
 export function SuggestionButtons(props: {
   clipId: string;
@@ -6,24 +11,30 @@ export function SuggestionButtons(props: {
   onFailure: (message: string) => void;
 }) {
   const watch = useVersionWatch();
-  if (!watch.suggestedClipIds.includes(props.clipId)) return undefined;
+  const outputId = useCutOutput();
+  const key = useSuggestedKeys().find(
+    (each) => clipIdOfKey({ key: each, outputId }) === props.clipId,
+  );
+  if (key === undefined) return undefined;
   return (
     <span className="suggestion-buttons">
       <button
         type="button"
         aria-label={`Keep the change to ${props.clipName}`}
+        title="Keep the change"
         onClick={() => {
-          watch.keep([props.clipId]);
+          watch.keep([key]);
         }}
       >
-        Keep
+        ✓
       </button>
       <button
         type="button"
         aria-label={`Reject the change to ${props.clipName}`}
+        title="Reject the change"
         onClick={() => {
           watch
-            .reject(props.clipId)
+            .reject(key)
             .then((failure) => {
               if (failure !== undefined) props.onFailure(failure);
             })
@@ -32,7 +43,7 @@ export function SuggestionButtons(props: {
             });
         }}
       >
-        Reject
+        ✕
       </button>
     </span>
   );

@@ -20,8 +20,22 @@ function chapterLineOf(options: { take: Take; chapters: Chapter[] }): string {
   return `Chapter ${String(index + 1)}, ${chapter.title}. ${step}`;
 }
 
+function madeLineOf(options: { made: number; earlier: number }): string {
+  const { made, earlier } = options;
+  const before = `${String(earlier)} from before`;
+  if (made === 0) return `The lead put ${before} in this take.`;
+  if (earlier === 0) return `The lead made ${String(made)} new.`;
+  return `The lead made ${String(made)} new and put ${before} in this take.`;
+}
+
 function summaryOf(take: Take): string {
-  const made = take.items.length;
+  const earlier = take.items.filter(
+    (item) =>
+      item.kind === "asset" &&
+      item.earlier === true &&
+      item.replaces === undefined,
+  ).length;
+  const made = take.items.length - earlier;
   const remade = take.items.filter(
     (item) => item.kind === "asset" && item.replaces !== undefined,
   ).length;
@@ -34,7 +48,7 @@ function summaryOf(take: Take): string {
   if (remade > 0) {
     return `The lead made ${String(remade)} again from your notes.`;
   }
-  return `The lead made ${String(made)} new.`;
+  return madeLineOf({ made, earlier });
 }
 
 export function TakeSlate(props: {

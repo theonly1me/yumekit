@@ -58,7 +58,7 @@ async function openWithSplit() {
     .getByRole("button", { name: "Split at the playhead" })
     .click();
   await expect.poll(firstClipLength).toBeLessThan(clipLengthFrames);
-  await editor.page.getByText(/^History, \d+ changes$/).click();
+  await editor.page.getByText(/^History of the cut, \d+ changes?$/).click();
   return editor;
 }
 
@@ -100,6 +100,22 @@ describe("the History of the Cut", () => {
     expect(
       await history.getByText(/^Went back to the version before:/).count(),
     ).toBe(1);
+    await editor.close();
+  });
+
+  it("lists the changes of the cut, and every change of the project on request", async () => {
+    const editor = await openWithSplit();
+    const history = editor.page.locator(".cut-history li");
+    const cutChanges = await history.count();
+
+    await editor.page
+      .getByRole("checkbox", { name: /^Show every change of the project/ })
+      .check();
+
+    await expect.poll(() => history.count()).toBeGreaterThan(cutChanges);
+    expect(
+      await history.getByText("You changed the text of a scene.").count(),
+    ).toBeGreaterThan(0);
     await editor.close();
   });
 });

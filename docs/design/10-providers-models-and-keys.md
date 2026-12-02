@@ -103,14 +103,14 @@ Rules:
 7. `describe_media_server` works with no key, and makes no network request.
 8. The harness validates the result against the schema. A result that does not match is `media-tool-invalid-result`, and the server stays usable without a description.
 9. `accepts` and `tested` are optional, so an older description stays valid. Document 16 gives their meaning.
-10. `download` is optional. A model that runs on this computer and needs one download gives its size in bytes and whether its files are there. Such a server has the tool `prepare_model`. Document 18, "Details of WP55", gives the rules.
-11. `choice_details` is optional. It gives a name and one plain line for the person for each choice, and `approved: false` for a choice that waits for the approval of the owner. Document 19 ("Details of WP59") gives the rules.
+10. `download` is optional. A model that runs on this computer and needs one download gives its size in bytes and whether its files are there. Such a server has the tool `prepare_model`. Document 18, "Details of voices, the download, and step reasons", gives the rules.
+11. `choice_details` is optional. It gives a name and one plain line for the person for each choice, and `approved: false` for a choice that waits for the approval of the owner. Document 19 ("Details of local music") gives the rules.
 
 A model catalog is a constant in the server package. The price rule of document 06 changes: a server can return `cost_usd` as an estimate from its catalog when the response of the provider gives no amount. The result then has `cost_is_estimate: true`.
 
 ### The catalog of `tools/openai-media`
 
-Facts of 2026-11-21 from the OpenAI pricing page and the speech guide:
+From the OpenAI pricing page and the speech guide:
 
 | Model                 | Settings in the catalog                                    | Price in the catalog                   |
 | --------------------- | ---------------------------------------------------------- | -------------------------------------- |
@@ -118,7 +118,7 @@ Facts of 2026-11-21 from the OpenAI pricing page and the speech guide:
 | `gpt-4o-mini-tts`     | `voice`, one of the 13 built-in voices, `marin` by default | None. The page gives token prices only |
 | `whisper-1`           | None                                                       | 0.006 US dollars for each minute       |
 
-- Document 16 ("Details of WP46") adds more picture and voice models to this catalog, and the catalog of `tools/gemini-media`.
+- Document 16 ("Details of the Gemini and OpenAI catalogs") adds more picture and voice models to this catalog, and the catalog of `tools/gemini-media`.
 - A price in tokens does not fit `MediaModelPrice`, so the image and speech models have an empty `prices` list.
 - `align_words` returns `cost_usd` from the `duration` of the response and the catalog price, with `cost_is_estimate: true`.
 - When a `YUMEKIT_OPENAI_*_MODEL` variable names a model, that model is the default of its capability. A model that is not in the catalog gets an entry with no settings and no prices.
@@ -132,7 +132,6 @@ Facts of 2026-11-21 from the OpenAI pricing page and the speech guide:
 - A key file that yumekit cannot read, or that is not one object from names to text values, gives the state `missing` for each of its keys. `saveKey` and `removeKey` then return `key-file-not-writable` with the path and do not replace the file.
 - yumekit creates the file with mode `0600` and its folder with mode `0700`. If the file has a wider mode, yumekit corrects it and continues. When yumekit writes the file, it also sets an existing folder to mode `0700`.
 - yumekit never writes a key to a project folder, a log, a tool result, a failure message, or an asset source record.
-- A later change can move the values to the keychain of the operating system. The interface below does not change.
 
 ### Media gateways and secret stores
 
@@ -232,7 +231,7 @@ The value is never a command argument, because a shell keeps arguments in its hi
 
 ## What the editor shows
 
-The editor is milestone 2. These rules are its input. The engine gives the editor the same data as `list_media_tools`, and three operations: save a key, remove a key, and test a server.
+The engine gives the editor the same data as `list_media_tools`, and three operations: save a key, remove a key, and test a server.
 
 1. **Tools page.** One row for each server: its label, where it runs, what it makes, and its state (ready, needs a key, or failed to start with the reason).
 2. **Key guide.** A server that needs a key shows `steps`, a button that opens `get_key_url`, and one field for the value. The field hides the value. After the save, the editor shows only that the key is set, and where it comes from.
@@ -246,20 +245,19 @@ The editor is milestone 2. These rules are its input. The engine gives the edito
 
 The hosted video servers use a key from the media key store.
 
-| Folder                | Runs             | Key               | Models at the start                                                                                   |
-| --------------------- | ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| `tools/gemini-media`  | Hosted           | `GEMINI_API_KEY`  | `gemini-omni-1.2-flash`                                                                               |
-| `tools/fal-media`     | Hosted           | `FAL_KEY`         | 21 video (since WP87), 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
-| `tools/sand-media`    | Hosted           | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of WP87")                                                  |
-| `tools/beatapi-media` | Hosted           | `BEATAPI_API_KEY` | 21 models from the public BeatAPI Video API                                                           |
-| `tools/xai-media`     | Hosted           | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                                            |
-| `tools/local-video`   | On this computer | None              | Not built. LTX-2.3 is the first candidate                                                             |
+| Folder                | Runs   | Key               | Models at the start                                                                      |
+| --------------------- | ------ | ----------------- | ---------------------------------------------------------------------------------------- |
+| `tools/gemini-media`  | Hosted | `GEMINI_API_KEY`  | `gemini-omni-1.2-flash`                                                                  |
+| `tools/fal-media`     | Hosted | `FAL_KEY`         | 21 video, 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
+| `tools/sand-media`    | Hosted | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of the fal video update and MAGI-2")          |
+| `tools/beatapi-media` | Hosted | `BEATAPI_API_KEY` | 21 models from the public BeatAPI Video API                                              |
+| `tools/xai-media`     | Hosted | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                               |
 
 ### `tools/fal-media`
 
 - fal hosts many video models behind one key. The server has one catalog entry for each fal endpoint that it supports. A catalog entry maps the convention inputs to the fields of that endpoint.
 - The first entries are `bytedance/seedance-2.5/us/text-to-video` and `bytedance/seedance-2.5/us/image-to-video`. The server selects the image endpoint when the request has `first_frame_path`.
-- Facts of 2026-11-21 from the fal model pages and their `llms.txt` pages: `duration` is a string from `"4"` to `"30"`, or `"auto"`. `resolution` is `480p`, `720p` (the default), `1080p`, or `4k`. `generate_audio` is true by default. `end_image_url` is the last frame, and only the image endpoint has it. The text endpoint takes `aspect_ratio` as `auto`, `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, or `9:16`. The image endpoint always uses `auto`, so the clip takes the shape of the first frame. Neither endpoint takes reference images.
+- From the fal model pages and their `llms.txt` pages: `duration` is a string from `"4"` to `"30"`, or `"auto"`. `resolution` is `480p`, `720p` (the default), `1080p`, or `4k`. `generate_audio` is true by default. `end_image_url` is the last frame, and only the image endpoint has it. The text endpoint takes `aspect_ratio` as `auto`, `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, or `9:16`. The image endpoint always uses `auto`, so the clip takes the shape of the first frame. Neither endpoint takes reference images.
 - The price for one second is 0.2205 US dollars at 480p, 0.4730 at 720p, 1.164 at 1080p, and 1.840 at 4K. The price is the same with and without sound.
 - The result has `video.url` and `seed`, and no size or length. The server reads the size and the length from the header of the MP4 file. If it cannot read them, it reports the requested length and no size.
 
@@ -295,69 +293,7 @@ The endpoints that the server uses, from `fal.ai/docs/api-reference/inference-ap
 - The server uses `status_url` and `response_url` from the answer, as the fal documents tell. It sends the key only to `queue.fal.run` and `queue.falrun.com`, and rejects another host.
 - The server polls every 5 seconds, for at most 550 seconds in total (110 polls), so it stops before the default `toolTimeoutSeconds` of 600. The failure then gives the fal request id and says that fal can still finish and bill the request. It sends an MCP progress notification after each poll that is not complete, when the client asks for progress. A failure message names the fal request id.
 - A failure message never holds the key. The server replaces the key value with `[FAL_KEY]` in each failure text.
-- Document 16 (WP45) adds the other video models and the picture models. Each entry names its model pages as its sources, and a test checks each request body against the recorded schema of its page.
-
-### `tools/local-video`
-
-The probe ran on 2026-11-21, on a MacBook with an M3 Max and 64 GB of memory. It used LTX-2.3 distilled with `mlx-video`.
-
-| Measure                             | Result                                                             |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| Download                            | 73.5 GB in 96 minutes: 47.1 GB for LTX-2.3 and 26.4 GB for Gemma 3 |
-| 5 second clip from text, 512 x 512  | 119 seconds                                                        |
-| 5 second clip from a first frame    | 106 seconds, after a fix for a configuration defect in `mlx-video` |
-| 5 second clip from text, 1280 x 704 | 351 seconds                                                        |
-| Peak memory                         | 53 GB to 55 GB                                                     |
-| License of the weights              | LTX-2 Community License                                            |
-
-- Each time includes the load of the model into memory.
-- The license is free below 10 million US dollars of revenue for each year. The user must disclose content that a machine made. The license does not permit a product that competes directly with the commercial products of the licensor.
-- yumekit does not bundle the weights. The user downloads them, and the user accepts the license.
-
-The owner decided on 2026-11-21: a local video server stays an option of the harness, with a low priority. LTX is one candidate, and another local model can replace it. The server follows the same convention as the hosted servers, so the choice of model stays inside the server. The design of the server has no document yet.
-
-## Work packages
-
-These add to the table in document 09. WP13 gets the catalog and `describe_media_server`.
-
-| Id   | Scope                                                                                                                                                                                                                                                                               | Needs |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| WP15 | Keys and descriptions: the key file and its interface, `yumekit keys`, `describe_media_server` in the client, the sample server, and `tools/openai-media`, `list_media_tools` with descriptions and key states, `media-key-missing`, the `model` input, and `defaults` with a model | WP12  |
-| WP16 | `tools/fal-media`                                                                                                                                                                                                                                                                   |       |
-| WP17 | `tools/local-video`, with a low priority                                                                                                                                                                                                                                            | WP15  |
-
-WP13 and WP16 follow WP15 for `describe_media_server` only. Each one can start before WP15 merges, with the types of this document.
-
-### WP15 checks
-
-1. `saveKey` then `readKeyStates` gives `key-file`. The file has mode `0600`. A file with mode `0644` is corrected.
-2. An environment variable wins over the key file, and the state is `environment`.
-3. `saveKey` rejects an empty value, a value with a line break, and a wrong variable name. A crash between the write and the rename leaves the old file (the test stops the rename at that outside boundary).
-4. A fake server prints the environment that it gets. The test proves that a key from the key file reaches it, and that a variable that is not in `passEnvironment` does not.
-5. No tool result, failure, log line, or asset record holds the test key value. One test searches each output of a full run for the value.
-6. `yumekit keys` lists the state of each key and prints no value. `yumekit keys set` reads from standard input.
-7. A call to a server with a missing key returns `media-key-missing` with the steps, and starts no tool call.
-8. A description that does not match the schema leaves the server usable.
-9. `generate_asset` with `model` passes it to the tool. An unknown `model` is rejected by the server with the list of ids.
-10. The catalogs of the sample server and of `tools/openai-media` match their real tools: for each setting, a test sends the default value and gets no input failure.
-11. `defaults` with a server name and with a server and model both work.
-
-### WP16 checks
-
-1. Tests replace the network call at that outside boundary. They never spend money.
-2. Tests cover text to video, a first frame with an upload, a last frame, each rejected setting, a missing key, an API error, and a result that is not ready at the first poll.
-3. The catalog matches the tool, as in WP15 check 10.
-4. `check_key` returns `valid: false` with a clear message for a rejected key.
-5. One manual check with a real key makes one 4 second clip at 480p. The pull request shows the `ffprobe` output and one frame.
-
-## Not in this design
-
-- The keychain of the operating system.
-- Sign-in to a provider with a browser flow in place of a key.
-- A model list that a server reads from the provider at run time.
-- A spend record in dollars for each project (milestone 4).
-- Servers for Replicate, BytePlus, Runway, and other hosts. Each one is a new folder in `tools/` that follows this document.
-- A video call that takes longer than the tool time limit. A later change lets a caller read the result of a request that is still running.
+- Document 16 adds the other video models and the picture models. Each entry names its model pages as its sources, and a test checks each request body against the recorded schema of its page.
 
 ## Sarvam AI speech
 
@@ -366,14 +302,14 @@ WP13 and WP16 follow WP15 for `describe_media_server` only. Each one can start b
 - Set `language_code` to the language of the script, such as `hi-IN` for Hindi. The default is `en-IN`. When yumekit records the voice again, it keeps the language of the old voice.
 - The server sends `voice` as `speaker` and `speed` as `pace`. Send a script section of 2,500 characters or fewer. The server decodes the WAV file and reads its length. It returns no word times.
 - The key check lists models with `GET /v2/models` and uses no credits. The speech request consumes credits. When credits run out, the provider returns HTTP 402.
-- The prices use the Sarvam AI pay-as-you-go rates of ₹1 and ₹3 for 1,000 characters on 2026-11-29. The USD estimates use the FBIL rate of ₹93.9234 per USD from 2026-11-06.
+- The prices use the Sarvam AI pay-as-you-go rates of ₹1 and ₹3 for 1,000 characters The USD estimates use the FBIL rate of ₹93.9234 per USD.
 
 Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert), [model list reference](https://docs.sarvam.ai/api-reference/chat/models-v2), [pricing page](https://docs.sarvam.ai/api/getting-started/pricing), and [FBIL](https://www.fbil.org.in/).
 
 ## BeatAPI video
 
 - The server name is `beatapi`. It checks the key with `GET /v1/usage?period=24h`. The check uses no credits.
-- The bundled catalog lists the 21 available models returned by `GET /v1/media/models?media_type=video` on 2026-11-30.
+- The bundled catalog lists the 21 available models returned by `GET /v1/media/models?media_type=video`.
 - Each model lists its resolution, duration, and picture settings. Seedance 2.5 stays the default.
 - The server uploads local PNG, JPEG, and WebP files with `POST /v1/files`. It sends each picture in a multipart `file` field to preserve its bytes through Cloudflare AI Gateway. The model receives frames as `images` and reference pictures as `reference_images`.
 - Wan 3.0 and Wan 3.0 Prime take a first frame and an optional last frame. They use the selected shape and have no sound switch.
@@ -390,6 +326,6 @@ Sources are the [BeatAPI Video API](https://docs.beatapi.io/video-api), [public 
 - Both models make clips of 1 to 15 seconds from a prompt or a first frame. The default is 8 seconds at 480p.
 - Video 1.5 also takes a last frame and up to 14 reference pictures at up to 720p. The server sends local PNG, JPEG, and WebP files as data URLs.
 - The server sends `POST /v1/videos/generations` once per clip and polls `GET /v1/videos/{request_id}`. It downloads the MP4 from `vidgen.x.ai`.
-- The catalog uses the xAI output rates from 2026-11-29. The provider also charges $0.01 per input picture. If the response has cost in ticks, the server converts it to US dollars.
+- The catalog uses the xAI output rates. The provider also charges $0.01 per input picture. If the response has cost in ticks, the server converts it to US dollars.
 
 Sources are the [video guide](https://docs.x.ai/developers/model-capabilities/video/generation), [REST reference](https://docs.x.ai/developers/rest-api-reference/inference/videos), [price list](https://docs.x.ai/developers/pricing), and [cost tracking reference](https://docs.x.ai/developers/cost-tracking).

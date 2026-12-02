@@ -1,23 +1,32 @@
 import { studio } from "../store.js";
 import { escapeText } from "../text.js";
-import { isApplied } from "./review.js";
+import { isApplied, variants } from "./review.js";
 
 const intros = {
   highlights:
-    "Changed parts glow on the timeline. Undo any change you do not want.",
-  compare: "The picture shows the cut before and after each change.",
+    "Changed clips glow on the timeline. Undo any change you do not want.",
+  compare: "Before and After show the same moment, at the changed clip.",
   suggestions:
-    "Accept or reject each change. Only accepted changes are in the cut.",
+    "Keep or reject each change. A rejected change goes back to how it was.",
 };
+
+function pickerMarkup() {
+  const buttons = variants
+    .map(
+      (variant) =>
+        `<button type="button" data-action="pick-variant" data-variant="${variant.id}" aria-pressed="${studio.changesVariant === variant.id}">${variant.name}</button>`,
+    )
+    .join("");
+  return `<div class="change-view-picker" role="group" aria-label="Show the lead's changes as"><span class="fact">Show the lead's changes as</span>${buttons}</div>`;
+}
 
 function actionsOf(item) {
   const show = `<button type="button" data-action="show-change" data-change="${item.id}">Show</button>`;
   if (studio.changesVariant === "suggestions") {
-    const decided =
-      item.state === "open"
-        ? ""
-        : `<span class="change-state">${item.state === "kept" ? "Accepted" : "Rejected"}</span>`;
-    return `${show}${decided}<button type="button" data-action="drop-change" data-change="${item.id}">Reject</button><button type="button" class="primary" data-action="keep-change" data-change="${item.id}">Accept</button>`;
+    if (item.state !== "open") {
+      return `${show}<span class="change-state">${item.state === "kept" ? "Kept" : "Rejected"}</span>`;
+    }
+    return `${show}<button type="button" data-action="drop-change" data-change="${item.id}" aria-label="Reject this change">✕</button><button type="button" data-action="keep-change" data-change="${item.id}" aria-label="Keep this change">✓</button>`;
   }
   return isApplied(item)
     ? `${show}<button type="button" data-action="drop-change" data-change="${item.id}">Undo this</button>`
@@ -49,11 +58,11 @@ export function reviewStripMarkup() {
     variant === "compare"
       ? `<button type="button" data-action="step-change" data-step="-1" aria-label="Previous change">‹</button><span class="fact">${review.index + 1} of ${review.changes.length}</span><button type="button" data-action="step-change" data-step="1" aria-label="Next change">›</button>`
       : "";
-  const finish =
-    variant === "suggestions" ? "Accept the rest and finish" : "Done";
+  const finish = variant === "suggestions" ? "Keep the rest" : "Done";
   return `<section class="review-strip" data-variant="${variant}" aria-label="Changes from the lead">
     <header>
-      <p><strong>The lead made ${review.changes.length === 1 ? "1 change" : `${review.changes.length} changes`}</strong> ${intros[variant]}</p>
+      <p><strong>The lead made ${review.changes.length === 1 ? "1 change" : `${review.changes.length} changes`}.</strong> ${intros[variant]}</p>
+      ${pickerMarkup()}
       ${stepper}
       <button type="button" class="primary" data-action="finish-review">${finish}</button>
     </header>

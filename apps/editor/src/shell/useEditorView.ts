@@ -96,6 +96,7 @@ export function useEditorView(options: {
             sceneId: pickedClip.sceneId,
             scenes: snapshot.scenes,
             assets: snapshot.assets,
+            shots: snapshot.bible.storyPlan?.shots,
           }),
         };
 

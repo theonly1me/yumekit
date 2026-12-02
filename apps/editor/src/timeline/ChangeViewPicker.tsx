@@ -1,5 +1,6 @@
 import {
   changeViews,
+  useSuggestedKeys,
   useVersionWatch,
   type ChangeView,
 } from "./versionWatch.js";
@@ -10,8 +11,9 @@ const viewNames: Record<ChangeView, string> = {
   suggestions: "Suggestions",
 };
 
-export function ChangeViewPicker() {
+export function ChangeViewPicker(props: { onCompare: () => void }) {
   const watch = useVersionWatch();
+  const suggestedKeys = useSuggestedKeys();
   return (
     <div
       className="change-view-picker"
@@ -26,16 +28,17 @@ export function ChangeViewPicker() {
           aria-pressed={watch.view === view}
           onClick={() => {
             watch.setView(view);
+            if (view === "compare") props.onCompare();
           }}
         >
           {viewNames[view]}
         </button>
       ))}
-      {watch.suggestedClipIds.length === 0 ? undefined : (
+      {suggestedKeys.length === 0 ? undefined : (
         <button
           type="button"
           onClick={() => {
-            watch.keep(watch.suggestedClipIds);
+            watch.keep(suggestedKeys);
           }}
         >
           Keep the rest

@@ -1,6 +1,6 @@
 import { onClick } from "../actions.js";
 import { placeInCut, startShotWork } from "../lead/shotWork.js";
-import { presetChoices } from "../seed/shots.js";
+import { lookChoices } from "../seed/shots.js";
 import { notify, showToast, studio } from "../store.js";
 
 const shotOf = (shotId) => studio.shots.find((shot) => shot.id === shotId);
@@ -52,13 +52,12 @@ onClick({
     }
     notify();
   },
-  "cycle-preset": ({ data }) => {
+  "cycle-look": ({ data }) => {
     const shot = shotOf(data.shot);
-    const choices = presetChoices[data.preset];
+    const choices = lookChoices[data.field];
     if (shot === undefined || choices === undefined) return;
-    const index = choices.indexOf(shot.presets[data.preset]);
-    shot.presets[data.preset] = choices[(index + 1) % choices.length];
-    shot.presetsChanged = true;
+    const index = choices.indexOf(shot.look[data.field]);
+    shot.look[data.field] = choices[index + 1];
     notify();
   },
 });

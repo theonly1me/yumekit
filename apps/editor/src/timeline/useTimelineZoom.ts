@@ -21,6 +21,7 @@ export function useTimelineZoom(): {
   zoomLevel: number;
   scrollerRef: RefObject<HTMLDivElement | null>;
   focus: ZoomFocus;
+  zoomBy: (factor: number) => void;
 } {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<{ zoom: number; anchor?: Anchor }>({
@@ -56,6 +57,18 @@ export function useTimelineZoom(): {
   return {
     zoomLevel: view.zoom,
     scrollerRef,
+    zoomBy: (factor) => {
+      const scroller = scrollerRef.current;
+      const pointer = (scroller?.clientWidth ?? 0) / 2;
+      const share =
+        scroller === null
+          ? 0.5
+          : (scroller.scrollLeft + pointer) / scroller.scrollWidth;
+      setView((current) => ({
+        zoom: clampZoom(current.zoom * factor),
+        anchor: { share, pointer },
+      }));
+    },
     focus: ({ startShare, endShare }) => {
       setView({
         zoom: clampZoom(1 / Math.max(0.01, endShare - startShare)),

@@ -53,7 +53,7 @@ type SceneModule = {
 2. `durationFrames` is the length of the scene. It is `sceneStartFrame` plus the length of the clip that shows the scene. A scene must draw correctly for any length of 1 frame or more.
 3. `props` come from `scene.json`. The scene treats them as untrusted input and gives a default for each missing value.
 4. `words` on a speech asset are relative to the start of that asset, in frames.
-5. An element that shows a text prop may carry the attribute `data-text-prop` with the path of the prop (WP33). The path joins the prop names with dots, and a list index is a whole number: `heading`, `items.0`, `bars.1.label`. The mark is an attribute only, so it adds no pixel to a frame. The editor preview uses it to change the text in place (document 13).
+5. An element that shows a text prop may carry the attribute `data-text-prop` with the path of the prop. The path joins the prop names with dots, and a list index is a whole number: `heading`, `items.0`, `bars.1.label`. The mark is an attribute only, so it adds no pixel to a frame. The editor preview uses it to change the text in place (document 13).
 
 ## Rules for `seek`
 
@@ -194,9 +194,3 @@ A custom scene may import only `react`, `@yumekit/scene`, `@yumekit/scene-kit`, 
 ## The frame of a project
 
 A project can name one shared module as its `frame` (document 19, K9). Its default export is a `SceneModule`, as a scene has. The renderer gives it to the stage as one more scene track with one clip from frame 0 to the end of the video, above the scene tracks and below the first caption track. So the preview and the renderer draw it in the same way, and each rule of this document holds for it. Its props are `{ scenes }`: the clips of the scenes row, each as `{ index, sceneId, title, startFrame, durationFrames }`. It finds the current scene from `useFrame()` and the beat from `beatFrames`. Its box takes no pointer events, so a person can still click a text of a scene in the preview.
-
-## Not in milestone 1
-
-- The HTML adapter, which seeks CSS animations and the Web Animations API.
-- A `Video` component for a video file inside a scene.
-- 3D scenes. The contract already permits them, because a 3D scene can set its state from the frame.

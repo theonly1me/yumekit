@@ -147,8 +147,13 @@ export function SceneLane(props: {
               onFailure={props.edits.refuse}
             />
             {props.needsReframe(clip) ? (
-              <span className="reframe-mark" title="Pick the clip to frame it">
-                Reframe
+              <span
+                className="reframe-mark"
+                role="img"
+                aria-label="Reframe"
+                title="This clip has another shape. Pick it to frame it."
+              >
+                ⤢
               </span>
             ) : undefined}
             <span

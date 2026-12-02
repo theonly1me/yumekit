@@ -46,7 +46,7 @@ export function versionName(options) {
   const picture = pictureNames[shot.art]?.[variant] ?? shot.title;
   return kind === "picture"
     ? picture
-    : `${picture}, ${shot.presets.camera.toLowerCase()}`;
+    : `${picture}, ${shot.camera.toLowerCase()}`;
 }
 
 const fixes = {

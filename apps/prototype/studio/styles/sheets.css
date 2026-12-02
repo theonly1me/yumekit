@@ -62,26 +62,19 @@
   font-size: var(--step--1);
 }
 
+.version-row,
 .export-row {
   grid-template-columns: 1fr auto;
 }
 
-.version-number {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--raised);
-  font-variant-numeric: tabular-nums;
+.version-row[data-undone="true"] {
+  opacity: 0.6;
 }
 
-.version-row[data-by="lead"] .version-number {
-  background: color-mix(in srgb, var(--accent) 30%, var(--raised));
-}
-
-.version-text strong {
-  font-weight: 500;
+.version-row .row-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .version-text p {

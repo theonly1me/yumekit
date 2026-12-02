@@ -20,7 +20,7 @@ The scene kit gives an agent ready scenes, so most content needs no custom code.
 7. Each schema is strict. An unknown prop is a failure in the harness, with the list of valid props.
 8. A scene marks each text prop that it draws with `data-text-prop` (document 02): `heading` and `subheading` of `title-card`, `heading` and `items.<index>` of `bullet-list`, `heading` and `bars.<index>.label` of `bar-chart`, `quote` and `source` of `quote`, and `caption` of `image-pan` and `video-clip`. `caption-words` has no mark, because it shows the narration one page at a time. The value of a bar has no mark, because it is a number.
 
-## Scenes in milestone 1
+## The first kit scenes
 
 | Name            | What it shows                                                                                                     | Props                                           |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -56,7 +56,7 @@ With no word timings, the scene spreads `text` evenly over the clip.
 
 ## The `paper` style pack
 
-A style pack is one module of tokens that each scene reads. `paper` is the only pack in milestone 1. A second pack must need no change to the scenes.
+A style pack is one module of tokens that each scene reads. `paper` is the first pack, and document 17 adds the other looks. A new pack needs no change to the scenes.
 
 | Token  | Value     | Use                                             |
 | ------ | --------- | ----------------------------------------------- |
@@ -69,7 +69,7 @@ A style pack is one module of tokens that each scene reads. `paper` is the only 
 
 - Headings and large text use Zen Maru Gothic 700. Items, labels, captions, and small lines use Zen Kaku Gothic New 500.
 - Both fonts have the SIL Open Font License. The package bundles the Latin subset as WOFF2 files with each license file. A scene loads its fonts in `mount`, before the first frame.
-- Text in another script, such as Japanese, falls back to a system font in milestone 1.
+- Text in another script, such as Japanese, falls back to a system font.
 - Text rises a short distance while it fades in, over about 14 frames at 30 frames each second. Items stagger by about 20 frames. Motion lengths are converted to the frame rate of the project.
 - Content is left aligned with a margin of about 8 units. A block of body text is never centered.
 
@@ -107,9 +107,3 @@ In each layout:
 
 - A bar is 8 units tall. A bullet dot is 0.45 of the item size. The space between two items is 0.55 of the item size.
 - A heading breaks into balanced lines. A heading of two short words stays on one line when it fits its column.
-
-## Not in milestone 1
-
-- More scenes: a map, a timeline, a comparison, a code block, a lower third, and a transition.
-- A second style pack, and a way for a project to choose one.
-- Bundled fonts for scripts other than Latin.
