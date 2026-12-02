@@ -79,9 +79,9 @@ export function RowMedia(props: {
       onMedia={props.onMedia}
       onMark={
         canMark
-          ? (seconds) => {
+          ? ({ seconds, endSeconds }) => {
               const id = crypto.randomUUID();
-              props.onChange(addMoment({ id, seconds }));
+              props.onChange(addMoment({ id, seconds, endSeconds }));
               props.onMarkAdded(id);
             }
           : undefined

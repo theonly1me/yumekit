@@ -18,8 +18,10 @@ export function Player(props: {
   framesPerSecond: number;
   moments: number[];
   onMedia: (element: PlayerMedia | null) => void;
-  onMark: ((seconds: number) => void) | undefined;
+  onMark:
+    ((mark: { seconds: number; endSeconds?: number }) => void) | undefined;
 }) {
+  const [rangeStart, setRangeStart] = useState<number>();
   const media = useRef<PlayerMedia | null>(null);
   const { onMedia } = props;
   const [seconds, setSeconds] = useState(0);
@@ -121,10 +123,32 @@ export function Player(props: {
             className="mark-moment"
             onClick={() => {
               media.current?.pause();
-              props.onMark?.(seconds);
+              props.onMark?.({ seconds });
             }}
           >
             Mark this moment
+          </button>
+        )}
+        {props.onMark === undefined ? undefined : (
+          <button
+            type="button"
+            className="mark-moment"
+            onClick={() => {
+              media.current?.pause();
+              if (rangeStart === undefined) {
+                setRangeStart(seconds);
+                return;
+              }
+              props.onMark?.({
+                seconds: Math.min(rangeStart, seconds),
+                endSeconds: Math.max(rangeStart, seconds),
+              });
+              setRangeStart(undefined);
+            }}
+          >
+            {rangeStart === undefined
+              ? "Mark a range"
+              : `End the range from ${clockOf(rangeStart)} here`}
           </button>
         )}
       </div>

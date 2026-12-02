@@ -18,15 +18,16 @@ describe("the changes in the chat", () => {
     });
     await callTool({ ...chat.engine, name: "get_project", input: {} });
     const [first, second] = (await chat.readChat()).entries;
+    expect(Date.parse(String(first?.["at"]))).toBeGreaterThan(0);
     expect([first, second]).toEqual([
-      {
+      expect.objectContaining({
         kind: "change",
         id: first?.id,
         by: "person",
         summary: "You changed the script.",
         undoSteps: 1,
         undone: false,
-      },
+      }),
       expect.objectContaining({ kind: "change", undoSteps: 1, undone: false }),
     ]);
 
@@ -40,6 +41,62 @@ describe("the changes in the chat", () => {
     expect((await chat.readChat()).entries).toEqual([
       expect.objectContaining({ undone: false, undoSteps: 1 }),
       expect.objectContaining({ undone: false, undoSteps: 1 }),
+    ]);
+  });
+
+  it("names the clips that a change touched", async () => {
+    const chat = await startChatEngine({ steps: [] });
+    await callTool({
+      ...chat.engine,
+      name: "put_scene",
+      input: {
+        scene_id: "intro",
+        title: "Intro",
+        kit_component: "title-card",
+        props: { heading: "Hello" },
+      },
+    });
+
+    await callTool({
+      ...chat.engine,
+      name: "set_timeline",
+      input: {
+        output_id: "wide",
+        tracks: [
+          {
+            id: "main",
+            kind: "scene",
+            clips: [
+              {
+                id: "a",
+                scene_id: "intro",
+                start_frame: 0,
+                duration_frames: 30,
+              },
+              {
+                id: "b",
+                scene_id: "intro",
+                start_frame: 30,
+                duration_frames: 30,
+              },
+            ],
+          },
+        ],
+      },
+    });
+    await callTool({
+      ...chat.engine,
+      name: "update_clip",
+      input: { output_id: "wide", clip_id: "b", duration_frames: 20 },
+    });
+
+    const changes = (await chat.readChat()).entries.filter(
+      (entry) => entry.kind === "change",
+    );
+    expect(changes.map((entry) => entry["clipIds"])).toEqual([
+      undefined,
+      ["a", "b"],
+      ["b"],
     ]);
   });
 

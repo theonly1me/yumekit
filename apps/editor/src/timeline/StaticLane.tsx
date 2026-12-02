@@ -1,3 +1,4 @@
+import { useChangedClips } from "./changedClips.js";
 import type { Asset, Scene, Track } from "../engine/snapshot.js";
 import { sceneNameById } from "../names/index.js";
 import { laneStyleOf } from "./pointerDrag.js";
@@ -19,6 +20,7 @@ export function StaticLane(props: {
   selectedClipId: string | undefined;
   onPick: (clip: { id: string; startFrame: number }) => void;
 }) {
+  const changed = useChangedClips();
   const { track, scenes, assets } = props;
   const isCaptions = isCaptionTrack({ track, scenes });
   const clips: LaneClip[] =
@@ -44,6 +46,7 @@ export function StaticLane(props: {
           key={clip.id}
           type="button"
           className={`clip ${clip.kind}`}
+          data-changed={changed.has(clip.id) ? "true" : undefined}
           aria-current={clip.id === props.selectedClipId}
           title={clip.label}
           style={laneStyleOf({ ...clip, lengthFrames: props.lengthFrames })}

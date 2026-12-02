@@ -78,10 +78,10 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 
 ## Notes and the lead's changes (B9)
 
-- A note on the Cut sits on a moment, a range, a pin on the picture at a frame, or a clip. The note of a take gets `range` (start and end in seconds) and `clipId` next to `seconds` and `pin`.
-- "Send notes" sends the notes to the lead as one request. Each note names its time, its clip, its shot, and its words. The lead changes only what each note names.
-- The lead's changes during a turn are the change entries of the chat (`changeLedger.ts`). The Cut marks each changed clip. A list under the timeline names each change, with "Undo" for one change.
-- History lists the versions of the cut: one row for each change in the undo history, with the time, who made it, and its summary. "Look" shows that version in the preview. "Restore" applies the timelines of that version as a new change, so each later version stays.
+- A note sits on a moment, a range, or a pin on the picture. "Mark a range" in the player takes a start and an end. The draft keeps `endSeconds` next to `seconds`, and the note of a take gets `endSeconds`. The request to the lead says "From 2 seconds to 3.5 seconds".
+- Each change entry of the chat gets `at` (its time) and `clipIds` (the clips that it added or changed in any output).
+- The Cut marks the clips of the newest change of the lead that is not undone. One line names the change, with "Undo this change".
+- History lists every change of the project, newest first, with its time, who made it, and its summary. "Go back to before this change" undoes it and each later change. The later changes stay in the list as undone.
 
 ## The media of a chapter
 
@@ -104,7 +104,7 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 | `storyPlan.shots[]`    | `locked`: `true`, optional                                                 | `setShotLock`                        | `set_shot_lock` (the person only)    |
 | `assets[]`             | `draft`: `true`, optional. `discarded`: `true`, optional                   | `setAssetLabel`, `setAssetDiscarded` | `generate_assets` (`draft`), routes  |
 | `timelines[].tracks[]` | Scene clip `crop`: `centerX` and `centerY` 0 to 1, `zoom` 1 to 4, optional | `updateClip` (`crop`), `splitClip`   | `update_clip`, `split_clip`          |
-| `takes[].notes[]`      | `range`: `startSeconds` and `endSeconds`, optional. `clipId`, optional     | `sendTake`                           | the send route                       |
+| `takes[].notes[]`      | `endSeconds`, optional, after `seconds`                                    | `sendTake`                           | the send route                       |
 
 Each new field is optional, so a project from an earlier version opens with no change.
 
@@ -136,3 +136,4 @@ Each new field is optional, so a project from an earlier version opens with no c
 - Time of day and film look as camera choices of a shot.
 - A "Reframe" mark on a clip whose picture does not fill the shape of its output.
 - The phone layout of the Board beyond one column.
+- A note aimed at one clip of the cut, and a look at an earlier version before a restore.

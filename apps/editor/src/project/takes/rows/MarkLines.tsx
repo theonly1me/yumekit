@@ -10,11 +10,18 @@ interface Mark {
   id: string;
   text: string;
   seconds?: number;
+  endSeconds?: number;
+}
+
+function timeOf(mark: Mark): string | undefined {
+  if (mark.seconds === undefined) return undefined;
+  return mark.endSeconds === undefined
+    ? clockOf(mark.seconds)
+    : `${clockOf(mark.seconds)} to ${clockOf(mark.endSeconds)}`;
 }
 
 function keyOf(options: { mark: Mark; number: number }): string {
-  const { seconds } = options.mark;
-  return seconds === undefined ? String(options.number) : clockOf(seconds);
+  return timeOf(options.mark) ?? String(options.number);
 }
 
 export function MarkLines(props: {
@@ -50,7 +57,7 @@ export function MarkLines(props: {
                   props.onSeek(seconds);
                 }}
               >
-                {clockOf(seconds)}
+                {timeOf(mark)}
               </button>
             )}
             <input

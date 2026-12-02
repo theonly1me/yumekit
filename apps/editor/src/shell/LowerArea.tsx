@@ -1,3 +1,5 @@
+import { ChangedClips, newestLeadChangeOf } from "../timeline/changedClips.js";
+import { LeadChanges } from "../timeline/LeadChanges.js";
 import { useMemo, useState } from "react";
 import { chapterEditsOf, type WaitingFilm } from "../chapters/chapterEdits.js";
 import { filmChaptersOf } from "../chapters/filmChapters.js";
@@ -152,23 +154,30 @@ export function LowerArea(props: {
           Detailed timeline
         </label>
         {props.isTimelineOpen ? (
-          <Timeline
-            client={client}
-            snapshot={snapshot}
-            timeline={props.timeline}
-            lengthFrames={props.lengthFrames}
-            frame={props.frame}
-            selectedClipId={props.selectedClipId}
-            pickedClip={props.picked?.clip}
-            film={film}
-            chapterEdits={chapterEdits}
-            edits={timelineEdits}
-            pickedChapterId={pickedChapterId}
-            onPickChapter={setPickedChapterId}
-            onDropSceneInChapter={dropSceneInChapter}
-            onPick={props.onPick}
-            onSeek={props.onSeek}
-          />
+          <ChangedClips.Provider
+            value={
+              new Set(newestLeadChangeOf(editorChat.chat.entries)?.clipIds)
+            }
+          >
+            <LeadChanges chat={editorChat.chat} />
+            <Timeline
+              client={client}
+              snapshot={snapshot}
+              timeline={props.timeline}
+              lengthFrames={props.lengthFrames}
+              frame={props.frame}
+              selectedClipId={props.selectedClipId}
+              pickedClip={props.picked?.clip}
+              film={film}
+              chapterEdits={chapterEdits}
+              edits={timelineEdits}
+              pickedChapterId={pickedChapterId}
+              onPickChapter={setPickedChapterId}
+              onDropSceneInChapter={dropSceneInChapter}
+              onPick={props.onPick}
+              onSeek={props.onSeek}
+            />
+          </ChangedClips.Provider>
         ) : undefined}
         {timelineFailure === undefined ? undefined : (
           <p className="change-failure" role="alert">
