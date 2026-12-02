@@ -1,8 +1,6 @@
-# 16. What a creator needs next
+# 16. Creator capabilities
 
-yumekit makes a video from one request, and document 15 lets the person open and change each step. This document adds the capabilities that a creator expects from a video studio in 2026: many models to pick from, camera moves, the same person and product in each shot, start formats, a plan before the work, a place for all files, and new kinds of media.
-
-The list comes from a survey of the public pages of current AI video products on 2026-11-22. The survey gives names and counts that this document does not copy. Each work package checks the current documents of each service before it writes a model id or a setting.
+yumekit makes a video from one request, and document 15 lets the person open and change each step. This document adds the capabilities that a creator expects from a video studio: many models to pick from, camera moves, the same person and product in each shot, start formats, a plan before the work, a place for all files, and new kinds of media.
 
 ## Decisions
 
@@ -24,7 +22,7 @@ The list comes from a survey of the public pages of current AI video products on
 - `tools/gemini-media` lists the current picture, video, voice, and music models of the Gemini API. `tools/openai-media` lists the current picture, voice, and video models of the OpenAI API.
 - A setting that many models share has one name in yumekit: `duration_seconds`, `resolution`, `aspect_ratio`, `with_audio`, `seed`. A catalog maps it to the name of the service.
 - A model that takes a first picture, a last picture, or reference pictures says so in its entry: `accepts: ["first_frame", "last_frame", "reference_images"]`. The editor shows a control only when the picked model accepts it.
-- A model with no tested call has `tested: false` in its entry. The editor shows "Not tested with yumekit yet" next to it. No test calls a paid service, so a real call needs a key of the owner. Each entry is checked against the documents of the service.
+- A model with no tested call has `tested: false` in its entry. The editor shows "Not tested with yumekit yet" next to it. No test calls a paid service. Each entry is checked against the documents of the service.
 
 ## Camera moves (N2)
 
@@ -49,7 +47,7 @@ The list comes from a survey of the public pages of current AI video products on
 - The first catalog: `free` ("No format", the first pick), `explainer`, `product-ad`, `story`, `talking-head`, `list` ("5 tips"), `quote`, and `news`.
 - The start screen shows the formats as a row of choices above the platforms. `POST /api/home/projects` takes `format_id` and `plan_first`. The home server adds the direction of the format to the first request, below the line of the platforms.
 - "Show me the plan first" is a switch on the start screen. With it, the first request ends with the sentence "Stop after the script and the pictures of each scene, drawn by code. Make no voice, no music, and no paid clip yet. Ask me to continue."
-- The Making screen then shows "Continue" next to "Open the editor" when the answer ends. "Continue" is the fixed request "The plan is good. Make the rest of the video." (Since WP57 of document 18: "The plan is good. Use the script and the scenes as they are now, and make the rest of the video.")
+- When the answer ends, "Continue" sends the fixed request `continue-after-the-plan`, which tells the AI to use the script and the scenes as they are and make the rest.
 
 ## The Files view (N6)
 
@@ -72,39 +70,9 @@ The list comes from a survey of the public pages of current AI video products on
 - Export gets the choice "Sharper" for each platform when a `sharper` model for video is ready. It is off at the start. The price shows before the export.
 - For a video model that accepts it, `generate_asset` takes `last_frame_asset_id`, as it takes `first_frame_asset_id` (document 09). "Make a real video clip" shows "End on this picture" next to "Start on this picture".
 
-## Work packages
+## Details of the new kinds of media
 
-| Id   | Scope                                                                                       | Needs      |
-| ---- | ------------------------------------------------------------------------------------------- | ---------- |
-| WP41 | Camera moves, "Let the AI write it", and the last picture of a clip                         | WP32       |
-| WP42 | The cast: the format, the two tools, `cast_ids`, the view, and the rule of the AI           |            |
-| WP43 | Start formats and the plan first                                                            | WP37, WP39 |
-| WP44 | The Files view                                                                              | WP40       |
-| WP45 | The catalogs of `tools/fal-media` for pictures and video clips, with `accepts` and `tested` |            |
-| WP46 | The catalogs of `tools/gemini-media` and `tools/openai-media`                               |            |
-| WP47 | The three new kinds, with fal models, and their places in the editor                        | WP44, WP45 |
-
-### Checks
-
-1. Select a camera movement in the editor and inspect its prompt. A direct call with a move id preserves its written prompt. An unknown id returns `camera-move-not-found`.
-2. WP42: a picture call with `cast_ids` sends the reference pictures of the entry. Each tool is one undo step. A project with the old empty cast loads.
-3. WP43: each format reaches the first request. With the plan first, the fake agent stops after the pictures, and "Continue" sends the fixed request.
-4. WP44: the view lists each asset with its use. "Remove" is off for a file in use.
-5. WP45 and WP46: for each model, a test sends the default value of each setting to a stub of the service and gets a request body that matches the documents of the service. A test fails when a catalog entry has no source page in its record.
-6. WP47: each kind makes a file with the sample server, which gets a free version of each tool.
-7. Each work package of the editor shows screenshots in dark and in light, at 1440 pixels and at the width of a phone.
-
-## Not in this version
-
-- A change of an existing clip by a video model (another person, another place, another camera).
-- A copy of the motion of one video onto a person of the cast.
-- A voice that copies the voice of the person.
-- A board of connected steps.
-- Shared projects.
-
-## Details of WP47
-
-The builder read the list of fal models at `api.fal.ai/v1/models` on 2026-11-23, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. This part builds sound effects and the sharper copy. The talking clip follows in its own change.
+The fal models come from `api.fal.ai/v1/models`, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. This part builds sound effects and the sharper copy. The talking clip follows in its own change.
 
 1. The capabilities are `sound-effect` with the tool `generate_sound_effect`, and `sharper` with the tool `sharpen_media`. Both are in the list of capabilities of `@yumekit/tools`, in `defaults` of `media-tools.json`, and in the picker of Settings, with the rows "Sounds" and "Sharper copy".
 2. `generate_sound_effect` takes `prompt` and the optional `duration_seconds`. It returns one audio file. A server can leave out `duration_seconds` of the file. `generate_asset` then reads the length with `probeMedia`, as it does for a video.
@@ -133,7 +101,7 @@ Sound effect models of `tools/fal-media` (`generate_sound_effect`):
 | Stable Audio 3 Small SFX   | `fal-ai/stable-audio-3/small/sfx/text-to-audio` | 1 to 120          | None. The page gives 0.0206 a file |
 
 17. ElevenLabs Sound Effects 3 is the default: it has the lowest price for each second of a model that picks a length from the prompt. With no `duration_seconds`, it gets no length and picks one. Each other model gets 5 seconds, because their defaults (30 and 8 seconds) are long for one sound.
-18. Each model asks for MP3. Mirelo SFX 2.0 gets `num_samples: 1`, because fal bills each sample and the default is 2. The Mirelo page gives 0.010 a second until 2026-12-13 and 0.015 after it. The catalog has 0.015.
+18. Each model asks for MP3. Mirelo SFX 2.0 gets `num_samples: 1`, because fal bills each sample and the default is 2. The catalog has 0.015 a second.
 19. `cost_usd` is the price for each second times `duration_seconds`. A call with no length gives no `cost_usd`.
 
 Sharper models of `tools/fal-media` (`sharpen_media`):
@@ -156,9 +124,9 @@ Sharper models of `tools/fal-media` (`sharpen_media`):
 23. Left out: ElevenLabs Sound Effects V2 (fal retires it on 2027-02-01), the older Cassette sound effects, FLUX Video Upscale (its factor is 1.5 to 3, so it takes no 4), LTX 2.5 Upscale and Gemini Omni Flash 1.2 Upscale (they take a target resolution, not a scale), and the creative upscalers (Bria creative, Recraft, Topaz creative and generative), because they change the content of the picture.
 24. Each fal model has `tested: false`. The test of check 5 of document 16 sends the default of each setting of each model to a stub of fal and compares the body with the recorded schema in `tools/fal-media/src/testing/recordedSchemas`.
 
-## Details of WP46
+## Details of the Gemini and OpenAI catalogs
 
-The builder read each fact below on 2026-11-22, in `aistudio.google.com/docs` (where `ai.google.dev/gemini-api/docs` now redirects) and in `developers.openai.com/api/docs` (where `platform.openai.com/docs` now redirects). Each catalog entry keeps the URL of its page as `sourceUrl`, next to the model. The description of a server does not send it.
+The facts come from `aistudio.google.com/docs` (where `ai.google.dev/gemini-api/docs` now redirects) and in `developers.openai.com/api/docs` (where `platform.openai.com/docs` now redirects). Each catalog entry keeps the URL of its page as `sourceUrl`, next to the model. The description of a server does not send it.
 
 1. `tools/gemini-media` lists these models. Each one has `tested: false`, `gemini-omni-1.2-flash` included, because no real call ran.
 
@@ -199,11 +167,11 @@ The builder read each fact below on 2026-11-22, in `aistudio.google.com/docs` (w
 12. OpenAI has no video model in the public API. The video generation guide says that the Sora 2 models and the Videos API shut down on 2026-09-24, with no replacement. So `tools/openai-media` gets no `generate_video`. The OpenAI API has no music model.
 13. `accepts` lists `reference_images` for each picture model that takes reference pictures and for the music models, and `first_frame`, `last_frame`, and `reference_images` for `gemini-omni-1.2-flash`. A voice model has no `accepts`.
 
-## Details of WP45
+## Details of the fal catalogs
 
-The builder read each fal model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>` on 2026-11-22. The list of current models came from `api.fal.ai/v1/models`.
+The facts come from each fal model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. The list of current models came from `api.fal.ai/v1/models`.
 
-1. `tools/fal-media` uses the optional fields `accepts` and `tested` of `@yumekit/tools` (WP46 added them). A description without them stays valid. `list_media_tools` passes them on, and its description tells the AI what they mean. `accepts` takes the three values of N1. An audio input of a model (for example `target_audio_url` of MiniMax H3) is not in the convention, so `accepts` does not name it and the server does not send it.
+1. `tools/fal-media` uses the optional fields `accepts` and `tested` of `@yumekit/tools` . A description without them stays valid. `list_media_tools` passes them on, and its description tells the AI what they mean. `accepts` takes the three values of N1. An audio input of a model (for example `target_audio_url` of MiniMax H3) is not in the convention, so `accepts` does not name it and the server does not send it.
 2. Each model of `tools/fal-media` has `tested: false`, Seedance 2.5 included, because no call with a real key ran yet (the README follow-up). Each model of the sample server has `tested: true`, because the tests call it.
 3. The sample video model accepts each of the three inputs, and the sample picture model accepts reference pictures. The sample server ignores them, so the editor can show each control with the free server.
 4. A model record names its fal model pages in `sources`. The test of check 5 compares each request body with a recorded copy of the schema of its endpoint in `tools/fal-media/src/testing/recordedSchemas`.
@@ -247,11 +215,9 @@ Picture models (`generate_image`):
 13. The server asks for PNG where the model has `output_format`, and names the file by its real type: `.png`, `.jpg`, or `.webp`.
 14. `cost_usd` is an estimate from the catalog, with the reference fees. A model with no price gives no `cost_usd`.
 
-The editor (WP32 and WP38) shows "Not tested with yumekit yet" next to a model with `tested: false`, and shows the controls for the first picture, the last picture, and reference pictures only for the values in `accepts`.
+The editor shows "Not tested with yumekit yet" next to a model with `tested: false`, and shows the controls for the first picture, the last picture, and reference pictures only for the values in `accepts`.
 
-## Details of WP44
-
-These rules came from the build of WP44.
+## Details of the Files view
 
 1. No harness tool removed an asset. The new tool `remove_asset` (document 05) removes the record with the edit `removeAsset`, as one undo step. It fails with `asset-in-use` and names each use. The media file stays in `assets/files/`, because undo restores no media file. The removal of files that no record references stays a follow-up of the README.
 2. The store checks the clips and the cast before `removeAsset`, but not the props of a scene. So the uses have one rule, `assetUsesOf` in the new browser entry `@yumekit/project/asset-uses`: a scene whose props hold the asset id under a key with the word "asset" (at any depth, also in a list), an audio clip, and a cast member. The harness and the editor both use it. Document 01 permits the entry for the editor.
@@ -267,26 +233,20 @@ These rules came from the build of WP44.
 12. The Script view loads only when a person opens it, with the line "Loading the script." React has its own file in the build. So the editor build has no file larger than 500 kB, and the main file is about a third of its old size.
 13. Below 640 pixels, the buttons of the views in the top bar ("Script", "Pictures", "Files") are in one menu "Open". The bar then fits at the width of a phone. Each new view of the bar goes into the same list.
 
-## Details of WP43
-
-WP43 made these choices where this document gives no rule.
+## Details of start formats and the plan first
 
 1. The catalog is the entry `@yumekit/project/start-formats`, with no Node code, as `@yumekit/project/platforms`. Document 01 and `scripts/importRules` permit it for the editor. The main entry of `@yumekit/project` exports the same names.
 2. A format has `id`, `name`, `line`, and `direction`. `free` has an empty direction, so the first request gets no format line. Each other direction starts with "Structure, in this order:", gives each beat a share of the length in percent (the shares add up to 100), and then gives the pace, the scenes that fit, and what to avoid. A test checks these parts and a limit of 120 words.
-3. The directions follow the common practice of short platform video: a hook in the first 2 seconds, one idea in each scene, and a last scene with one action. The builder wrote them from that practice, not from one source.
+3. The directions follow the common practice of short platform video: a hook in the first 2 seconds, one idea in each scene, and a last scene with one action.
 4. The format line is `Format: <name>. <direction>`, directly below the line of the platforms. The plan sentence is the last line of the first request, after the line of the transitions. `planFirstSentence` is in the catalog entry, so the home server and the editor share one copy.
 5. `format_id` is optional, with `free` as the default. `plan_first` is optional, with `false` as the default. A format that is not in the catalog gives `body-not-valid` (400) and makes no project. The project does not keep the format, because the AI reads it once, in the first request.
 6. The order of the start screen: the prompt, "What kind of video?", "Where will it go?", "How the video is made", "How long?", "Look", then "Make the video" with the switch. The format row comes first after the prompt because it changes the meaning of the request, as the design says ("above the platforms"). Each row has a first value, so "Make the video" needs only the prompt.
 7. The format row uses the pill group of "How long?" with the names only. One line under the row describes the picked format. At the width of a phone, the row stays one line and scrolls to the side.
 8. The screen was long after the new row: the button was below the fold at 1440 by 900. So "Make the video" and "Show me the plan first" sit in one bar that sticks to the bottom of the window while the person scrolls, and rests at the end of the form. The gap between the groups went from 44 to 34 pixels. At the width of a phone, the bar is one line and hides the line under the switch.
-9. The editor knows a plan-first project from the first request: its text ends with `planFirstSentence`. The answer to the second request belongs to the Making screen only when the second request is the text of "Continue". Its steps follow the steps of the first answer.
+9. The editor knows a plan-first project from the first request: its text ends with `planFirstSentence`.
 10. While the plan waits (the first answer ended as `done`, and no second request exists), the title is "The plan is ready", with one line that says what to do. Voice, Music, and "Put it together" show as waiting with "Waits for Continue". "Put it together" is not done when the plan ends, also after `set_timeline`, because the video has no voice and no music yet. The views are open for a change, because no request runs.
-11. "Continue" is the main button, and "Open the editor" is next to it. "Continue" sends the fixed request `continue-after-the-plan` and keeps the Making screen. The title goes back to "Making your video", and the views lock. In the answer to "Continue", "Put it together" is done only when that answer ends as `done`, so a `set_timeline` of the plan cannot mark it early.
-12. The Making screen also shows at the first load when the plan waits, or when the answer to "Continue" runs. So a reload does not lose "Continue".
-13. Another fixed request from a view of the plan (for example "Change the picture") opens the editor, as item 4 of "Details of WP37" says. The person then asks for the rest in the chat.
-14. The real check ran Claude Code with `ANTHROPIC_MODEL=haiku` and no media key: a 15 second `product-ad` for TikTok with the plan first. The AI made 7 scenes in the order of the format: hook, problem, product, three proofs, and the call to action last. It called no voice and no music tool, stopped, and asked "Shall I continue with the voice and the music?". It drew a placeholder for the number and the customer quote, because the person gave none. So the direction of `product-ad` now says to use a number or a quote only from the person, and never a placeholder. After "Continue", the AI said in plain words which key the voice and the music need.
 
-## Details of WP42
+## Details of the cast
 
 1. An entry of the old form has no `kind`. The store reads it as `person`, because the old cast held "the recurring characters". The format version stays 1. The next write of `bible.json` adds the field.
 2. The file format sets no limit on `referenceAssetIds`, so an old project with more pictures still loads. `put_cast_member` and `set_bible` take 4 pictures or fewer. Each picture is an image asset, or the call fails with `asset-not-found`.
@@ -302,9 +262,9 @@ WP43 made these choices where this document gives no rule.
 12. "Add a picture" uploads the file with `POST /api/uploads?name=<file name>` of document 15, then the person saves the entry. A file that is not a picture shows "This file is not a picture." and the entry does not get it.
 13. "Cast" is in the list of views of the top bar, after "Pictures". So below 640 pixels it is in the menu "Open" too. At that width the bar does not cut off the menu, so each item of the menu can take a click.
 
-## Details of WP41
+## Details of camera moves
 
-The builder read the camera guides below on 2026-11-23.
+The camera moves follow the guides below.
 
 - Google Veo, the video prompt guide of Vertex AI: `docs.cloud.google.com/vertex-ai/generative-ai/docs/video/video-gen-prompt-guide`. It names "Static shot", "Dolly (in/out)", "Pan (left/right)", "Tilt (up/down)", "Arc shot", "Crane shot", "Aerial shot or drone shot", "Handheld", "Bird's-eye view or top-down shot", and "Low-angle shot". It asks for positive words, not "no" or "don't".
 - Kling, the camera control guide: `kling.ai/blog/kling-ai-camera-control-video-guide`, and the Kling 4 guide of fal: `fal.ai/learn/devs/kling-4-prompting-guide`. It names "Push in", "Pull back", "Pan left", "Tilt up", "Orbit slowly", and "Static camera", asks for "one main camera action" in a shot, and a speed such as "slow, stable".
@@ -329,7 +289,7 @@ The builder read the camera guides below on 2026-11-23.
 
 ## Details of the talking clips
 
-The builder read the list of fal models at `api.fal.ai/v1/models` on 2026-11-23, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. This part builds the kind `talking-clip` of WP47.
+The fal models come from `api.fal.ai/v1/models`, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. This part builds the kind `talking-clip` of WP47.
 
 1. The capability is `talking-clip` with the tool `generate_talking_clip`. It is in the list of capabilities of `@yumekit/tools`, in `defaults` of `media-tools.json`, and in the picker of Settings with the row "Talking clips". The picker has 7 rows now. The harness has no new tool, so it still has 46 tools. (WP57 of document 18 adds `replace_narration`, `replace_music`, and `set_project_name`, so the harness has 49 tools.)
 2. `generate_talking_clip` takes `media_path` (a PNG, JPEG, or WebP picture, or an MP4, MOV, or WebM video of the person), `audio_path` (the voice: WAV, MP3, M4A, AAC, OGG, or FLAC), and the optional `prompt` (how the person moves). It returns one MP4 video file with the voice as its sound, about as long as the voice.
@@ -368,35 +328,35 @@ Talking clip models of `tools/fal-media` (`generate_talking_clip`):
 19. `cost_usd` is the price for each second times the length of the returned MP4, or of the WAV voice when the MP4 gives none. Each model has `tested: false`. The test of check 5 sends the default of each setting of each model to a stub of fal and compares the body with the recorded schema.
 20. Left out: the models that fal lists as deprecated (MuseTalk, the Infinitalk and Longcat avatars, AI Avatar, Hunyuan Portrait, FlashTalk), Wan 2.2 Speech-to-Video (fal retires it on 2027-01-04), the older sync lipsync versions (1.9, 2.0, 2.0 Pro, React-1), the first VEED Lipsync, Kling AI Avatar 1 and 2 Standard, Kling LipSync, HeyGen Avatar 4, HeyGen Lipsync Speed, and VEED Fabric 1.0 Fast (the catalog keeps one tier of each family where the price for each second is the same or close), the HeyGen Avatar 6 identity and reference video endpoints (they take an identity or a driving video, not a picture and a voice), and the LTX audio-to-video models (they make a new video from a voice and a prompt, not the given person).
 
-## Details of WP64 prices
+## Prices of the catalogs
 
-The builder of WP64 read these official price pages on 2026-11-24. Each price in the table is now in the catalog. A model that the table marks "Price not known" counts at the cautious price of document 15 ("Details of WP64", item 7).
+Each price in the table comes from the official price page of the service and is in the catalog. A model that the table marks "Price not known" counts at the cautious price of document 15 ("Details of WP64", item 7).
 
-| Server   | Model                                                                                            | Price in the catalog                                                                                            | Source                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `gemini` | `lyria-3.5`                                                                                      | 0.08 US dollars for each song, unit `call`                                                                      | https://aistudio.google.com/docs/pricing ("Lyria 3.5 (Full Song)")      |
-| `gemini` | `lyria-3-clip-preview`                                                                           | 0.04 for each song, unit `call`                                                                                 | https://aistudio.google.com/docs/pricing ("Lyria 3 Clip Preview (30s)") |
-| `gemini` | Each picture model                                                                               | As in "Details of WP46". The page confirms each value. The tool now returns it as `cost_usd`                    | https://aistudio.google.com/docs/pricing                                |
-| `fal`    | `google/nano-banana-2.1`                                                                         | 0.040 (1K), 0.059 (2K), 0.134 (4K) for each picture                                                             | https://fal.ai/models/google/nano-banana-2.1 ("representative costs")   |
-| `openai` | `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` | Price not known. The page gives only token prices (8 and 30 US dollars for one million image tokens in and out) | https://developers.openai.com/api/docs/pricing                          |
-| `openai` | `gpt-4o-mini-tts`                                                                                | Price not known. The page gives only token prices, and no price for each minute                                 | https://developers.openai.com/api/docs/models/gpt-4o-mini-tts           |
-| `fal`    | `openai/gpt-image-2.6/flare`, `minimax/h3-image`                                                 | Price not known. The pages give only token prices                                                               | https://fal.ai/models/minimax/h3-image/text-to-image/llms.txt           |
-| `fal`    | Topaz, SeedVR2, FlashVSR+, Crystal                                                               | Price not known. The pages price by megapixel or by output resolution, which does not fit `MediaModelPrice`     | https://fal.ai/models/fal-ai/seedvr/upscale/video/llms.txt              |
+| Server   | Model                                                                                            | Price in the catalog                                                                                                   | Source                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `gemini` | `lyria-3.5`                                                                                      | 0.08 US dollars for each song, unit `call`                                                                             | https://aistudio.google.com/docs/pricing ("Lyria 3.5 (Full Song)")      |
+| `gemini` | `lyria-3-clip-preview`                                                                           | 0.04 for each song, unit `call`                                                                                        | https://aistudio.google.com/docs/pricing ("Lyria 3 Clip Preview (30s)") |
+| `gemini` | Each picture model                                                                               | As in "Details of the Gemini and OpenAI catalogs". The page confirms each value. The tool now returns it as `cost_usd` | https://aistudio.google.com/docs/pricing                                |
+| `fal`    | `google/nano-banana-2.1`                                                                         | 0.040 (1K), 0.059 (2K), 0.134 (4K) for each picture                                                                    | https://fal.ai/models/google/nano-banana-2.1 ("representative costs")   |
+| `openai` | `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` | Price not known. The page gives only token prices (8 and 30 US dollars for one million image tokens in and out)        | https://developers.openai.com/api/docs/pricing                          |
+| `openai` | `gpt-4o-mini-tts`                                                                                | Price not known. The page gives only token prices, and no price for each minute                                        | https://developers.openai.com/api/docs/models/gpt-4o-mini-tts           |
+| `fal`    | `openai/gpt-image-2.6/flare`, `minimax/h3-image`                                                 | Price not known. The pages give only token prices                                                                      | https://fal.ai/models/minimax/h3-image/text-to-image/llms.txt           |
+| `fal`    | Topaz, SeedVR2, FlashVSR+, Crystal                                                               | Price not known. The pages price by megapixel or by output resolution, which does not fit `MediaModelPrice`            | https://fal.ai/models/fal-ai/seedvr/upscale/video/llms.txt              |
 
 1. `MediaModelPrice` gets the unit `call`: one price for each call, for example a song.
 2. The fal page names the Nano Banana 2.1 values "representative costs" for a short prompt. The catalog uses them, because the tool reports them as an estimate.
 3. `whisper-1` (0.006 for each minute) and `tts-1` and `tts-1-hd` (15 and 30 US dollars for one million characters) keep their prices. The page confirms them.
 
-## Details of WP87
+## Details of the fal video update and MAGI-2
 
-WP87 brings the video models of fal up to date, adds MAGI-2 of Sand AI as the new server `tools/sand-media`, and shows the price of each model in the picker of Settings.
+This part brings the video models of fal up to date, adds MAGI-2 of Sand AI as the new server `tools/sand-media`, and shows the price of each model in the picker of Settings.
 
-The builder read each fact below on 2026-11-26. For fal: the list at `api.fal.ai/v1/models` for the categories `text-to-video` and `image-to-video`, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. For Sand AI: the pages `get-started`, `api-keys`, `create-generation`, `get-generation`, `upload-asset`, `limits`, `errors`, `ark-generations`, `model-pricing`, and `credits` under `https://platform.sand.ai/docs/`.
+For fal, the facts come from the list at `api.fal.ai/v1/models` for the categories `text-to-video` and `image-to-video`, then each model page, its `llms.txt` page, and its schema at `fal.ai/api/openapi/queue/openapi.json?endpoint_id=<id>`. For Sand AI: the pages `get-started`, `api-keys`, `create-generation`, `get-generation`, `upload-asset`, `limits`, `errors`, `ark-generations`, `model-pricing`, and `credits` under `https://platform.sand.ai/docs/`.
 
 ### The fal catalog
 
-1. Each of the 9 video models of WP45 has the same fields and the same prices on its pages of 2026-11-26 as in the recorded schemas of 2026-11-22. Each one keeps its settings, and its entry and its recorded schemas get `read_on` 2026-11-26.
-2. Seedance 2.5 now takes reference pictures through `bytedance/seedance-2.5/us/reference-to-video`, as `image_urls`. This closes item 7 of "Details of WP45" for Seedance. The page permits up to 30 pictures, and the price for each second is the same as for its other endpoints.
+1. Each of the 9 earlier video models keeps its fields and its prices. Each one keeps its settings, and its entry and its recorded schemas have `read_on`, the date of the read.
+2. Seedance 2.5 now takes reference pictures through `bytedance/seedance-2.5/us/reference-to-video`, as `image_urls`. This closes item 7 of "Details of the fal catalogs" for Seedance. The page permits up to 30 pictures, and the price for each second is the same as for its other endpoints.
 3. The new video models of `tools/fal-media`. Each one has `tested: false`, and a test sends the default of each setting to a stub of fal and compares the body with the recorded schema of its endpoint.
 
    | Model                       | Id                                 | First, last, reference      | Sound              | Price for one second                                           | Lengths       |
@@ -417,9 +377,9 @@ The builder read each fact below on 2026-11-26. For fal: the list at `api.fal.ai
 4. `tools/fal-media` now has 21 video models. Seedance 2.5 stays the default. The catalog keeps the models of one family next to each other, so a person sees each tier of a family together.
 5. The schema of MiniMax H3 Max and H3 Max Turbo requires `prompt_expansion_mode`. The server sends `balanced`, the default of the page. The page takes a length from 0.92 to 15 seconds, and yumekit takes whole seconds, so the range is 1 to 15.
 6. MiniMax H3 Max Turbo takes no reference pictures here: its reference endpoint costs 0.05, 0.08, and 0.16 for each second, twice the price of its text and picture endpoints, and a catalog price cannot depend on the endpoint.
-7. The FLUX 3 Max page gives 35% off until 2026-12-07 and the regular price from 2026-12-08. The catalog has the regular price, as for Mirelo in "Details of WP47". A clip before 2026-12-08 costs less than the estimate.
+7. The catalog has the regular price of FLUX 3 Max, with no sale price.
 8. Veo 3.1 and Veo 3.1 Lite take the length as `"4s"`, `"6s"`, or `"8s"`. A first and a last picture go to `first-last-frame-to-video` as `first_frame_url` and `last_frame_url`. The default length is 4, the shortest, so a first try costs the least.
-9. The estimate leaves out the small fees for pictures, as item 7 of "Details of WP45" does: 0.01 for each picture of Grok Imagine Video 1.5 Lite, the reference tokens of MiniMax H3 Max, and the input tokens of Seedance 2.5.
+9. The estimate leaves out the small fees for pictures, as item 7 of "Details of the fal catalogs" does: 0.01 for each picture of Grok Imagine Video 1.5 Lite, the reference tokens of MiniMax H3 Max, and the input tokens of Seedance 2.5.
 10. Kling 4 Flash has no `end_image_url` and no sound field, so it takes no last picture and rejects `with_audio`. Happy Horse 1.1 has no sound field and its page says that it always makes sound, so it rejects `with_audio: false`.
 11. Left out, with the reason:
     - Luma Ray 3.2: its price for a clip from a first picture differs from the price for a clip from text, and its price page gives a first picture only 5 seconds while its schema offers 10. The catalog cannot state either rule.
