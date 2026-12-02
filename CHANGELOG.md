@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/theonly1me/yumekit/compare/v0.4.0...v0.4.1) (2026-12-02)
+
+
+### Features
+
+* **editor:** finish the Board and the Cut with Compare, Suggestions, Watch and Restore, clip notes, track roles, shot looks, and a phone Board ([#160](https://github.com/theonly1me/yumekit/issues/160)) ([7ea6b8f](https://github.com/theonly1me/yumekit/commit/7ea6b8f67b9b091d0388fcb7fd244fb28e83c766))
+
 ## [0.4.0](https://github.com/theonly1me/yumekit/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
