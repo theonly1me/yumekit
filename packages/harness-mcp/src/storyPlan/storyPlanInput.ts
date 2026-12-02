@@ -80,8 +80,11 @@ function shotOf(options: {
   earlier: Shot | undefined;
 }): Shot {
   const { input, earlier } = options;
+  const name = input.name ?? earlier?.name;
   return {
     id: input.shot_id,
+    ...(name === undefined ? {} : { name }),
+    ...(earlier?.locked === true ? { locked: true } : {}),
     purpose: input.purpose,
     action: input.action,
     placeId: input.place_id,

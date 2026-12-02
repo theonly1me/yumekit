@@ -106,6 +106,13 @@ function withShot(options: {
       hint: "Leave out shot_id, or use the capability image or video.",
     });
   }
+  if (shot.locked === true) {
+    return failed({
+      kind: "shot-is-locked",
+      message: `The person locked the shot "${shot.name ?? shot.id}", so it gets no new picture or clip.`,
+      hint: "Ask the person in chat. Make a new version only after the person unlocks the shot.",
+    });
+  }
   const blocked =
     briefFaultFailureOf({ bible: snapshot.bible, plan, shot }) ??
     sheetFailureOf({ snapshot, shot }) ??

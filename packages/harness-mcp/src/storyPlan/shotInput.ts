@@ -69,6 +69,15 @@ const strikeInput = z.strictObject({
 
 export const shotInput = z.strictObject({
   shot_id: idInput("The id of the shot, for example 'strike'."),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(60)
+    .optional()
+    .describe(
+      "A few plain words that say what the shot shows, for the person, for example 'Wren casts off'. Each shot gets its own name. Leave it out to keep the earlier name.",
+    ),
   purpose: words.describe("Why the film needs this shot."),
   action: words.describe(
     "ONE action as a verb with its object, and what is different after it, for example 'she strikes the red steel and the blade bends'. Start inside the action.",

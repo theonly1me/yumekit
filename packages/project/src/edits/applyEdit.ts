@@ -3,6 +3,12 @@ import { setAssetMarks } from "./assetMarks.js";
 import { setApprovePicturesFirst, setChapters } from "./chapters.js";
 import { addAsset, removeAsset, setAssetWords } from "./assets.js";
 import { addClip, removeClip, updateClip } from "./clips.js";
+import {
+  renameShot,
+  setAssetLabel,
+  setChapterText,
+  setShotLock,
+} from "./boardEdits.js";
 import type { Edit } from "./edit.js";
 import type { EditResult } from "./editFailure.js";
 import { putSharedCode, setFonts, setFrame, setTempo } from "./filmSettings.js";
@@ -89,5 +95,13 @@ export async function applyEdit(options: {
       return readyTake({ state, edit });
     case "sendTake":
       return sendTake({ state, edit });
+    case "setChapterText":
+      return setChapterText({ state, edit });
+    case "renameShot":
+      return renameShot({ state, edit });
+    case "setShotLock":
+      return setShotLock({ state, edit });
+    case "setAssetLabel":
+      return setAssetLabel({ state, edit });
   }
 }

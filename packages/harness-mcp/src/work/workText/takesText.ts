@@ -32,7 +32,7 @@ function chapterLine(snapshot: ProjectSnapshot): string {
   return `Chapters: ${chapters
     .map(
       (...[chapter, index]) =>
-        `${String(index + 1)}. "${chapter.id}" ${chapter.title}: shots ${chapter.shotIds.join(", ")}.`,
+        `${String(index + 1)}. "${chapter.id}" ${chapter.title}: shots ${chapter.shotIds.join(", ")}.${chapter.paragraphs === undefined ? " No prose yet: write it with set_chapter_text." : ` Prose: ${chapter.paragraphs.join(" ")}`}`,
     )
     .join(" ")}`;
 }

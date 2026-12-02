@@ -68,6 +68,16 @@ export const chapterCalls: ScriptedCall[] = [
     },
   },
   {
+    name: "set_chapter_text",
+    input: { chapter_id: "lake", paragraphs: ["The fox finds the lake."] },
+  },
+  { name: "set_shot_name", input: { shot_id: "dawn", name: "Fox at dawn" } },
+  {
+    name: "set_asset_label",
+    input: { asset_id: "still", label: "The lake at dawn" },
+  },
+  { name: "set_shot_lock", input: { shot_id: "dawn", locked: true } },
+  {
     name: "place_picture",
     input: {
       output_id: "wide",

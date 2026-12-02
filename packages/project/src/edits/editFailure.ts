@@ -9,6 +9,7 @@ export type EditFailureKind =
   | "clips-overlap"
   | "invalid-value"
   | "would-remove-the-work-of-the-person"
+  | "shot-is-locked"
   | ChapterFailureKind;
 
 export interface EditFailure {
@@ -16,6 +17,7 @@ export interface EditFailure {
   editIndex: number;
   message: string;
   removed?: string[];
+  shotIds?: string[];
 }
 
 export type EditProblem = Omit<EditFailure, "editIndex">;

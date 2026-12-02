@@ -14,7 +14,7 @@ export interface ChapterWork {
 
 export const videoClipComponent = "video-clip";
 
-function shotIdOfScene(options: {
+export function shotIdOfScene(options: {
   scene: Scene | undefined;
   assets: readonly Asset[];
 }): string | undefined {

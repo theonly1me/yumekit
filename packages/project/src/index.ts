@@ -171,6 +171,7 @@ export type { ProjectSnapshot } from "./format/state.js";
 export type { Edit, EditFailure } from "./edits/index.js";
 export type { ProjectChange, ProjectStore } from "./store/projectStore.js";
 export { personWorkFailureKind } from "./personWork/index.js";
+export { shotLockedFailureKind } from "./shotLock/index.js";
 export { createProject, type CreateFailure } from "./store/createProject.js";
 export { openProject, type OpenFailure } from "./store/openProject.js";
 export {
