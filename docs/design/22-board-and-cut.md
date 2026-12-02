@@ -1,32 +1,19 @@
 # 22. The Board and the Cut
 
-This document turns the seventh pass of the prototype (`apps/prototype/studio/`) into the editor. The owner tried it and said: "overall looks much better". Where this document and document 21 disagree, this one wins. It replaces the take screens of document 21 (the step rail, the take menu, the take view, and Edit by hand). It keeps the data of document 21: `takes.json`, the notes, the drafts, the approvals, and the money rules.
-
-## What the owner asked for
-
-| The owner's words                                                                                                                          | What it decides                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| "story should have chapters, and chapter should have paragraphs"                                                                           | Each chapter has its own prose                     |
-| "what we want is board, and board should have chapters and user needs to go into each chapter, and cut which is a cut from those chapters" | Two places: the Board and the Cut                  |
-| "media can be inside the board per chapter"                                                                                                | Each chapter page has a Media tab                  |
-| "the user should be able to type and change the story name and chapter names"                                                              | Names and prose change in place                    |
-| "keep ux similar to that [takes] even for shots and if a shot has been redone we show all 3 under the shot name"                           | Every version of a shot sits under the shot's name |
-| "agent should choose shot names smartly and name them properly"                                                                            | Each shot has a name that the lead writes          |
-| "if user doesn't allow making pictures, well there's no story, we can't continue"                                                          | Approve the story starts the pictures              |
-| "why are we numbering each shot, what if there are 50 shots"                                                                               | No spend dialog, and no list of shot numbers       |
+The project screen has two places. The Board holds the chapters, the prose of each chapter, its shots, and every version of each shot with its review. The Cut is the editor of the film by hand. The data of takes, notes, drafts, approvals, and money stays as document 21 defines it.
 
 ## Decisions
 
 | Id  | Decision                                                                                                                                                                      | Why                                                                                |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| B1  | The project screen has two places: the Board and the Cut. "Edit by hand" becomes the Cut. The steps of a chapter move into the chapter head, and the last step is called Film | The owner's words above                                                            |
+| B1  | The project screen has two places: the Board and the Cut. "Edit by hand" becomes the Cut. The steps of a chapter move into the chapter head, and the last step is called Film | A person works on the story in the Board and on the film in the Cut                |
 | B2  | The Board lists the chapters. A chapter page shows its prose, its shots, and its media                                                                                        | A person works one chapter at a time                                               |
-| B3  | Each version of a shot sits under the shot's name in three groups: Finals, Draft clips, and Pictures. Each version has the review row of takes (T8)                           | The owner kept the review of takes and asked for it on shots                       |
+| B3  | Each version of a shot sits under the shot's name in three groups: Finals, Draft clips, and Pictures. Each version has the review row of takes (T8)                           | The review of takes works for shots too                                            |
 | B4  | `takes.json` stays the record of the lead's rounds and the person's review. The Board groups the same items and notes by shot                                                 | Each note already names its asset, and each asset names its shot. T9 depends on it |
 | B5  | A person can lock a shot. The store refuses each change that the AI makes to a locked shot, with `shot-is-locked`                                                             | An approval must hold. The lead asks before it changes approved work               |
 | B6  | Approve the story starts the pictures of every shot, and opens chapter 1. A batch over the money left still stops before the first call (T11)                                 | With no pictures there is no film, so the person has nothing to choose             |
-| B7  | The film name, a chapter name, the prose of a chapter, a shot name, and a version name change in place, as text. Each is one edit                                             | The owner asked for a WYSIWYG editor                                               |
-| B8  | The Cut is the editor of the film by hand: split, trim, move, delete, and crop for each platform. It can show one chapter                                                     | The owner: the timeline "is not modifiable by user easily"                         |
+| B7  | The film name, a chapter name, the prose of a chapter, a shot name, and a version name change in place, as text. Each is one edit                                             | A person changes a name or a line of prose where it shows                          |
+| B8  | The Cut is the editor of the film by hand: split, trim, move, delete, and crop for each platform. It can show one chapter                                                     | A person changes the timeline by hand, with no request                             |
 | B9  | The lead's changes to the cut show as highlights, each with its own undo. History lists earlier versions of the cut, and a restore adds a new version                         | The person sees what changed, and nothing is lost                                  |
 | B10 | A draft clip is a cheap clip that the person judges before the lead makes the final. A shot can skip drafts                                                                   | Motion is judged for cents. The final costs the most                               |
 
@@ -71,7 +58,7 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 
 ## The Cut (B8)
 
-- The Cut is the editor of the film by hand, with the preview, the transport, and the timeline of document 21 (WP84).
+- The Cut is the editor of the film by hand, with the preview, the transport, and the timeline of document 21 ("Details of changes by hand").
 - A chapter bar above the timeline has "Whole film" and one chip for each chapter. A chip zooms the timeline to the time of its chapter.
 - The scroll wheel zooms the timeline at the pointer. A sideways scroll moves it.
 - "Split" at the playhead cuts the selected clip in two with the edit `splitClip`. The second clip starts at the playhead, and its start inside the scene or the asset moves by the same frames.
@@ -129,30 +116,3 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 | `timelines[].tracks[]` | Scene track `role`: `overlay` or `captions`, optional                      | `setTimeline`                        | `set_timeline`, `place_narration`    |
 
 Each new field is optional, so a project from an earlier version opens with no change.
-
-## Work packages
-
-| Id    | Scope                                                                                                                                                | Needs        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| WP94  | This document, and the links from documents 03 and 21 and the index                                                                                  |              |
-| WP95  | The format changes for names, prose, and the lock. `setChapterText`, `renameShot`, `setShotLock`, `setAssetLabel`, the tools, and `shot-is-locked`   | WP94         |
-| WP96  | The Board: the chapter cards, the chapter page, the shots and their versions with the review row, the filters, the next action, and names in place   | WP95         |
-| WP97  | The Cut: Edit by hand becomes the Cut, with the chapter bar, wheel zoom, `splitClip`, and `crop` in the format, the renderer, and the preview        | WP95         |
-| WP98  | Notes on a range or a clip, the highlights of the lead's changes with an undo for each, and History with Look and Restore                            | WP96, WP97   |
-| WP99  | The Media tab with Discard and Restore, and draft clips                                                                                              | WP96         |
-| WP100 | The lead guidance for names, prose, the lock, and drafts, and a full film run on the sample media server                                             | WP95 to WP99 |
-| WP101 | Clip names by shot, the Reframe mark, Watch and Restore, Compare and Suggestions, notes on a clip, track roles, light and color, and the phone Board | WP100        |
-
-### Checks of the work packages
-
-1. WP95, through the store: each new edit applies and undoes; a project from 0.3.0 opens; an AI change to a locked shot fails with `shot-is-locked` for the plan, an asset, and a clip; a move of a locked clip in time passes; the person's change passes.
-2. WP96: browser tests of the chapter cards, a chapter page, a pin and a verdict on a version, a filter, approve and lock, and a rename in place. Screenshots next to the prototype, dark and light, wide and phone.
-3. WP97: store tests of `splitClip` and `crop`; a render test where a crop for one output moves the picture and the other output is unchanged; browser tests of split, the chapter bar, and wheel zoom.
-4. WP98: a send with a range note gives a request with the range; a highlight shows after a lead change and its undo removes only that change; a restore adds a version and keeps the later ones.
-5. WP99: the route lists the assets of a chapter; discard and restore; a draft clip from the sample media server has `draft: true`, and its final replaces it.
-6. WP100: a film from an idea to the export on the sample media server, with the lead's names, prose, drafts, and a locked shot that the lead leaves alone.
-
-## Not in this version
-
-- A preview of one version of a shot inside Compare.
-- Light and color as defaults of the project that each shot can change.
