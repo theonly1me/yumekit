@@ -1,5 +1,7 @@
 # 21. A simple studio: questions, chapters, and takes
 
+Document 22 replaces the take screens of this document (the step rail, the take menu, the take view, and Edit by hand) with the Board and the Cut. The data of this document stays: `takes.json`, the notes, the drafts, the approvals, and the money rules.
+
 This document turns the way the owner made the trailer "Unwritten" into the product. The prototype in `apps/prototype` (sixth pass, "simple by default") is the reference for each screen. Where this document and an older one disagree, this one wins. It replaces P8 of document 13 and the Making screen of document 15.
 
 ## What the trailer run taught

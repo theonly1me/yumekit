@@ -10,6 +10,7 @@ These documents are the design of yumekit. Code follows them. If code and a docu
 | Film guidance for the lead, helper, critic, MCP client, or story guide | [Skill sources and delivery](../../skills/AGENTS.md)                                |
 | Which findings affect a shot or a timeline                             | [Story review and placement](20-story-craft.md#current-review-decisions)            |
 | A person's approval of pictures or a take                              | [Pictures before clips](21-simple-studio-and-takes.md#pictures-before-clips-t10)    |
+| The project screen, the review of a shot, or the lock of a shot        | [The Board and the Cut](22-board-and-cut.md#decisions)                              |
 | Agent program access and tool permissions                              | [Brain runner and engine permissions](12-brain-runner.md#what-the-lead-may-do-wp90) |
 | Installation and release packaging                                     | [Package layout](14-install-and-release.md#details-of-the-package)                  |
 
@@ -40,8 +41,9 @@ Dated runs record observations from the version under test. Use the linked secti
 | [19-film-kit.md](19-film-kit.md)                                   | Tempo and beats, music with no key, scene types for footage and launch films, the contact sheet                  |
 | [20-story-craft.md](20-story-craft.md)                             | The story, the story plan, the sheets of the cast, the art direction, continuity, and the review of a clip       |
 | [21-simple-studio-and-takes.md](21-simple-studio-and-takes.md)     | The simple project screen, questions in rounds, files in the chat, chapters, takes, and limits for every project |
+| [22-board-and-cut.md](22-board-and-cut.md)                         | The Board of chapters and shots, the review of each version, the shot lock, the Cut, History, and draft clips    |
 
-The visual reference for the editor is the prototype in [apps/prototype](../../apps/prototype).
+The visual reference for the editor is the seventh pass of the prototype in [apps/prototype/studio](../../apps/prototype/studio).
 
 ## Product in one paragraph
 
