@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Chat } from "../chat/useChat.js";
 import { changeEntriesOf, newestLeadChangeOf } from "./changedClips.js";
+import { ChangeViewPicker } from "./ChangeViewPicker.js";
+import { useVersionWatch } from "./versionWatch.js";
 
 function timeOf(at: string | undefined): string {
   if (at === undefined) return "";
@@ -13,6 +15,7 @@ function timeOf(at: string | undefined): string {
 export function LeadChanges(props: { chat: Chat }) {
   const { chat } = props;
   const [failure, setFailure] = useState<string>();
+  const watch = useVersionWatch();
   const newest = newestLeadChangeOf(chat.entries);
   const changes = changeEntriesOf(chat.entries).toReversed();
   const undo = (changeId: string) => {
@@ -42,6 +45,7 @@ export function LeadChanges(props: { chat: Chat }) {
           </button>
         </p>
       )}
+      {newest === undefined ? undefined : <ChangeViewPicker />}
       {changes.length === 0 ? undefined : (
         <details className="cut-history">
           <summary>History, {changes.length} changes</summary>
@@ -55,6 +59,20 @@ export function LeadChanges(props: { chat: Chat }) {
                 {change.undone ? (
                   <span className="fact">Undone</span>
                 ) : (
+                  <button
+                    type="button"
+                    aria-pressed={watch.watched?.changeId === change.id}
+                    onClick={() => {
+                      watch.watch({
+                        changeId: change.id,
+                        summary: change.summary,
+                      });
+                    }}
+                  >
+                    Watch the cut before
+                  </button>
+                )}
+                {change.undone ? undefined : (
                   <button
                     type="button"
                     onClick={() => {

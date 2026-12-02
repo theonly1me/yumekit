@@ -1,6 +1,7 @@
 import type { BoardCall } from "./boardCalls.js";
 import { InlineText } from "./InlineText.js";
 import { shotNameOf, type NumberedShot } from "./shotFacts.js";
+import { ShotLook } from "./ShotLook.js";
 
 export function ShotHead(props: { shot: NumberedShot; call: BoardCall }) {
   const { shot, number } = props.shot;
@@ -33,6 +34,7 @@ export function ShotHead(props: { shot: NumberedShot; call: BoardCall }) {
       >
         {isLocked ? "Unlock" : "Approve and lock"}
       </button>
+      <ShotLook shot={props.shot} call={props.call} />
       {shot.purpose === "" ? undefined : (
         <p className="fact shot-purpose">{shot.purpose}</p>
       )}

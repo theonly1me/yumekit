@@ -40,16 +40,35 @@ export async function openProjectFolder(
       });
 }
 
+async function snapshotOf(options: {
+  store: ProjectStore;
+  stepsBack: number | undefined;
+}): Promise<Outcome<ProjectSnapshot, RenderFailure>> {
+  const { store, stepsBack } = options;
+  if (stepsBack === undefined) return succeed(store.read());
+  const earlier = await store.readEarlier(stepsBack);
+  return earlier.ok
+    ? earlier
+    : fail({
+        kind: "version-not-kept",
+        stepsBack,
+        message: "The project history no longer keeps this version.",
+      });
+}
+
 export async function loadOutput(options: {
   folder: string;
   outputId: string;
+  stepsBack?: number;
 }): Promise<Outcome<LoadedOutput, RenderFailure>> {
   const opened = await openProjectFolder(options.folder);
   if (!opened.ok) {
     return opened;
   }
   const store = opened.value;
-  const snapshot = store.read();
+  const read = await snapshotOf({ store, stepsBack: options.stepsBack });
+  if (!read.ok) return read;
+  const snapshot = read.value;
   const output = snapshot.project.outputs.find(
     (candidate) => candidate.id === options.outputId,
   );

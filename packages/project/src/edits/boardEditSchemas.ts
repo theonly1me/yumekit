@@ -2,6 +2,8 @@ import { z } from "zod";
 import { assetSchema } from "../format/asset.js";
 import {
   chapterParagraphsSchema,
+  shotColors,
+  shotLights,
   shotNameSchema,
 } from "../format/storyPlan.js";
 import { frameCountSchema, idSchema } from "../format/values.js";
@@ -16,6 +18,12 @@ export const boardEditSchemas = [
     kind: z.literal("renameShot"),
     shotId: idSchema,
     name: shotNameSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("setShotLook"),
+    shotId: idSchema,
+    light: z.enum(shotLights).nullable().exactOptional(),
+    color: z.enum(shotColors).nullable().exactOptional(),
   }),
   z.strictObject({
     kind: z.literal("setShotLock"),

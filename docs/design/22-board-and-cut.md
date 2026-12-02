@@ -75,6 +75,9 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 - "Split" at the playhead cuts the selected clip in two with the edit `splitClip`. The second clip starts at the playhead, and its start inside the scene or the asset moves by the same frames.
 - "Crop" sets `crop` on a scene clip of one output: the center as parts of the picture (0 to 1), and the zoom (1 to 4). Each output has its own timeline, so a crop for TikTok does not change YouTube. The renderer and the preview scale and move the layer of the clip.
 - The timeline has "Split at the playhead" and "Crop for this shape" (zoom, left to right, top to bottom, and "Show the whole picture") for the picked clip.
+- A clip of the scenes row shows the name of its shot. A clip with no named shot keeps the name of its scene.
+- A video clip whose picture has another shape than its output, by more than 2 percent, shows a "Reframe" mark until it has a crop or a `focus`. For the picked clip, "Frame for <output>" sets `focus` of its `video-clip` scene with `put_scene`: the point of the picture that stays in view when `cover` cuts it.
+- Scene tracks with a `role` show it as their name: "Overlay" or "Captions". An overlay track holds titles, logos, and pictures over the film. `place_narration` puts its captions on a track with `role: "captions"`. Neither role is the scenes row.
 
 ## Notes and the lead's changes (B9)
 
@@ -82,6 +85,19 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 - Each change entry of the chat gets `at` (its time) and `clipIds` (the clips that it added or changed in any output).
 - The Cut marks the clips of the newest change of the lead that is not undone. One line names the change, with "Undo this change".
 - History lists every change of the project, newest first, with its time, who made it, and its summary. "Go back to before this change" undoes it and each later change. The later changes stay in the list as undone.
+- "Watch the cut before" shows the project as it was before a change in the preview, with "Back to the cut" and "Restore this version". The engine reads the undo step of the store (`readEarlier`), and the preview page takes `stepsBack`. Restore applies that state as a new change (`restoreEarlier`), so one undo brings back the newer cut. The watch ends when the project changes.
+- A picker above History shows the lead's newest change as Highlights, Compare, or Suggestions. Compare shows a "Before" frame and an "After" frame at the same frame. Suggestions gives each changed clip "Keep" and "Reject". Reject puts that clip back as it was before the change, as a new change by the person (route `POST /api/chat/changes/<id>/clips/<clipId>/reject`). If the clip cannot go back, for example because another clip took its place, nothing changes and the editor says why.
+- In the Film view, "Note on the clip" marks the whole clip under the playhead. The note keeps its range and gets `clipId`. The request to the lead says 'On the clip "<clip id>", from 2 seconds to 3.5 seconds'.
+
+## Light and color of a shot
+
+- A shot camera has an optional `light` (dawn, day, golden hour, blue hour, night, overcast, lamp light) and `color` (natural, warm film, cold steel, faded print, black and white).
+- The shot head on the Board shows "Light" and "Color" chips. A click moves to the next choice, and after the last choice the chip is "not set".
+- The lead sets them with `set_shot_look` or with `camera_light` and `camera_color` of `set_story_plan`, and puts them in the prompts of the shot. A locked shot keeps them, because the lock covers the whole shot.
+
+## The Board on a phone
+
+- Below 640 pixels, the chapter cards stand in two columns, and below 380 pixels in one. A shot head puts its lock button under the name. A media row puts its button under the name.
 
 ## The media of a chapter
 
@@ -105,20 +121,24 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 | `assets[]`             | `draft`: `true`, optional. `discarded`: `true`, optional                   | `setAssetLabel`, `setAssetDiscarded` | `generate_assets` (`draft`), routes  |
 | `timelines[].tracks[]` | Scene clip `crop`: `centerX` and `centerY` 0 to 1, `zoom` 1 to 4, optional | `updateClip` (`crop`), `splitClip`   | `update_clip`, `split_clip`          |
 | `takes[].notes[]`      | `endSeconds`, optional, after `seconds`                                    | `sendTake`                           | the send route                       |
+| `takes[].notes[]`      | `clipId`, optional, with `seconds` and `endSeconds`                        | `sendTake`                           | the send route (`clip_id`)           |
+| `storyPlan.shots[]`    | `camera.light` and `camera.color`, optional, from fixed lists              | `setShotLook`                        | `set_story_plan`, `set_shot_look`    |
+| `timelines[].tracks[]` | Scene track `role`: `overlay` or `captions`, optional                      | `setTimeline`                        | `set_timeline`, `place_narration`    |
 
 Each new field is optional, so a project from an earlier version opens with no change.
 
 ## Work packages
 
-| Id    | Scope                                                                                                                                              | Needs        |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| WP94  | This document, and the links from documents 03 and 21 and the index                                                                                |              |
-| WP95  | The format changes for names, prose, and the lock. `setChapterText`, `renameShot`, `setShotLock`, `setAssetLabel`, the tools, and `shot-is-locked` | WP94         |
-| WP96  | The Board: the chapter cards, the chapter page, the shots and their versions with the review row, the filters, the next action, and names in place | WP95         |
-| WP97  | The Cut: Edit by hand becomes the Cut, with the chapter bar, wheel zoom, `splitClip`, and `crop` in the format, the renderer, and the preview      | WP95         |
-| WP98  | Notes on a range or a clip, the highlights of the lead's changes with an undo for each, and History with Look and Restore                          | WP96, WP97   |
-| WP99  | The Media tab with Discard and Restore, and draft clips                                                                                            | WP96         |
-| WP100 | The lead guidance for names, prose, the lock, and drafts, and a full film run on the sample media server                                           | WP95 to WP99 |
+| Id    | Scope                                                                                                                                                | Needs        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| WP94  | This document, and the links from documents 03 and 21 and the index                                                                                  |              |
+| WP95  | The format changes for names, prose, and the lock. `setChapterText`, `renameShot`, `setShotLock`, `setAssetLabel`, the tools, and `shot-is-locked`   | WP94         |
+| WP96  | The Board: the chapter cards, the chapter page, the shots and their versions with the review row, the filters, the next action, and names in place   | WP95         |
+| WP97  | The Cut: Edit by hand becomes the Cut, with the chapter bar, wheel zoom, `splitClip`, and `crop` in the format, the renderer, and the preview        | WP95         |
+| WP98  | Notes on a range or a clip, the highlights of the lead's changes with an undo for each, and History with Look and Restore                            | WP96, WP97   |
+| WP99  | The Media tab with Discard and Restore, and draft clips                                                                                              | WP96         |
+| WP100 | The lead guidance for names, prose, the lock, and drafts, and a full film run on the sample media server                                             | WP95 to WP99 |
+| WP101 | Clip names by shot, the Reframe mark, Watch and Restore, Compare and Suggestions, notes on a clip, track roles, light and color, and the phone Board | WP100        |
 
 ### Checks of the work packages
 
@@ -131,9 +151,5 @@ Each new field is optional, so a project from an earlier version opens with no c
 
 ## Not in this version
 
-- Compare and Suggestions as other ways to show the lead's changes. The prototype has them behind a picker.
-- Overlay and caption tracks as their own kinds in the format. Captions stay caption scenes.
-- Time of day and film look as camera choices of a shot.
-- A "Reframe" mark on a clip whose picture does not fill the shape of its output.
-- The phone layout of the Board beyond one column.
-- A note aimed at one clip of the cut, and a look at an earlier version before a restore.
+- A preview of one version of a shot inside Compare.
+- Light and color as defaults of the project that each shot can change.

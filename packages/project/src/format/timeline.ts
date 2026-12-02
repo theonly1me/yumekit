@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { durationFramesSchema, frameCountSchema, idSchema } from "./values.js";
 
+export const trackRoles = ["overlay", "captions"] as const;
+
+export type TrackRole = (typeof trackRoles)[number];
+
 export const transitionKinds = ["fade", "slide", "wipe", "zoom"] as const;
 
 export const makers = ["person", "ai"] as const;
@@ -46,6 +50,7 @@ export const trackSchema = z.discriminatedUnion("kind", [
     kind: z.literal("scene"),
     clips: z.array(sceneClipSchema),
     off: z.boolean().exactOptional(),
+    role: z.enum(trackRoles).exactOptional(),
     madeBy: madeBySchema.exactOptional(),
   }),
   z.strictObject({

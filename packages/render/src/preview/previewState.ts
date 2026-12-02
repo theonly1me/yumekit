@@ -8,7 +8,10 @@ import {
 } from "../videoFrames/videoFrameServer.js";
 
 export interface PreviewState {
-  previewDataOf: (outputId: string) => Promise<PreviewData>;
+  previewDataOf: (request: {
+    outputId: string;
+    stepsBack: number | undefined;
+  }) => Promise<PreviewData>;
   videoFrames: () => VideoFrameServer;
   refresh: () => Promise<number>;
 }
@@ -33,8 +36,12 @@ export function createPreviewState(options: {
   let refreshCount = 0;
   let videoFrames = videoFramesOf(options);
   return {
-    previewDataOf: async (outputId) => {
-      const loaded = await loadOutput({ folder: projectFolder, outputId });
+    previewDataOf: async ({ outputId, stepsBack }) => {
+      const loaded = await loadOutput({
+        folder: projectFolder,
+        outputId,
+        ...(stepsBack === undefined ? {} : { stepsBack }),
+      });
       if (!loaded.ok) {
         return {
           ok: false,

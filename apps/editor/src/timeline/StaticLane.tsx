@@ -1,4 +1,4 @@
-import { useChangedClips } from "./changedClips.js";
+import { useChangedClips } from "./versionWatch.js";
 import type { Asset, Scene, Track } from "../engine/snapshot.js";
 import { sceneNameById } from "../names/index.js";
 import { laneStyleOf } from "./pointerDrag.js";

@@ -58,6 +58,10 @@ function placeLinesOf(notes: TakeNote[]): string[] {
       ];
     }
     if (note.seconds !== undefined && note.endSeconds !== undefined) {
+      const range = `from ${seconds(note.seconds)} to ${seconds(note.endSeconds)}`;
+      if (note.clipId !== undefined) {
+        return [`On the clip "${note.clipId}", ${range}: ${wordsOf(note)}`];
+      }
       return [
         `From ${seconds(note.seconds)} to ${seconds(note.endSeconds)}: ${wordsOf(note)}`,
       ];

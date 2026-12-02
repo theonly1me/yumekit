@@ -24,6 +24,9 @@ describe("place_narration", () => {
       ["narration", "audio"],
     ]);
     const [, captionTrack, audioTrack] = tracks;
+    expect(captionTrack?.kind === "scene" && captionTrack.role).toBe(
+      "captions",
+    );
     expect(audioTrack?.clips).toEqual([
       {
         id: "narration-line-one",

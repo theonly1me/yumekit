@@ -1,4 +1,4 @@
-import { useChangedClips } from "./changedClips.js";
+import { useChangedClips } from "./versionWatch.js";
 import { useRef, useState } from "react";
 import type { ChapterEdits } from "../chapters/chapterEdits.js";
 import type { ChapterCard, FilmChapters } from "../chapters/filmChapters.js";
@@ -13,6 +13,7 @@ import {
   type LaneScale,
 } from "./pointerDrag.js";
 import type { TimelineEdits } from "./timelineEdits.js";
+import { SuggestionButtons } from "./SuggestionButtons.js";
 
 interface LengthDraft {
   clipId: string;
@@ -51,6 +52,7 @@ function shownClipOf(options: {
 export function SceneLane(props: {
   film: FilmChapters;
   titleOf: (clip: SceneClip) => string;
+  needsReframe: (clip: SceneClip) => boolean;
   scale: Omit<LaneScale, "lane">;
   selectedClipId: string | undefined;
   chapterEdits: ChapterEdits;
@@ -139,6 +141,16 @@ export function SceneLane(props: {
                 ? secondsText({ frames: shown.durationFrames, framesPerSecond })
                 : title}
             </button>
+            <SuggestionButtons
+              clipId={clip.id}
+              clipName={title}
+              onFailure={props.edits.refuse}
+            />
+            {props.needsReframe(clip) ? (
+              <span className="reframe-mark" title="Pick the clip to frame it">
+                Reframe
+              </span>
+            ) : undefined}
             <span
               className="trim"
               role="slider"

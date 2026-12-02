@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AudioClip } from "../engine/snapshot.js";
-import { audibleClipsOf } from "./timelineFacts.js";
+import { audibleClipsOf, trackLabel } from "./timelineFacts.js";
 
 function toneClip(id: string): AudioClip {
   return {
@@ -26,5 +26,15 @@ describe("the sound of the editor preview", () => {
     });
 
     expect(clips).toEqual([voice]);
+  });
+});
+
+describe("the name of a track in the Cut", () => {
+  it("names a track by its role, and else by its id", () => {
+    const track = { id: "top-words", kind: "scene" as const, clips: [] };
+
+    expect(trackLabel({ ...track, role: "captions" })).toBe("Captions");
+    expect(trackLabel({ ...track, role: "overlay" })).toBe("Overlay");
+    expect(trackLabel(track)).toBe("Top words");
   });
 });

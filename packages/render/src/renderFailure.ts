@@ -5,6 +5,7 @@ export type RenderScale = 0.25 | 0.5 | 1;
 export type RenderFailure = { message: string; hint?: string } & (
   | { kind: "project-invalid"; openFailure: OpenFailure }
   | { kind: "output-not-found"; outputId: string }
+  | { kind: "version-not-kept"; stepsBack: number }
   | { kind: "frame-out-of-range"; frame: number; frameCount: number }
   | { kind: "browser-not-installed" }
   | { kind: "ffmpeg-not-found" }

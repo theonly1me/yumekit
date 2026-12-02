@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { ClipNoteButton } from "./ClipNoteButton.js";
+import type { CutClip } from "./cutClips.js";
 import { PlayerTools } from "./PlayerTools.js";
 import { stageStyleOf } from "./stageShape.js";
 
@@ -19,7 +21,13 @@ export function Player(props: {
   moments: number[];
   onMedia: (element: PlayerMedia | null) => void;
   onMark:
-    ((mark: { seconds: number; endSeconds?: number }) => void) | undefined;
+    | ((mark: {
+        seconds: number;
+        endSeconds?: number;
+        clipId?: string;
+      }) => void)
+    | undefined;
+  clipAt?: ((seconds: number) => CutClip | undefined) | undefined;
 }) {
   const [rangeStart, setRangeStart] = useState<number>();
   const media = useRef<PlayerMedia | null>(null);
@@ -152,6 +160,15 @@ export function Player(props: {
           </button>
         )}
       </div>
+      {props.onMark === undefined || props.clipAt === undefined ? undefined : (
+        <ClipNoteButton
+          clip={props.clipAt(seconds)}
+          onNote={(clip) => {
+            media.current?.pause();
+            props.onMark?.(clip);
+          }}
+        />
+      )}
       <PlayerTools
         speed={speed}
         onSpeed={setSpeed}

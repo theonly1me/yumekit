@@ -8,7 +8,6 @@ import type {
   Snapshot,
   Timeline as TimelineData,
 } from "../engine/snapshot.js";
-import { sceneNameById } from "../names/index.js";
 import { musicTracksOf } from "../sound/soundRowFacts.js";
 import { TakeTray } from "../takeTray/TakeTray.js";
 import { trayItemsOf } from "../takeTray/trayItems.js";
@@ -20,6 +19,7 @@ import type { TimelineEdits } from "./timelineEdits.js";
 import { StaticLane } from "./StaticLane.js";
 import { trackLabel } from "./timelineFacts.js";
 import { CutBar } from "./CutBar.js";
+import { cutClipNameOf, needsReframeOf } from "./clipFacts.js";
 import { useTimelineZoom } from "./useTimelineZoom.js";
 import "./timeline.css";
 
@@ -86,8 +86,9 @@ export function Timeline(props: {
       return (
         <SceneLane
           film={film}
-          titleOf={(clip) =>
-            sceneNameById({ sceneId: clip.sceneId, scenes, assets })
+          titleOf={(clip) => cutClipNameOf({ snapshot, film, clip })}
+          needsReframe={(clip) =>
+            needsReframeOf({ snapshot, outputId: timeline.outputId, clip })
           }
           scale={scale}
           selectedClipId={props.selectedClipId}
@@ -134,6 +135,7 @@ export function Timeline(props: {
       />
       <CutBar
         film={film}
+        snapshot={snapshot}
         timeline={timeline}
         lengthFrames={lengthFrames}
         frame={props.frame}
@@ -175,7 +177,7 @@ export function Timeline(props: {
           ) : undefined}
           {timeline.tracks.map((track) => (
             <div className="track" key={track.id}>
-              <span>{trackLabel(track.id)}</span>
+              <span>{trackLabel(track)}</span>
               {laneOf(track)}
             </div>
           ))}

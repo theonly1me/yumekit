@@ -6,7 +6,12 @@ export interface RowScene {
 }
 
 export type RowTrack =
-  { kind: "scene"; clips: readonly { sceneId: string }[] } | { kind: "audio" };
+  | {
+      kind: "scene";
+      clips: readonly { sceneId: string }[];
+      role?: "overlay" | "captions" | undefined;
+    }
+  | { kind: "audio" };
 
 export function isCaptionScene(scene: RowScene | undefined): boolean {
   return (
@@ -19,6 +24,9 @@ export function isCaptionTrack(options: {
   scenes: readonly RowScene[];
 }): boolean {
   const { track, scenes } = options;
+  if (track.kind === "scene" && track.role !== undefined) {
+    return track.role === "captions";
+  }
   return (
     track.kind === "scene" &&
     track.clips.length > 0 &&
@@ -35,6 +43,7 @@ export function scenesRowOf<TrackType extends RowTrack>(options: {
   return options.tracks.find(
     (track): track is Extract<TrackType, { kind: "scene" }> =>
       track.kind === "scene" &&
+      track.role === undefined &&
       !isCaptionTrack({ track, scenes: options.scenes }),
   );
 }

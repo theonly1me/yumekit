@@ -100,6 +100,11 @@ export function createEngineClient(token: string) {
         path: `/api/preview?output=${encodeURIComponent(outputId)}`,
         schema: previewSchema,
       }),
+    earlierPreview: (request: { outputId: string; changeId: string }) =>
+      readJson({
+        path: `/api/preview?output=${encodeURIComponent(request.outputId)}&before=${encodeURIComponent(request.changeId)}`,
+        schema: previewSchema,
+      }),
     callTool: (call: {
       name: string;
       input: object;

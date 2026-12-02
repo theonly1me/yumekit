@@ -7,6 +7,7 @@ import type {
   SceneClip,
   Snapshot,
   Timeline,
+  Track,
 } from "../engine/snapshot.js";
 
 import { assetNameOf } from "../names/index.js";
@@ -78,8 +79,13 @@ export function outputLabel(output: Output): string {
   return `${output.label.charAt(0).toUpperCase()}${output.label.slice(1)}`;
 }
 
-export function trackLabel(trackId: string): string {
-  const words = trackId.replaceAll("-", " ");
+const roleLabels = { overlay: "Overlay", captions: "Captions" } as const;
+
+export function trackLabel(track: Track): string {
+  if (track.kind === "scene" && track.role !== undefined) {
+    return roleLabels[track.role];
+  }
+  const words = track.id.replaceAll("-", " ");
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 }
 

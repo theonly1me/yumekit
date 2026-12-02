@@ -11,6 +11,7 @@ export interface SentNote {
   pin?: { x: number; y: number };
   seconds?: number;
   end_seconds?: number;
+  clip_id?: string;
   quote?: string;
   tags?: string[];
   dropped?: true;
@@ -55,6 +56,7 @@ export function itemNotesOf(options: {
       ...(moment.endSeconds === undefined
         ? {}
         : { end_seconds: moment.endSeconds }),
+      ...(moment.clipId === undefined ? {} : { clip_id: moment.clipId }),
     })),
     ...draft.quotes
       .filter((quote) => quote.text.trim() !== "")

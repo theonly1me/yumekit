@@ -1,0 +1,43 @@
+@media (max-width: 640px) {
+  .chapter-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  button.chapter-card {
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .chapter-thumbs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chapter-title {
+    font-size: var(--step-1);
+  }
+
+  .shot-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .shot-head .shot-lock {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .media-row {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .media-row > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .chapter-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

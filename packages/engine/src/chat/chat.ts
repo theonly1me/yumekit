@@ -25,7 +25,9 @@ import { steeredLeadCall } from "./steering/steeredCall.js";
 import { createSteeringDesk } from "./steering/steeringDesk.js";
 import type { TrackedStore } from "./trackedStore.js";
 import { noCallNote } from "./stepNotes.js";
-import { undoChangeWith } from "./undoChange.js";
+import { rejectClipWith } from "./rejectClip.js";
+import { restoreChangeWith } from "./restoreChange.js";
+import { stepsBeforeChangeOf, undoChangeWith } from "./undoChange.js";
 import { chatViewOf } from "./chatView.js";
 
 export type { Chat } from "./chatInterface.js";
@@ -118,6 +120,15 @@ export async function createChat(options: {
     undoChange: (changeId) =>
       state.phase === "idle"
         ? undoChangeWith({ changeId, log, ledger, tracked })
+        : Promise.resolve(failed(chatBusy)),
+    restoreChange: (changeId) =>
+      state.phase === "idle"
+        ? restoreChangeWith({ changeId, log, tracked })
+        : Promise.resolve(failed(chatBusy)),
+    stepsBeforeChange: (changeId) => stepsBeforeChangeOf({ changeId, log }),
+    rejectClip: ({ changeId, clipId }) =>
+      state.phase === "idle"
+        ? rejectClipWith({ changeId, clipId, log, tracked })
         : Promise.resolve(failed(chatBusy)),
     noteAiCall: (tool) => state.tracker?.noteCall(tool) ?? noCallNote,
     runToolCall: tracked.runCall,

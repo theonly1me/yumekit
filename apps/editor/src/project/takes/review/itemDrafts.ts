@@ -94,6 +94,7 @@ export function addMoment(moment: {
   id: string;
   seconds: number;
   endSeconds?: number | undefined;
+  clipId?: string | undefined;
 }): DraftChange {
   const tenthOf = (value: number) => Math.round(Math.max(0, value) * 10) / 10;
   const seconds = tenthOf(moment.seconds);
@@ -108,6 +109,9 @@ export function addMoment(moment: {
           id: moment.id,
           seconds,
           ...(end === undefined || end <= seconds ? {} : { endSeconds: end }),
+          ...(moment.clipId === undefined || end === undefined
+            ? {}
+            : { clipId: moment.clipId }),
           text: "",
         },
       ].toSorted((...[first, second]) => first.seconds - second.seconds),

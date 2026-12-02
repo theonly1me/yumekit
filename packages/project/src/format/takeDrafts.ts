@@ -38,6 +38,7 @@ export const itemDraftSchema = z.strictObject({
         id: markIdSchema,
         seconds: z.number().min(0),
         endSeconds: z.number().min(0).exactOptional(),
+        clipId: idSchema.exactOptional(),
         text: wordsSchema,
       }),
     )

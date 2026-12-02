@@ -75,6 +75,7 @@ export const takeNoteSchema = z
       .exactOptional(),
     seconds: z.number().min(0).exactOptional(),
     endSeconds: z.number().min(0).exactOptional(),
+    clipId: idSchema.exactOptional(),
     quote: z.string().trim().min(1).max(takeTextLimit).exactOptional(),
     tags: z.array(takeTagSchema).min(1).max(takeTagLimit).exactOptional(),
     dropped: z.literal(true).exactOptional(),
@@ -93,6 +94,12 @@ export const takeNoteSchema = z
       note.endSeconds === undefined ||
       (note.seconds !== undefined && note.endSeconds > note.seconds),
     { message: "A range ends after its start." },
+  )
+  .refine(
+    (note) => note.clipId === undefined || note.endSeconds !== undefined,
+    {
+      message: "A note on a clip gives the range of the clip.",
+    },
   )
   .refine((note) => note.use !== true || note.approved === true, {
     message: "A note that picks the version to use also approves it.",

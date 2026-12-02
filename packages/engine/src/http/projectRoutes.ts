@@ -4,9 +4,10 @@ import { personSummaryOf } from "../chat/personSummary.js";
 import { anySegment, type Exchange, type Route } from "./exchange.js";
 import { helperRefusalOf, helperTokenOf, toolsFor } from "./helperCalls.js";
 import { callLeadTool, isLeadTool, leadToolListings } from "./leadToolCalls.js";
+import { previewRoute } from "./previewRoute.js";
 import { readJsonBody } from "./readJsonBody.js";
 import { noCallNote } from "../chat/stepNotes.js";
-import { notFound, sendJson } from "./responses.js";
+import { sendJson } from "./responses.js";
 
 const toolCallSchema = z.strictObject({
   input: z.record(z.string(), z.json()),
@@ -111,19 +112,6 @@ async function callTool(exchange: Exchange) {
   return undefined;
 }
 
-function previewOf(exchange: Exchange) {
-  const { context } = exchange;
-  const outputs = context.store.read().project.outputs;
-  const outputId = exchange.query.get("output") ?? outputs[0]?.id;
-  const output = outputs.find((candidate) => candidate.id === outputId);
-  if (output === undefined) {
-    return notFound("The project has no such output.");
-  }
-  const pageUrl = `${context.preview.pageUrlOf(output.id)}&parentOrigin=${encodeURIComponent(context.origin)}`;
-  sendBody({ exchange, body: { pageUrl } });
-  return undefined;
-}
-
 export const projectRoutes: Route[] = [
   {
     method: "GET",
@@ -184,9 +172,5 @@ export const projectRoutes: Route[] = [
       return undefined;
     },
   },
-  {
-    method: "GET",
-    pattern: ["api", "preview"],
-    handle: (exchange) => Promise.resolve(previewOf(exchange)),
-  },
+  previewRoute,
 ];

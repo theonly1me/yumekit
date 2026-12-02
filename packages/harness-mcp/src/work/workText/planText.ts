@@ -49,6 +49,8 @@ function shotLines(options: { shot: Shot; number: number }): string[] {
     shot.camera.angle,
     shot.camera.lens === undefined ? undefined : `${shot.camera.lens} lens`,
     shot.camera.move,
+    shot.camera.light === undefined ? undefined : `${shot.camera.light} light`,
+    shot.camera.color === undefined ? undefined : `${shot.camera.color} color`,
   ]
     .filter((part) => part !== undefined)
     .join(", ");

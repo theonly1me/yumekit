@@ -85,6 +85,8 @@ const shotSchema = z.object({
     angle: z.string(),
     lens: z.string().optional(),
     move: z.string().optional(),
+    light: z.string().optional(),
+    color: z.string().optional(),
   }),
   seconds: z.number(),
   startState: shotStateSchema,

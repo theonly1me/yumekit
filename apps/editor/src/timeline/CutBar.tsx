@@ -1,6 +1,8 @@
 import type { FilmChapters } from "../chapters/filmChapters.js";
-import type { SceneClip, Timeline } from "../engine/snapshot.js";
+import type { SceneClip, Snapshot, Timeline } from "../engine/snapshot.js";
+import { videoFrameOf } from "./clipFacts.js";
 import { CropControls } from "./CropControls.js";
+import { FrameControls } from "./FrameControls.js";
 import "./cut.css";
 import type { TimelineEdits } from "./timelineEdits.js";
 import type { ZoomFocus } from "./useTimelineZoom.js";
@@ -32,6 +34,7 @@ function clipOf(options: {
 
 export function CutBar(props: {
   film: FilmChapters;
+  snapshot: Snapshot;
   timeline: Timeline;
   lengthFrames: number;
   frame: number;
@@ -50,6 +53,14 @@ export function CutBar(props: {
     frame < clip.startFrame + clip.durationFrames;
   const sceneClip: SceneClip | undefined =
     clip !== undefined && "sceneId" in clip ? clip : undefined;
+  const { outputId } = props.timeline;
+  const videoFrame =
+    sceneClip === undefined
+      ? undefined
+      : videoFrameOf({ snapshot: props.snapshot, outputId, clip: sceneClip });
+  const outputLabel =
+    props.snapshot.project.outputs.find((each) => each.id === outputId)
+      ?.label ?? "this shape";
   return (
     <div className="cut-bar">
       <div
@@ -108,6 +119,18 @@ export function CutBar(props: {
           }}
         />
       )}
+      {videoFrame?.shapesDiffer === true ? (
+        <FrameControls
+          key={`${videoFrame.scene.id}-frame`}
+          frame={videoFrame}
+          shapeName={outputLabel}
+          onFrame={(focus) => {
+            props.edits
+              .frameClip({ scene: videoFrame.scene, focus })
+              .catch(() => undefined);
+          }}
+        />
+      ) : undefined}
     </div>
   );
 }

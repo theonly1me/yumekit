@@ -1,7 +1,7 @@
-import { createContext, useContext } from "react";
+import { createContext } from "react";
 import type { ChatEntry } from "../chat/chatSchemas.js";
 
-type ChangeEntry = Extract<ChatEntry, { kind: "change" }>;
+export type ChangeEntry = Extract<ChatEntry, { kind: "change" }>;
 
 export function changeEntriesOf(entries: readonly ChatEntry[]): ChangeEntry[] {
   return entries.filter(
@@ -19,7 +19,3 @@ export function newestLeadChangeOf(
 }
 
 export const ChangedClips = createContext<ReadonlySet<string>>(new Set());
-
-export function useChangedClips(): ReadonlySet<string> {
-  return useContext(ChangedClips);
-}
