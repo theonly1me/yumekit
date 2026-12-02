@@ -1,7 +1,8 @@
-import type { AudioClip, SceneClip } from "../engine/snapshot.js";
+import type { AudioClip, Scene, SceneClip } from "../engine/snapshot.js";
 import type { ChangeArea, DirectChanges } from "../scenes/useDirectChanges.js";
 import type { FilmChapters } from "../chapters/filmChapters.js";
 import type { Crop } from "./CropControls.js";
+import type { Focus } from "./FrameControls.js";
 import {
   chapterRefusalOf,
   placeCallOf,
@@ -25,6 +26,21 @@ export interface TimelineEdits {
   }) => void;
   splitClip: (split: { clipId: string; atFrame: number }) => Promise<boolean>;
   cropClip: (change: { clipId: string; crop: Crop | null }) => Promise<boolean>;
+  frameClip: (change: {
+    scene: Scene;
+    focus: Focus | null;
+  }) => Promise<boolean>;
+}
+
+function framedProps(options: {
+  scene: Scene;
+  focus: Focus | null;
+}): Scene["source"]["props"] {
+  const props = { ...options.scene.source.props };
+  delete props["focus"];
+  return options.focus === null
+    ? props
+    : { ...props, focus: { x: options.focus.x, y: options.focus.y } };
 }
 
 export const pickSceneFirstMessage =
@@ -88,6 +104,20 @@ export function timelineEditsOf(options: {
                 },
         },
       }),
+    frameClip: ({ scene, focus }) =>
+      scene.source.kind === "kit"
+        ? run({
+            area: "timeline",
+            name: "put_scene",
+            input: {
+              scene_id: scene.id,
+              title: scene.title,
+              notes: scene.notes,
+              kit_component: scene.source.component,
+              props: framedProps({ scene, focus }),
+            },
+          })
+        : Promise.resolve(false),
     placeItem: ({ item, clip, area }) => {
       if (clip === undefined) {
         changes.refuse({ area, message: pickSceneFirstMessage });

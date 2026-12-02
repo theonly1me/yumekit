@@ -51,6 +51,7 @@ function shownClipOf(options: {
 export function SceneLane(props: {
   film: FilmChapters;
   titleOf: (clip: SceneClip) => string;
+  needsReframe: (clip: SceneClip) => boolean;
   scale: Omit<LaneScale, "lane">;
   selectedClipId: string | undefined;
   chapterEdits: ChapterEdits;
@@ -139,6 +140,11 @@ export function SceneLane(props: {
                 ? secondsText({ frames: shown.durationFrames, framesPerSecond })
                 : title}
             </button>
+            {props.needsReframe(clip) ? (
+              <span className="reframe-mark" title="Pick the clip to frame it">
+                Reframe
+              </span>
+            ) : undefined}
             <span
               className="trim"
               role="slider"
