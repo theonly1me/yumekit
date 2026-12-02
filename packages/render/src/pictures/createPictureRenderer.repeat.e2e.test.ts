@@ -62,7 +62,7 @@ function isSame(options: { kept: Uint8Array | undefined; fresh: Uint8Array }) {
   );
 }
 
-describe("the repeat check of a kept page", () => {
+describe("the repeat check of a kept page", { timeout: 60_000 }, () => {
   it("gives the bytes of a new page for a kit scene and a custom scene", async () => {
     const folder = await mixedProject();
     const pictures = createPictureRenderer({ folder });

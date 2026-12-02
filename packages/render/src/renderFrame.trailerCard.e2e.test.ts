@@ -1,6 +1,6 @@
 import type { Edit, JsonObject } from "@yumekit/project";
 import { describe, expect, it } from "vitest";
-import { renderFrame } from "./index.js";
+import { createPictureRenderer } from "./index.js";
 import { decodePng, type DecodedPicture } from "./testing/decodePng.js";
 import { createRenderProject, sceneTracks } from "./testing/renderProject.js";
 import { valueOf } from "./testing/valueOf.js";
@@ -50,19 +50,19 @@ const isRed = ([red, green, blue]: [number, number, number]) =>
 const isLit = ([red, green, blue]: [number, number, number]) =>
   red + green + blue > 30;
 
-async function pictureAt(options: { folder: string; frame: number }) {
-  return decodePng(
-    valueOf(
-      await renderFrame({
-        folder: options.folder,
-        outputId: "wide",
-        frame: options.frame,
-      }),
-    ).png,
+async function picturesAt(options: {
+  folder: string;
+  frames: number[];
+}): Promise<DecodedPicture[]> {
+  const pictures = createPictureRenderer({ folder: options.folder });
+  const rendered = valueOf(
+    await pictures.renderFrames({ outputId: "wide", frames: options.frames }),
   );
+  await pictures.close();
+  return Promise.all(rendered.map((picture) => decodePng(picture.png)));
 }
 
-describe("renderFrame with the trailer card", () => {
+describe("the trailer card", () => {
   it("stays black before its beat, flashes on it, shows the words, and cuts to black after the hold", async () => {
     const folder = await createRenderProject({
       edits: [
@@ -92,10 +92,23 @@ describe("renderFrame with the trailer card", () => {
       ],
     });
 
-    const before = await pictureAt({ folder, frame: framesPerBeat - 5 });
-    const flash = await pictureAt({ folder, frame: framesPerBeat });
-    const words = await pictureAt({ folder, frame: framesPerBeat + 10 });
-    const after = await pictureAt({ folder, frame: framesPerBeat + 31 });
+    const [before, flash, words, after] = await picturesAt({
+      folder,
+      frames: [
+        framesPerBeat - 5,
+        framesPerBeat,
+        framesPerBeat + 10,
+        framesPerBeat + 31,
+      ],
+    });
+    if (
+      before === undefined ||
+      flash === undefined ||
+      words === undefined ||
+      after === undefined
+    ) {
+      throw new Error("Four frames were asked for");
+    }
 
     expect(countPixels({ picture: before, matches: isLit })).toBe(0);
     expect(
@@ -138,7 +151,8 @@ describe("renderFrame with the trailer card", () => {
       ],
     });
 
-    const picture = await pictureAt({ folder, frame: 29 });
+    const [picture] = await picturesAt({ folder, frames: [29] });
+    if (picture === undefined) throw new Error("One frame was asked for");
     const isGold = ([red, green, blue]: [number, number, number]) =>
       red > 180 && green > 130 && blue < 110;
 
