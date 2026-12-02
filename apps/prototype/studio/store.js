@@ -44,9 +44,19 @@ export const studio = {
   ...progressProject(),
 };
 
+export function watchedChange() {
+  const index = studio.history.findIndex(
+    (entry) => entry.id === studio.watching,
+  );
+  const entry = studio.history[index];
+  const before = studio.history[index - 1];
+  return entry === undefined || before === undefined
+    ? undefined
+    : { entry, timeline: before.timeline };
+}
+
 export function shownTimeline() {
-  const watched = studio.history.find((entry) => entry.id === studio.watching);
-  return watched?.timeline ?? studio.timeline;
+  return watchedChange()?.timeline ?? studio.timeline;
 }
 
 export function onChange(listener) {

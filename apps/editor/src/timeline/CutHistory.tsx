@@ -26,7 +26,10 @@ export function CutHistory(props: {
   if (props.changes.length === 0) return undefined;
   return (
     <details className="cut-history">
-      <summary>History of the cut, {cutChanges.length} changes</summary>
+      <summary>
+        History of the cut, {cutChanges.length}{" "}
+        {cutChanges.length === 1 ? "change" : "changes"}
+      </summary>
       <label className="fact cut-history-all">
         <input
           type="checkbox"

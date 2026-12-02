@@ -58,7 +58,7 @@ async function openWithSplit() {
     .getByRole("button", { name: "Split at the playhead" })
     .click();
   await expect.poll(firstClipLength).toBeLessThan(clipLengthFrames);
-  await editor.page.getByText(/^History of the cut, \d+ changes$/).click();
+  await editor.page.getByText(/^History of the cut, \d+ changes?$/).click();
   return editor;
 }
 

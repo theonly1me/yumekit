@@ -1,5 +1,4 @@
 import { onClick } from "../actions.js";
-import { recordVersion } from "../edits.js";
 import { putClips } from "../model/operations.js";
 import { change, notify, studio } from "../store.js";
 
@@ -10,7 +9,6 @@ export const variants = [
 ];
 
 export function isApplied(item) {
-  if (studio.changesVariant === "suggestions") return item.state === "kept";
   return item.state !== "dropped";
 }
 
@@ -39,15 +37,10 @@ function setState(options) {
 }
 
 export function setVariant(variantId) {
-  const changes = studio.review?.changes ?? [];
-  const applied = changes.map(isApplied);
   studio.changesVariant = variantId;
-  changes.forEach((item) => {
-    const index = changes.indexOf(item);
-    if (applied[index] !== isApplied(item)) {
-      applyChangeState({ change: item, applied: isApplied(item) });
-    }
-  });
+  const review = studio.review;
+  const current = review?.changes[review.index];
+  if (variantId === "compare" && current !== undefined) focusChange(current);
   notify();
 }
 
@@ -72,19 +65,7 @@ export function changedClipIds() {
 }
 
 function finishReview() {
-  const review = studio.review;
-  if (review === undefined) return;
-  const open = review.changes.filter((item) => item.state === "open");
-  if (studio.changesVariant === "suggestions" && open.length > 0) {
-    open.forEach((item) => setState({ changeId: item.id, state: "kept" }));
-  }
-  const kept = review.changes.filter(isApplied);
-  if (studio.changesVariant === "suggestions" && kept.length > 0) {
-    recordVersion({
-      by: "lead",
-      summary: kept.map((item) => item.summary).join("; "),
-    });
-  }
+  if (studio.review === undefined) return;
   change({ review: undefined });
 }
 

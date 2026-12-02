@@ -1,27 +1,38 @@
 import { versionName } from "./versionNames.js";
 
-export const presetChoices = {
-  camera: ["Slow push in", "Static", "Pan left", "Handheld", "Crane up"],
-  lens: ["24 mm", "35 mm", "50 mm", "85 mm"],
-  light: ["Dawn", "Overcast", "Lantern", "Blue hour"],
-  color: ["Warm film", "Cold steel", "Faded print"],
+export const lookChoices = {
+  light: [
+    "Dawn",
+    "Day",
+    "Golden hour",
+    "Blue hour",
+    "Night",
+    "Overcast",
+    "Lamp light",
+  ],
+  color: [
+    "Natural",
+    "Warm film",
+    "Cold steel",
+    "Faded print",
+    "Black and white",
+  ],
 };
 
 const shotRows = [
   "harbor|Harbor at dawn|6|Three days before the fog, the harbor still slept.|Slow push in|35 mm|Dawn|Warm film",
   "tower|Odo at the tower|5|Odo had rung the bells for forty years.|Static|50 mm|Overcast|Warm film",
-  "bell|The cracked bell|5|Eight bells. One of them broken.|Crane up|85 mm|Lantern|Faded print",
+  "bell|The cracked bell|5|Eight bells. One of them broken.|Crane up|85 mm|Lamp light|Faded print",
   "deck|Wren casts off|6|So Wren took the last ferry out.|Handheld|35 mm|Dawn|Warm film",
   "fog|The fog wall|7|Into a wall with no door.|Slow push in|24 mm|Overcast|Cold steel",
   "drift|Pell's drifting boat|6|Someone was out there.|Pan left|50 mm|Blue hour|Cold steel",
   "stair|The iced stair|6|Two hundred steps of ice.|Crane up|24 mm|Blue hour|Cold steel",
-  "loft|The ninth bell|7|And she rang the ninth bell.|Slow push in|35 mm|Lantern|Warm film",
+  "loft|The ninth bell|7|And she rang the ninth bell.|Slow push in|35 mm|Lamp light|Warm film",
 ];
 
 export function firstShots() {
   return [...shotRows.entries()].map(([index, row]) => {
-    const [art, title, seconds, line, camera, lens, light, color] =
-      row.split("|");
+    const [art, title, seconds, line, camera, , light, color] = row.split("|");
     return {
       id: `s${index + 1}`,
       number: index + 1,
@@ -29,7 +40,8 @@ export function firstShots() {
       title,
       seconds: Number(seconds),
       line,
-      presets: { camera, lens, light, color },
+      camera,
+      look: { light, color },
       usedPictureId: undefined,
       usedClipId: undefined,
       pictureApproved: false,

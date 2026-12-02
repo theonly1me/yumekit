@@ -5,6 +5,9 @@ import { change, notify, studio } from "../store.js";
 import { countText, escapeText, rangeText, timeText } from "../text.js";
 
 export function targetText(target) {
+  if (target.kind === "range" && target.clipId !== undefined) {
+    return `The clip from ${rangeText(target)}`;
+  }
   if (target.kind === "range") return rangeText(target);
   if (target.kind === "moment") return `At ${timeText(target.frame)}`;
   if (target.kind === "pin") return `Pin at ${timeText(target.frame)}`;

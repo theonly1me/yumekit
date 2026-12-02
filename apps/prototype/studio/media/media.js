@@ -1,10 +1,11 @@
 import { onClick } from "../actions.js";
-import { assetArt, assetTitle } from "../art.js";
+import { assetTitle } from "../art.js";
 import { editTimeline } from "../edits.js";
 import { usedAssetIds } from "../model/facts.js";
 import { placeAsset } from "../model/operations.js";
 import { change, nextId, notify, showToast, studio } from "../store.js";
 import { countText, escapeText } from "../text.js";
+import { tileMarkup } from "./mediaTile.js";
 import { shotsOfChapter } from "../chapters/chapterFacts.js";
 
 const filters = [
@@ -41,29 +42,6 @@ function groupsOf(options) {
     assets: assets.filter((asset) => asset.kind === kind),
   }));
   return [...shotGroups, ...sound].filter((group) => group.assets.length > 0);
-}
-
-function tileMarkup(options) {
-  const { asset, used, compact } = options;
-  const inCut = used.has(asset.id);
-  const facts = [
-    asset.round === undefined ? "" : `Round ${asset.round}`,
-    asset.quality ?? `${asset.seconds} s`,
-    asset.cost === undefined ? "" : `$${asset.cost.toFixed(2)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const badges = `${inCut ? `<span class="tag">In the cut</span>` : ""}${asset.kept ? `<span class="tag">Kept</span>` : ""}`;
-  const actions = asset.discarded
-    ? `<button type="button" data-action="restore-asset" data-asset="${asset.id}">Restore</button>`
-    : `<button type="button" data-action="keep-asset" data-asset="${asset.id}" aria-pressed="${asset.kept}">Keep</button>
-       <button type="button" data-action="discard-asset" data-asset="${asset.id}" ${inCut ? `disabled title="It is in the cut. Remove it from the cut first."` : ""}>Discard</button>
-       <button type="button" data-action="add-asset" data-asset="${asset.id}">Add to the cut</button>`;
-  return `<li class="tile" draggable="${!asset.discarded}" data-drag-asset="${asset.id}" data-discarded="${asset.discarded}" data-compact="${compact}">
-    <div class="tile-art">${assetArt(asset)}</div>
-    <div class="tile-text"><strong>${escapeText(assetTitle({ asset, shots: studio.shots }))}</strong><span>${facts}</span>${badges}</div>
-    ${compact ? "" : `<div class="tile-actions">${actions}</div>`}
-  </li>`;
 }
 
 function inChapter(options) {

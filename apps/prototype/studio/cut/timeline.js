@@ -18,16 +18,16 @@ function badgesOf(options) {
   if (clip.sound) badges.push("Sound on");
   if (clip.speed !== undefined && clip.speed !== 1)
     badges.push(`${clip.speed}x`);
-  const isReframed = needsReframe(platformOf(studio.platformId));
-  if (
-    isReframed &&
+  const needsFrame =
+    needsReframe(platformOf(studio.platformId)) &&
     clip.reframe !== undefined &&
-    clip.reframe[studio.platformId] === undefined
-  )
-    badges.push("Centered");
-  return badges
+    clip.reframe[studio.platformId] === undefined;
+  const mark = needsFrame
+    ? `<span class="reframe-mark" role="img" aria-label="Reframe" title="This clip has another shape. Pick it to frame it.">⤢</span>`
+    : "";
+  return `${badges
     .map((badge) => `<span class="clip-badge">${badge}</span>`)
-    .join("");
+    .join("")}${mark}`;
 }
 
 function contentOf(options) {
@@ -61,21 +61,6 @@ function clipMarkup(options) {
   </div>`;
 }
 
-function ghostsOf(track) {
-  if (studio.review === undefined || studio.changesVariant !== "suggestions")
-    return "";
-  return studio.review.changes
-    .filter((item) => item.state === "open")
-    .flatMap((item) =>
-      item.after.filter((placed) => placed.trackId === track.id),
-    )
-    .map(
-      ({ clip }) =>
-        `<div class="ghost" style="left:${pixelsOf(clip.start)}px;width:${pixelsOf(clip.duration)}px" aria-hidden="true"></div>`,
-    )
-    .join("");
-}
-
 function laneMarkup(options) {
   const { track, changed } = options;
   const clips = track.clips
@@ -87,7 +72,7 @@ function laneMarkup(options) {
       }),
     )
     .join("");
-  return `<div class="lane" data-track="${track.id}" data-kind="${track.kind}">${clips}${ghostsOf(track)}</div>`;
+  return `<div class="lane" data-track="${track.id}" data-kind="${track.kind}">${clips}</div>`;
 }
 
 function rulerMarkup(seconds) {

@@ -176,3 +176,15 @@
   color: var(--muted);
   font-size: var(--step--2);
 }
+
+.change-view-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.change-view-picker button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ground);
+}

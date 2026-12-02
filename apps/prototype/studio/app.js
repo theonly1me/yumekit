@@ -5,7 +5,6 @@ import { bindInlineEdit } from "./inlineEdit.js";
 import { bindDisclosure } from "./disclosure.js";
 import "./shots/shotActions.js";
 import { bindVersionPins } from "./shots/marks.js";
-import { bindPicker, renderPicker } from "./changes/picker.js";
 import "./cut/clipActions.js";
 import { renderCut } from "./cut/cutView.js";
 import { dragState } from "./cut/dragState.js";
@@ -57,7 +56,6 @@ function render() {
   const toast = element("toast");
   toast.textContent = studio.toast ?? "";
   toast.dataset.shown = String(studio.toast !== undefined);
-  renderPicker(element("picker"));
   scrollToTopOnNewPlace();
 }
 
@@ -105,7 +103,6 @@ bindViewerPins(root);
 bindMediaDrag(root);
 bindMediaDrop(root);
 bindCutKeys();
-bindPicker(element("picker"));
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (studio.confirm !== undefined) change({ confirm: undefined });

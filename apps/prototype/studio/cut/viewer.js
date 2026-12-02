@@ -6,14 +6,14 @@ import {
   shotOfClip,
   trackOf,
 } from "../model/facts.js";
-import { studio } from "../store.js";
+import { studio, watchedChange } from "../store.js";
 import { escapeText } from "../text.js";
 import { artWidthShare, needsReframe, platformOf } from "./platforms.js";
 
 function framingOf(options) {
   const { clip, shot, isReframed } = options;
   const progress = (studio.playhead - clip.start) / Math.max(1, clip.duration);
-  const camera = shot?.presets.camera;
+  const camera = shot?.camera;
   const push = camera === "Slow push in" ? 1 + 0.06 * progress : 1;
   const pan = camera === "Pan left" ? -3 * progress : 0;
   const focus = isReframed ? (clip.reframe[studio.platformId]?.x ?? 0.5) : 0.5;
@@ -97,9 +97,9 @@ function frameMarkup(options) {
 }
 
 export function viewerMarkup() {
-  const watching = studio.history.find((entry) => entry.id === studio.watching);
+  const watching = watchedChange();
   if (watching !== undefined) {
-    return `<div class="viewer" data-mode="watching">${frameMarkup({ timeline: watching.timeline, label: `Version ${watching.number}`, withPins: false })}</div>`;
+    return `<div class="viewer" data-mode="watching">${frameMarkup({ timeline: watching.timeline, label: "Before the change", withPins: false })}</div>`;
   }
   const review = studio.review;
   if (review !== undefined && studio.changesVariant === "compare") {

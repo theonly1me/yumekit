@@ -7,7 +7,7 @@ import {
 } from "../edits.js";
 import { findClip } from "../model/facts.js";
 import { removeClips, splitClip } from "../model/operations.js";
-import { openComposer } from "../side/notes.js";
+import { openComposer, targetText } from "../side/notes.js";
 import { clampZoom } from "./zoom.js";
 import { change, nextId, notify, showToast, studio } from "../store.js";
 import { rangeText, timeText } from "../text.js";
@@ -94,6 +94,18 @@ onClick({
         studio.pixelsPerSecond * (data.step === "1" ? 1.5 : 1 / 1.5),
       ),
     }),
+  "note-clip": () => {
+    const [chosen] = selectedClips();
+    if (chosen === undefined) return;
+    const { clip } = chosen;
+    const target = {
+      kind: "range",
+      start: clip.start,
+      end: clip.start + clip.duration,
+      clipId: clip.id,
+    };
+    openComposer({ target, label: targetText(target) });
+  },
   "note-here": () =>
     openComposer({
       target: { kind: "moment", frame: Math.round(studio.playhead) },
