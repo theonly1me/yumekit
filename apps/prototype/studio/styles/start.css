@@ -1,0 +1,162 @@
+.start {
+  display: grid;
+  gap: 24px;
+  width: min(720px, 100% - 48px);
+  margin: 72px auto;
+}
+
+.start h1 {
+  font-size: var(--step-3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.start h1.question-text {
+  font-size: var(--step-2);
+}
+
+.idea-box {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--raised);
+}
+
+.idea-box textarea {
+  border: 0;
+  font-size: var(--step-1);
+}
+
+.start.story p {
+  max-width: 65ch;
+}
+
+.start .logline {
+  font-size: var(--step-1);
+  color: var(--text);
+}
+
+.story-chapter {
+  display: grid;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.story-chapter h2 {
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.story-chapter p:not(.fact) {
+  line-height: 1.6;
+}
+
+.destinations {
+  display: grid;
+  gap: 12px;
+}
+
+.destinations h2 {
+  font-size: var(--step-0);
+  margin-top: 8px;
+}
+
+.destination-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+button.destination {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  color: var(--muted);
+  white-space: normal;
+}
+
+button.destination strong {
+  display: block;
+  font-weight: 500;
+}
+
+button.destination em {
+  display: block;
+  font-style: normal;
+  font-size: var(--step--2);
+  color: var(--faint);
+}
+
+button.destination[aria-pressed="true"] {
+  color: var(--text);
+}
+
+button.destination[aria-pressed="true"] em {
+  color: var(--muted);
+}
+
+.shape-box {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+}
+
+.shape {
+  border: 1.5px solid var(--line-strong);
+  border-radius: 3px;
+}
+
+button.destination[aria-pressed="true"] .shape {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.own-look {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.own-look input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--step-0);
+}
+
+.editable {
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+  transition: box-shadow 150ms var(--ease-out);
+}
+
+.editable:hover {
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.editable:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.story-text {
+  display: grid;
+  gap: 10px;
+  line-height: 1.6;
+}

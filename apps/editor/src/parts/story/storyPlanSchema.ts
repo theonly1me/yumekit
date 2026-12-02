@@ -124,5 +124,3 @@ export type StoryPlan = z.infer<typeof storyPlanSchema>;
 export type PlanShot = z.infer<typeof shotSchema>;
 export type ShotReview = z.infer<typeof reviewSchema>;
 export type ShotState = z.infer<typeof shotStateSchema>;
-export type MusicCheckFacts = z.infer<typeof musicCheckSchema>;
-export type PlanReviewFacts = z.infer<typeof planReviewSchema>;

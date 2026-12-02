@@ -20,7 +20,7 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 ## Code rules
 
 - Strict TypeScript. No `any`, no non-null `!`, and no `as` cast. `as const` is permitted.
-- A function with two or more arguments takes one options object.
+- A function with two or more arguments takes one options object. A callback that must take two arguments, such as in `sort` or `reduce`, uses `(...[first, second]) =>`.
 - Use full words for names: `statement`, not `stmt`. Abbreviate only what the code base already abbreviates, such as `id` and `url`.
 - Keep each file under 200 lines, tests included. Plan a folder with an `index.ts` before a file grows past the limit.
 - Write no comments. Use a clear name, a named function, a type, or a test.
@@ -30,6 +30,14 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 - Put a file next to the code it belongs to. Name a folder for its meaning, not for the form of its files. Put each test next to the file it covers.
 - A package uses another package only through its package name and its public interface.
 - Follow the dependency table in `docs/design/01-architecture.md`.
+
+## Keep the code small
+
+- Before you write a helper, search the package for one that does the same thing. Use it, or move both callers to one helper.
+- Export a name only when another file imports it.
+- When a change removes the last use of a function, a type, or a constant, delete it in the same change.
+- Never copy a file or a helper from one package to another. If two packages need the same code, propose one owner in the design first.
+- Define a format that two packages exchange once, in the package that owns it. The other package imports it through the public interface.
 
 ## Dependencies
 

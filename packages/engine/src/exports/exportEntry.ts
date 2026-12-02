@@ -39,7 +39,6 @@ export const exportEntrySchema = z.object({
 export type ExportEntry = z.infer<typeof exportEntrySchema>;
 export type ExportJob = ExportEntry["jobs"][number];
 export type ExportedFile = ExportJob["files"][number];
-export type ExportFailure = z.infer<typeof exportFailureSchema>;
 export type ExportScale = ExportEntry["scale"];
 
 export const stoppedExportMessage =

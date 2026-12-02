@@ -1,0 +1,88 @@
+.cut {
+  display: grid;
+  grid-template-rows: minmax(180px, 1fr) auto auto;
+  height: 100%;
+  min-width: 0;
+}
+
+.cut > *,
+.cut-top > * {
+  min-width: 0;
+}
+
+.cut-top {
+  display: grid;
+  grid-template-columns: 1fr 272px;
+  min-height: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.viewer-column {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: 16px 20px 10px;
+  gap: 10px;
+}
+
+[data-viewer] {
+  min-height: 0;
+  display: grid;
+}
+
+.viewer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+  height: 100%;
+}
+
+.frame {
+  position: relative;
+  margin: 0;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: var(--frame-shadow);
+  cursor: crosshair;
+}
+
+.viewer[data-mode="compare"] .frame {
+  height: auto;
+  width: calc(50% - 8px);
+  cursor: default;
+}
+
+.viewer[data-mode="compare"] .frame[data-shape="tall"] {
+  width: auto;
+  height: 100%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.layer-art {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: var(--art-width, 100%);
+  left: calc((100% - var(--art-width, 100%)) * var(--focus));
+  transform-origin: var(--origin-x) var(--origin-y);
+  transform: translateX(var(--pan)) scale(var(--zoom));
+}
+
+.frame-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}

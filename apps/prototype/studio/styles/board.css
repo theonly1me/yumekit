@@ -1,0 +1,73 @@
+.board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 28px 28px 20px;
+}
+
+.board-head h2 {
+  font-size: var(--step-2);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.board-head .fact {
+  max-width: 70ch;
+}
+
+.shot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.shot-head h3 {
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.shot-number {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.lock-tag {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.stage-line {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.presets summary {
+  cursor: pointer;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.presets .chips {
+  margin-top: 8px;
+  gap: 4px;
+}
+
+button.preset {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.shot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shot-actions button {
+  padding: 5px 12px;
+}

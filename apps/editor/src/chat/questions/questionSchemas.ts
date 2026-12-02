@@ -34,5 +34,3 @@ export const personMessageExtras = {
 
 export type QuestionsEntry = z.infer<typeof questionsEntrySchema>;
 export type Question = QuestionsEntry["questions"][number];
-export type QuestionAnswer = QuestionsEntry["answers"][number];
-export type SentFile = z.infer<typeof sentFileSchema>;

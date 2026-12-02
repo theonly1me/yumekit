@@ -10,7 +10,7 @@ import {
 import { assetNameOf } from "../names/index.js";
 import type { ModelChoice } from "./modelChoices.js";
 import { secondsOf, type SettingValues } from "./settingValues.js";
-import { uniqueAssetId, type ToolFailure } from "./toolCalls.js";
+import { uniqueAssetId } from "./toolCalls.js";
 
 export interface MadeClip {
   assetId: string;
@@ -18,9 +18,6 @@ export interface MadeClip {
   startFrame: number;
   outputs: Output[];
 }
-
-export type MakeOutcome =
-  { ok: true; made: MadeClip } | { ok: false; failure: ToolFailure };
 
 function sizeInput(options: { choice: ModelChoice; output: Output }) {
   const names = new Set(options.choice.model.settings.map((each) => each.name));

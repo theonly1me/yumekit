@@ -1,0 +1,192 @@
+.setting-group {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.setting-group h3 {
+  font-size: var(--step-0);
+  font-weight: 500;
+}
+
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 6px 0;
+}
+
+.setting-row > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.setting-row strong {
+  font-weight: 500;
+}
+
+.in-use {
+  color: var(--accent);
+  font-size: var(--step--1);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+button.switch-button {
+  min-width: 56px;
+}
+
+button.switch-button[aria-checked="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sheet .destination-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.more-settings > summary {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.service-list,
+.tool-list,
+.key-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-steps {
+  padding-left: 20px;
+  list-style: decimal;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.service-picker {
+  margin-bottom: 8px;
+}
+
+.service-picker span {
+  color: var(--accent);
+}
+
+.gateway,
+.tool-detail {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.field input {
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button.tool-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.tool-head em {
+  display: block;
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-style: normal;
+}
+
+.tool-state {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.tool-row[data-ready="true"] .tool-state {
+  color: var(--accent);
+}
+
+.setting-group h4 {
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.own-limits {
+  padding-left: 14px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.lead-access {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.lead-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lead-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-add,
+.lead-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lead-add input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}

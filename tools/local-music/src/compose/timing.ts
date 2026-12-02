@@ -1,5 +1,4 @@
 export const sampleRate = 48000;
-export const stepsInBar = 16;
 
 const shortestTailSeconds = 1.6;
 

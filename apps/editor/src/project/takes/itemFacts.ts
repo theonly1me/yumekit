@@ -12,10 +12,6 @@ export function shownKindOf(shown: ShownItem): ShownKind {
   return "picture";
 }
 
-export function isMoving(kind: ShownKind): boolean {
-  return kind === "clip" || kind === "music" || kind === "cut";
-}
-
 export function captionOf(shown: ShownItem): string {
   if (shown.item.kind === "cut") return "The cut";
   if (shown.item.kind === "story") return "The story";

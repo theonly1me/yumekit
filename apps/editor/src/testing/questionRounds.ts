@@ -22,20 +22,6 @@ export const storyQuestions = [
   },
 ];
 
-export const lookQuestions = [
-  {
-    id: "length",
-    text: "How long should the film be?",
-    options: ["About 8 minutes", "About 3 minutes", "A 60 second trailer"],
-  },
-  {
-    id: "look",
-    text: "Which looks fit best?",
-    options: ["Painted, cold light", "Like a live film", "Paper cut-out"],
-    multiple: true,
-  },
-];
-
 export function askingSteps(options: {
   say: string;
   questions: object[];

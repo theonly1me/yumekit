@@ -142,7 +142,6 @@ export type Track = z.infer<typeof trackSchema>;
 export type SceneClip = z.infer<typeof sceneClipSchema>;
 export type AudioClip = z.infer<typeof audioClipSchema>;
 export type Asset = z.infer<typeof assetSchema>;
-export type SceneProps = z.infer<typeof propsSchema>;
 export type Timeline = z.infer<typeof timelineSchema>;
 
 export const healthSchema = z.object({
