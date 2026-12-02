@@ -9,6 +9,7 @@ import { boardCallOf } from "./boardCalls.js";
 import { ShotHead } from "./ShotHead.js";
 import { groupedByShot, type NumberedShot } from "./shotFacts.js";
 import "./board.css";
+import "./boardPhone.css";
 
 const versionGroups = [
   {
