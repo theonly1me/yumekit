@@ -58,6 +58,8 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 
 Before you open a pull request, use your change in the way a user would. Follow the dogfood rules in `docs/design/07-build-plan-m1.md`: free sample media, small renders, a look at the real result, and evidence in the pull request.
 
+Keep the prototype (`apps/prototype/studio`) and the editor (`apps/editor`) the same. A pull request that changes what a person sees in the editor changes the prototype too. When the two differ, the editor is the reference.
+
 ## Text
 
 - Write short sentences in the active voice. Put one idea in each sentence.

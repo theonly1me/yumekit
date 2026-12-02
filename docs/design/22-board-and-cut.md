@@ -35,6 +35,8 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 - The top bar shows the film name (editable), "Board", "Cut", "Export", and "Settings".
 - The Board lists the chapters as cards: the chapter number, its name, a picture of each shot, the count of shots, and the state ("2 shots wait for you", "Making 3 pictures", "Done").
 - A click on a card opens the chapter page. The page has "Board", "Previous chapter", and "Next chapter", the chapter name (editable), its prose (editable), the steps of the chapter (Story, Pictures, Clips, and Film), and the menu of earlier takes.
+- The foot bar with the next action ("All good. Make the clips") shows only on the Shots tab of a chapter page. The Board overview and the Media tab have nothing to review, so they show no foot bar.
+- The take header counts the versions that the lead made in this take apart from those it put in from before: "The lead made 2 new and put 1 from before in this take."
 - A film with one chapter opens its chapter page at once.
 - After "Approve the story", the screen opens chapter 1 while its pictures are made.
 
@@ -75,18 +77,18 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 - "Split" at the playhead cuts the selected clip in two with the edit `splitClip`. The second clip starts at the playhead, and its start inside the scene or the asset moves by the same frames.
 - "Crop" sets `crop` on a scene clip of one output: the center as parts of the picture (0 to 1), and the zoom (1 to 4). Each output has its own timeline, so a crop for TikTok does not change YouTube. The renderer and the preview scale and move the layer of the clip.
 - The timeline has "Split at the playhead" and "Crop for this shape" (zoom, left to right, top to bottom, and "Show the whole picture") for the picked clip.
-- A clip of the scenes row shows the name of its shot. A clip with no named shot keeps the name of its scene.
-- A video clip whose picture has another shape than its output, by more than 2 percent, shows a "Reframe" mark until it has a crop or a `focus`. For the picked clip, "Frame for <output>" sets `focus` of its `video-clip` scene with `put_scene`: the point of the picture that stays in view when `cover` cuts it.
+- Every place that names a clip the lead made (the scene cards, the timeline lanes, the clip sheets, and the export list) shows the name of its shot. A scene title that the person wrote wins. A clip with no named shot keeps the name of its version.
+- A video clip whose picture has another shape than its output, by more than 2 percent, shows a small ⤢ "Reframe" mark until it has a crop or a `focus`. For the picked clip, "Frame for <output>" sets `focus` of its `video-clip` scene with `put_scene`: the point of the picture that stays in view when `cover` cuts it.
 - Scene tracks with a `role` show it as their name: "Overlay" or "Captions". An overlay track holds titles, logos, and pictures over the film. `place_narration` puts its captions on a track with `role: "captions"`. Neither role is the scenes row.
 
 ## Notes and the lead's changes (B9)
 
 - A note sits on a moment, a range, or a pin on the picture. "Mark a range" in the player takes a start and an end. The draft keeps `endSeconds` next to `seconds`, and the note of a take gets `endSeconds`. The request to the lead says "From 2 seconds to 3.5 seconds".
-- Each change entry of the chat gets `at` (its time) and `clipIds` (the clips that it added or changed in any output).
+- Each change entry of the chat gets `at` (its time) and `clipIds`: one key `<output id>/<clip id>` for each clip that it added or changed. The Cut marks only the clips of the output on screen. An older entry with plain clip ids marks that clip in every output.
 - The Cut marks the clips of the newest change of the lead that is not undone. One line names the change, with "Undo this change".
-- History lists every change of the project, newest first, with its time, who made it, and its summary. "Go back to before this change" undoes it and each later change. The later changes stay in the list as undone.
-- "Watch the cut before" shows the project as it was before a change in the preview, with "Back to the cut" and "Restore this version". The engine reads the undo step of the store (`readEarlier`), and the preview page takes `stepsBack`. Restore applies that state as a new change (`restoreEarlier`), so one undo brings back the newer cut. The watch ends when the project changes.
-- A picker above History shows the lead's newest change as Highlights, Compare, or Suggestions. Compare shows a "Before" frame and an "After" frame at the same frame. Suggestions gives each changed clip "Keep" and "Reject". Reject puts that clip back as it was before the change, as a new change by the person (route `POST /api/chat/changes/<id>/clips/<clipId>/reject`). If the clip cannot go back, for example because another clip took its place, nothing changes and the editor says why.
+- History of the cut lists the changes that touched a clip, newest first, with the time, who made it, and its summary. "Show every change of the project" lists the rest too. A change by the person names what changed ("You renamed a shot."), and a change of the lead outside a request does too ("The lead split a clip."). "Go back to before this change" undoes it and each later change. The later changes stay in the list as undone.
+- "Watch the cut before" moves the playhead to the first changed clip and shows the project as it was before the change in the preview, with "Back to the cut" and "Restore this version". The engine reads the undo step of the store (`readEarlier`), and the preview page takes `stepsBack`. Restore applies that state as a new change (`restoreEarlier`), so one undo brings back the newer cut. The watch ends when the project changes.
+- A picker above History shows the lead's newest change as Highlights, Compare, or Suggestions. Compare moves the playhead to the first changed clip of this output and shows a "Before" frame and an "After" frame at that frame. Suggestions gives each changed clip "Keep" and "Reject". Reject puts that clip back as it was before the change, as a new change by the person (route `POST /api/chat/changes/<id>/clips/<clipId>/reject`). If the clip cannot go back, for example because another clip took its place, nothing changes and the editor says why.
 - In the Film view, "Note on the clip" marks the whole clip under the playhead. The note keeps its range and gets `clipId`. The request to the lead says 'On the clip "<clip id>", from 2 seconds to 3.5 seconds'.
 
 ## Light and color of a shot
@@ -97,11 +99,12 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 
 ## The Board on a phone
 
+- The Cut bar has "Zoom out" and "Zoom in" buttons next to the wheel zoom, so a touch screen and the keyboard can zoom the timeline.
 - Below 640 pixels, the chapter cards stand in two columns, and below 380 pixels in one. A shot head puts its lock button under the name. A media row puts its button under the name.
 
 ## The media of a chapter
 
-- The Media tab lists every asset of the chapter, grouped by shot, with the newest first. The first chapter also lists the assets with no shot, under "For the whole film".
+- The Media tab lists every asset of the chapter, grouped by shot, with the newest first. Each row names its kind (Picture, Clip, Sound) and shows a picture: a clip shows its start picture. The first chapter also lists the assets with no shot, under "For the whole film".
 - "Discard" sets `discarded` on the asset with the tool `discard_asset`. A discarded asset leaves the Board and stays in Media with "Restore". "Empty discarded" removes the discarded assets of the chapter with `remove_asset`.
 - The editor builds the list from the project snapshot, so it needs no route of its own.
 
@@ -138,6 +141,7 @@ Each new field is optional, so a project from an earlier version opens with no c
 | WP98  | Notes on a range or a clip, the highlights of the lead's changes with an undo for each, and History with Look and Restore                            | WP96, WP97   |
 | WP99  | The Media tab with Discard and Restore, and draft clips                                                                                              | WP96         |
 | WP100 | The lead guidance for names, prose, the lock, and drafts, and a full film run on the sample media server                                             | WP95 to WP99 |
+| WP102 | The fixes from the dogfood of 0.4.1, and the prototype brought in line with the product                                                              | WP101        |
 | WP101 | Clip names by shot, the Reframe mark, Watch and Restore, Compare and Suggestions, notes on a clip, track roles, light and color, and the phone Board | WP100        |
 
 ### Checks of the work packages
