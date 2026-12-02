@@ -135,3 +135,47 @@ button.chapter-card {
   line-height: 1;
   margin-left: 0;
 }
+
+.chapter-media {
+  display: grid;
+  gap: 18px;
+}
+
+.media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.media-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.media-row[data-discarded="true"] {
+  opacity: 0.55;
+}
+
+.media-kind {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.media-name em {
+  color: var(--muted);
+  font-style: normal;
+}

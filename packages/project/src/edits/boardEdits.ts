@@ -124,3 +124,25 @@ export function setAssetLabel(options: {
     ),
   });
 }
+
+export function setAssetDiscarded(options: {
+  state: ProjectState;
+  edit: EditOfKind<"setAssetDiscarded">;
+}): EditResult {
+  const { state, edit } = options;
+  if (!state.assets.some((asset) => asset.id === edit.assetId)) {
+    return problem({
+      kind: "not-found",
+      message: `The project has no asset ${edit.assetId}.`,
+    });
+  }
+  return succeed({
+    ...state,
+    assets: state.assets.map((asset) => {
+      if (asset.id !== edit.assetId) return asset;
+      const kept = { ...asset };
+      delete kept.discarded;
+      return edit.discarded ? { ...kept, discarded: true } : kept;
+    }),
+  });
+}

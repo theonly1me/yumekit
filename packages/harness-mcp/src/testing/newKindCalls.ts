@@ -97,6 +97,7 @@ export const chapterCalls: ScriptedCall[] = [
     input: { asset_id: "still", label: "The lake at dawn" },
   },
   { name: "set_shot_lock", input: { shot_id: "dawn", locked: true } },
+  { name: "discard_asset", input: { asset_id: "still", discarded: false } },
   {
     name: "place_picture",
     input: {

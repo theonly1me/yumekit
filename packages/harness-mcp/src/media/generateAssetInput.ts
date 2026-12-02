@@ -117,6 +117,12 @@ export const generateAssetInput = {
     .describe(
       "The cast entry whose sheet picture this call makes. Leave out input.prompt to send the next prompt of its sheet_prompts. To correct a sheet, give the picture to correct in reference_asset_ids. A sheet picture uses the strongest picture model of the service unless the person picked one.",
     ),
+  draft: z
+    .boolean()
+    .optional()
+    .describe(
+      "Video only: true makes a draft clip, so the person judges the motion for little money. Use the cheapest video model of list_media_tools at its smallest size. Make the final of a shot from the draft that the person picked: the same start picture, prompt, and camera, at the size of the output, with replaces_asset_id in ready_take.",
+    ),
   key_picture: z
     .enum(["start", "end"])
     .optional()

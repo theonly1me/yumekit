@@ -93,4 +93,25 @@ export function registerBoardTools(context: HarnessContext): void {
         line: `The asset ${input.asset_id} is now called "${input.label}".`,
       }),
   });
+  context.tools.add({
+    name: "discard_asset",
+    description:
+      "Discard or restore one picture, clip, or sound. A discarded asset leaves the Board and stays in the Media tab of its chapter, where the person can restore it. Discard only what the person asks for.",
+    inputSchema: {
+      asset_id: idInput("The id of the asset."),
+      discarded: z.boolean().describe("true discards it. false restores it."),
+    },
+    run: ({ input }) =>
+      applyEditsResult({
+        store: context.store,
+        edits: [
+          {
+            kind: "setAssetDiscarded",
+            assetId: input.asset_id,
+            discarded: input.discarded,
+          },
+        ],
+        line: `The asset ${input.asset_id} is ${input.discarded ? "discarded" : "restored"}.`,
+      }),
+  });
 }

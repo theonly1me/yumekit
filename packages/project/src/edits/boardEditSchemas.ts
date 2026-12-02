@@ -28,6 +28,11 @@ export const boardEditSchemas = [
     label: assetSchema.shape.label.unwrap().trim().min(1),
   }),
   z.strictObject({
+    kind: z.literal("setAssetDiscarded"),
+    assetId: idSchema,
+    discarded: z.boolean(),
+  }),
+  z.strictObject({
     kind: z.literal("splitClip"),
     outputId: idSchema,
     clipId: idSchema,

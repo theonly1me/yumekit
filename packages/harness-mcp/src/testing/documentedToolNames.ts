@@ -25,6 +25,7 @@ export const documentedToolNames = [
   "set_shot_name",
   "set_shot_lock",
   "set_asset_label",
+  "discard_asset",
   "record_lesson",
   "get_shot_brief",
   "open_take",
