@@ -217,21 +217,21 @@ The [bundled server registry](../../packages/tools/src/bundledServers.ts) identi
 Gemini and Sand use `@yumekit/mp4-metadata` to read MP4 dimensions and duration. Each includes the reader in its standalone tarball.
 Fal keeps its own duration calculation, which rounds to milliseconds. See the [dependency rules](01-architecture.md#dependency-rules).
 
-## Bundled servers in milestone 1
+## Bundled servers
 
-| Folder                | Capabilities                                                                            | Cost                                 | Notes                                                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tools/sample-media`  | `image`, `speech`, `align`, `music`, `video`, `sound-effect`, `talking-clip`, `sharper` | Free, no network                     | Made for tests and for work on yumekit. See below                                                                                                                       |
-| `tools/openai-media`  | `image`, `speech`, `align`                                                              | The OpenAI API key of the user       | Reads `OPENAI_API_KEY`                                                                                                                                                  |
-| `tools/gemini-media`  | `image`, `speech`, `music`, `video`                                                     | The Gemini API key of the user       | Reads `GEMINI_API_KEY`. See documents 09 and 16. Not tested with a real key yet. Tests use recorded shapes from the documents.                                          |
-| `tools/fal-media`     | `image`, `video`, `sound-effect`, `talking-clip`, `sharper`                             | The fal API key of the user          | Reads `FAL_KEY`. Document 10 has its endpoints, and document 16 its models. Not tested with a real key yet. Tests use recorded shapes from the documents of 2026-11-22. |
-| `tools/sand-media`    | `video`                                                                                 | The Sand AI API key of the user      | Reads `SAND_API_KEY`. MAGI-2 only. Document 16 ("Details of WP87") has its calls. Not tested with a real key yet                                                        |
-| `tools/beatapi-media` | `video`                                                                                 | The BeatAPI key of the user          | Reads `BEATAPI_API_KEY`. See document 10 for its video catalog.                                                                                                         |
-| `tools/xai-media`     | `video`                                                                                 | The xAI key of the user              | Reads `XAI_API_KEY`. Grok Imagine Video 1.5 and Lite. See document 10.                                                                                                  |
-| `tools/sarvam-media`  | `speech`                                                                                | The Sarvam AI API key of the user    | Reads `SARVAM_API_KEY`. See document 10 for the Bulbul models.                                                                                                          |
-| `tools/local-voice`   | `speech`                                                                                | Free, on this computer               | One open voice model, Heart, that downloads once. Document 18 has the facts                                                                                             |
-| `tools/local-music`   | `music`                                                                                 | Free, on this computer               | Music beds made from code, with no download. It offers only the styles that the owner approved. Document 19 has the facts                                               |
-| `tools/codex-images`  | `image`                                                                                 | The ChatGPT plan of the user, no key | Runs the Codex program of the user for one turn. Counts as 0 US dollars. Tested on 2026-11-24 with Codex CLI 0.163.0. See below                                         |
+| Folder                | Capabilities                                                                            | Cost                                 | Notes                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `tools/sample-media`  | `image`, `speech`, `align`, `music`, `video`, `sound-effect`, `talking-clip`, `sharper` | Free, no network                     | Made for tests and for work on yumekit. See below                                                                         |
+| `tools/openai-media`  | `image`, `speech`, `align`                                                              | The OpenAI API key of the user       | Reads `OPENAI_API_KEY`                                                                                                    |
+| `tools/gemini-media`  | `image`, `speech`, `music`, `video`                                                     | The Gemini API key of the user       | Reads `GEMINI_API_KEY`. See documents 09 and 16.                                                                          |
+| `tools/fal-media`     | `image`, `video`, `sound-effect`, `talking-clip`, `sharper`                             | The fal API key of the user          | Reads `FAL_KEY`. Document 10 has its endpoints, and document 16 its models.                                               |
+| `tools/sand-media`    | `video`                                                                                 | The Sand AI API key of the user      | Reads `SAND_API_KEY`. MAGI-2 only. Document 16 ("Details of WP87") has its calls.                                         |
+| `tools/beatapi-media` | `video`                                                                                 | The BeatAPI key of the user          | Reads `BEATAPI_API_KEY`. See document 10 for its video catalog.                                                           |
+| `tools/xai-media`     | `video`                                                                                 | The xAI key of the user              | Reads `XAI_API_KEY`. Grok Imagine Video 1.5 and Lite. See document 10.                                                    |
+| `tools/sarvam-media`  | `speech`                                                                                | The Sarvam AI API key of the user    | Reads `SARVAM_API_KEY`. See document 10 for the Bulbul models.                                                            |
+| `tools/local-voice`   | `speech`                                                                                | Free, on this computer               | One open voice model, Heart, that downloads once. Document 18 has the facts                                               |
+| `tools/local-music`   | `music`                                                                                 | Free, on this computer               | Music beds made from code, with no download. It offers only the styles that the owner approved. Document 19 has the facts |
+| `tools/codex-images`  | `image`                                                                                 | The ChatGPT plan of the user, no key | Runs the Codex program of the user for one turn. Counts as 0 US dollars. See below                                        |
 
 ### `tools/sample-media`
 
@@ -248,7 +248,7 @@ The sample server gives the same file for the same input, with no model.
 
 ### `tools/openai-media`
 
-OpenAI retires models often. The table gives the models that the documents supported on 2026-11-20. Each model name is one constant, and an environment variable can replace it. A user lists that variable in `passEnvironment`.
+OpenAI retires models often. The table gives the default models. Each model name is one constant, and an environment variable can replace it. A user lists that variable in `passEnvironment`.
 
 | Tool              | Endpoint                                                              | Default model         | Variable                      | Note                                       |
 | ----------------- | --------------------------------------------------------------------- | --------------------- | ----------------------------- | ------------------------------------------ |
@@ -256,8 +256,7 @@ OpenAI retires models often. The table gives the models that the documents suppo
 | `generate_speech` | `/v1/audio/speech`                                                    | `gpt-4o-mini-tts`     | `YUMEKIT_OPENAI_SPEECH_MODEL` | OpenAI shuts this model down on 2027-01-06 |
 | `align_words`     | `/v1/audio/transcriptions` with word timestamps                       | `whisper-1`           | `YUMEKIT_OPENAI_ALIGN_MODEL`  | OpenAI shuts this model down on 2027-02-26 |
 
-- OpenAI names a Realtime model as the replacement for speech. It uses a different transport, so it needs its own design before 2027-01-06.
-- No newer transcription model documents word timestamps. A local align server is the planned replacement.
+- No newer transcription model documents word timestamps.
 - `generate_speech` asks for WAV output and reads the length from the file.
 - `generate_speech` returns no `words`. The agent calls `align_words` after it.
 - The server returns `cost_usd` from the response when it gives an amount in dollars. If it gives none, the server can return an estimate from its model catalog, with `cost_is_estimate: true` (document 10).
@@ -266,7 +265,7 @@ OpenAI retires models often. The table gives the models that the documents suppo
 
 ### `tools/codex-images`
 
-The server makes a picture with the Codex program of the person and their ChatGPT plan. It needs no key. Document 15 ("Details of WP67") has the facts, the sources, and the real check.
+The server makes a picture with the Codex program of the person and their ChatGPT plan. It needs no key. Document 15 ("Details of WP67") has the details.
 
 - `generate_image` runs one short `codex exec` turn in a new temporary folder, takes the PNG that Codex wrote in `$CODEX_HOME/generated_images/<thread id>/`, checks it, and writes it to `output_directory`. Then it removes that folder and the temporary folder.
 - Codex picks the exact size. `width_pixels` and `height_pixels` set only the shape: landscape, portrait, or square. A picture of another shape is a failure, and the server keeps no file.

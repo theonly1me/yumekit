@@ -226,7 +226,7 @@ The project name in a file name is in lower case. Each run of characters that ar
 
 `render_video` with `chapter_id` renders only the time of that chapter to `renders/chapters/<chapter id>-<output id>.mp4`, the cut of the chapter, and adds it to an open take of the cut of that chapter (document 21).
 
-`render_video` sends MCP progress notifications while it works. In milestone 1 it returns when the file is complete.
+`render_video` sends MCP progress notifications while it works. It returns when the file is complete.
 
 ## Server instructions
 
