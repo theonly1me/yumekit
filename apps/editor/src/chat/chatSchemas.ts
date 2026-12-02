@@ -60,6 +60,8 @@ export const chatEntrySchema = z.discriminatedUnion("kind", [
     undoSteps: z.number(),
     undone: z.boolean(),
     quiet: z.literal(true).optional(),
+    at: z.string().optional(),
+    clipIds: z.array(z.string()).optional(),
   }),
   z.object({ kind: z.literal("notice"), id: z.string(), text: z.string() }),
   z.object({

@@ -27,6 +27,7 @@ export const takeNoteInput = z
       })
       .optional(),
     seconds: z.number().min(0).optional(),
+    end_seconds: z.number().min(0).optional(),
     quote: z.string().trim().min(1).max(takeTextLimit).optional(),
     tags: z
       .array(z.string().trim().min(1).max(40))
@@ -63,6 +64,9 @@ export function takeNoteOf(input: TakeNoteInput): TakeNote {
     text: input.text,
     ...(input.pin === undefined ? {} : { pin: input.pin }),
     ...(input.seconds === undefined ? {} : { seconds: input.seconds }),
+    ...(input.end_seconds === undefined
+      ? {}
+      : { endSeconds: input.end_seconds }),
     ...(input.quote === undefined ? {} : { quote: input.quote }),
     ...(input.tags === undefined ? {} : { tags: input.tags }),
     ...(input.dropped === undefined ? {} : { dropped: input.dropped }),

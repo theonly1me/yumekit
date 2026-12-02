@@ -1,3 +1,4 @@
+import { useChangedClips } from "./changedClips.js";
 import { useRef, useState } from "react";
 import type { Asset, AudioClip } from "../engine/snapshot.js";
 import type { AudioTrack } from "../sound/soundRowFacts.js";
@@ -26,6 +27,7 @@ export function MusicLane(props: {
   edits: TimelineEdits;
   onPick: (clip: AudioClip) => void;
 }) {
+  const changed = useChangedClips();
   const { scale } = props;
   const { framesPerSecond } = scale;
   const lane = useRef<HTMLDivElement>(null);
@@ -93,6 +95,7 @@ export function MusicLane(props: {
           <div
             key={clip.id}
             className="clip music music-clip"
+            data-changed={changed.has(clip.id) ? "true" : undefined}
             style={laneStyleOf({ ...shown, lengthFrames: scale.lengthFrames })}
           >
             <button

@@ -1,6 +1,7 @@
 import type { FilmChapters } from "../chapters/filmChapters.js";
 import type { SceneClip, Timeline } from "../engine/snapshot.js";
 import { CropControls } from "./CropControls.js";
+import "./cut.css";
 import type { TimelineEdits } from "./timelineEdits.js";
 import type { ZoomFocus } from "./useTimelineZoom.js";
 

@@ -57,6 +57,11 @@ function placeLinesOf(notes: TakeNote[]): string[] {
         `Pin ${String(pinNumber)} at ${percent(note.pin.x)} from the left and ${percent(note.pin.y)} from the top: ${wordsOf(note)}`,
       ];
     }
+    if (note.seconds !== undefined && note.endSeconds !== undefined) {
+      return [
+        `From ${seconds(note.seconds)} to ${seconds(note.endSeconds)}: ${wordsOf(note)}`,
+      ];
+    }
     if (note.seconds !== undefined) {
       return [`At ${seconds(note.seconds)}: ${wordsOf(note)}`];
     }

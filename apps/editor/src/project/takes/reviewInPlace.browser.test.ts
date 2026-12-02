@@ -112,6 +112,27 @@ describe("the review of a take on the page", () => {
     await close();
   });
 
+  it("marks a range of a clip with a start and an end", async () => {
+    const { page, close } = await openProject(runningEngine().url);
+    const row = page.getByRole("article", { name: "The ferry crossing" });
+    const time = row.getByRole("slider", {
+      name: "Time in The ferry crossing",
+    });
+    await expect.poll(() => time.getAttribute("max")).toBe("2");
+
+    await time.fill("0.5");
+    await row.getByRole("button", { name: "Mark a range" }).click();
+    await time.fill("1");
+    await row
+      .getByRole("button", { name: "End the range from 0:00.5 here" })
+      .click();
+
+    await row
+      .getByRole("textbox", { name: "Words for moment 0:00.5 to 0:01.0" })
+      .waitFor();
+    await close();
+  });
+
   it("saves a note as the person types, with no button, and a reload keeps it", async () => {
     const { page, close } = await openProject(runningEngine().url);
     const row = page.getByRole("article", { name: "The lantern in fog" });

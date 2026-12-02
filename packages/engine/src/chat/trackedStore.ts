@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Outcome, ProjectStore } from "@yumekit/project";
+import type { Outcome, ProjectSnapshot, ProjectStore } from "@yumekit/project";
+import { changedClipIdsOf } from "./changedClips.js";
 import type { ChangeAuthor } from "./chatTypes.js";
 
 export interface ToolCaller {
@@ -13,6 +14,7 @@ export interface ToolCaller {
 export interface StoreCommit {
   kind: "edit" | "undo" | "redo";
   caller: ToolCaller | undefined;
+  clipIds: string[];
 }
 
 export interface TrackedStore {
@@ -32,33 +34,45 @@ export function trackStore(store: ProjectStore): TrackedStore {
   const reportIfCommitted = <Failure>(options: {
     kind: StoreCommit["kind"];
     result: Outcome<{ revision: number }, Failure>;
+    before: ProjectSnapshot;
   }) => {
     const { result } = options;
     if (!result.ok || result.value.revision <= lastRevision) return;
     lastRevision = result.value.revision;
-    listener({ kind: options.kind, caller: callers.getStore() });
+    listener({
+      kind: options.kind,
+      caller: callers.getStore(),
+      clipIds: changedClipIdsOf({
+        before: options.before,
+        after: store.read(),
+      }),
+    });
   };
   return {
     store: {
       ...store,
       applyEdits: async (edits) => {
+        const before = store.read();
         const result = await store.applyEdits(edits);
-        reportIfCommitted({ kind: "edit", result });
+        reportIfCommitted({ kind: "edit", result, before });
         return result;
       },
       applyChange: async (change) => {
+        const before = store.read();
         const result = await store.applyChange(change);
-        reportIfCommitted({ kind: "edit", result });
+        reportIfCommitted({ kind: "edit", result, before });
         return result;
       },
       undo: async () => {
+        const before = store.read();
         const result = await store.undo();
-        reportIfCommitted({ kind: "undo", result });
+        reportIfCommitted({ kind: "undo", result, before });
         return result;
       },
       redo: async () => {
+        const before = store.read();
         const result = await store.redo();
-        reportIfCommitted({ kind: "redo", result });
+        reportIfCommitted({ kind: "redo", result, before });
         return result;
       },
     },

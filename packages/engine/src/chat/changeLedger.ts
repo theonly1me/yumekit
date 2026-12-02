@@ -33,20 +33,31 @@ export function createChangeLedger(log: ChatLog): ChangeLedger {
         (entry): entry is ChangeEntry =>
           entry.kind === "change" && entry.id === changeId,
       );
+  let clipIdsNow: string[] = [];
   const addStep = (step: { changeId: string; summary?: string }) => {
     const { changeId, summary } = step;
     const change = changeOf(changeId);
     if (change === undefined) return;
+    const clipIds = [...new Set([...(change.clipIds ?? []), ...clipIdsNow])];
     log.put({
       ...change,
       ...(summary === undefined ? {} : { summary }),
+      ...(clipIds.length === 0 ? {} : { clipIds }),
       undoSteps: change.undoSteps + 1,
       undone: false,
     });
   };
   const newChange = (options: { by: ChangeAuthor; summary: string }) => {
     const id = randomUUID();
-    log.put({ kind: "change", id, undoSteps: 1, undone: false, ...options });
+    log.put({
+      kind: "change",
+      id,
+      undoSteps: 1,
+      undone: false,
+      at: new Date().toISOString(),
+      ...(clipIdsNow.length === 0 ? {} : { clipIds: clipIdsNow }),
+      ...options,
+    });
     return id;
   };
   const recordEdit = (caller: ToolCaller | undefined) => {
@@ -112,6 +123,7 @@ export function createChangeLedger(log: ChatLog): ChangeLedger {
   };
   return {
     onCommit: (commit) => {
+      clipIdsNow = commit.clipIds;
       switch (commit.kind) {
         case "edit":
           recordEdit(commit.caller);

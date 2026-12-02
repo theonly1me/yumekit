@@ -1,0 +1,74 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
+import {
+  buildCounterProject,
+  clipLengthFrames,
+} from "../testing/counterProject.js";
+import { closeBrowser, openEditor } from "../testing/editorPage.js";
+import { engineRequest } from "../testing/mediaTestTools.js";
+import { runEngine, type RunningEngine } from "../testing/runEngine.js";
+
+let engine: RunningEngine | undefined;
+
+function runningEngine(): RunningEngine {
+  if (engine === undefined) throw new Error("The engine did not start");
+  return engine;
+}
+
+const lengthsSchema = z.object({
+  timelines: z.array(
+    z.object({
+      tracks: z.array(
+        z.object({
+          clips: z.array(z.object({ durationFrames: z.number() })),
+        }),
+      ),
+    }),
+  ),
+});
+
+async function firstClipLength(): Promise<number | undefined> {
+  const { timelines } = lengthsSchema.parse(
+    await engineRequest({ engine: runningEngine(), path: "/api/project" }),
+  );
+  return timelines[0]?.tracks[0]?.clips[0]?.durationFrames;
+}
+
+beforeAll(async () => {
+  engine = await runEngine();
+  await buildCounterProject(engine);
+});
+
+afterAll(async () => {
+  await closeBrowser();
+  await engine?.remove();
+});
+
+describe("the History of the Cut", () => {
+  it("lists each change, and goes back to before one", async () => {
+    const editor = await openEditor(runningEngine().url);
+    await editor.page
+      .getByRole("switch", { name: "Detailed timeline" })
+      .check();
+    await editor.page
+      .getByRole("button", { name: "First counter", exact: true })
+      .first()
+      .click();
+    await editor.page
+      .getByRole("slider", { name: "Position in the video" })
+      .fill(String(Math.round(clipLengthFrames / 2)));
+    await editor.page
+      .getByRole("button", { name: "Split at the playhead" })
+      .click();
+    await expect.poll(firstClipLength).toBeLessThan(clipLengthFrames);
+
+    await editor.page.getByText(/^History, \d+ changes$/).click();
+    await editor.page
+      .getByRole("button", { name: "Go back to before this change" })
+      .first()
+      .click();
+
+    await expect.poll(firstClipLength).toBe(clipLengthFrames);
+    await editor.close();
+  });
+});

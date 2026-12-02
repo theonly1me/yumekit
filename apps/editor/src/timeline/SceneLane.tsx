@@ -1,3 +1,4 @@
+import { useChangedClips } from "./changedClips.js";
 import { useRef, useState } from "react";
 import type { ChapterEdits } from "../chapters/chapterEdits.js";
 import type { ChapterCard, FilmChapters } from "../chapters/filmChapters.js";
@@ -57,6 +58,7 @@ export function SceneLane(props: {
   onPick: (clip: SceneClip) => void;
   onDropItem: (drop: { assetId: string; clip: SceneClip }) => void;
 }) {
+  const changed = useChangedClips();
   const { film, scale } = props;
   const { framesPerSecond } = scale;
   const lane = useRef<HTMLDivElement>(null);
@@ -98,6 +100,7 @@ export function SceneLane(props: {
             key={clip.id}
             className="clip scene scene-clip"
             data-clip={clip.id}
+            data-changed={changed.has(clip.id) ? "true" : undefined}
             data-over={over?.clipId === clip.id ? over.kind : undefined}
             style={laneStyleOf({ ...shown, lengthFrames: scale.lengthFrames })}
             {...cardDropOf({

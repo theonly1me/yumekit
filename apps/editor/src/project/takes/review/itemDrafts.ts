@@ -93,14 +93,23 @@ export function addPin(pin: { id: string; x: number; y: number }): DraftChange {
 export function addMoment(moment: {
   id: string;
   seconds: number;
+  endSeconds?: number | undefined;
 }): DraftChange {
-  const seconds = Math.round(Math.max(0, moment.seconds) * 10) / 10;
+  const tenthOf = (value: number) => Math.round(Math.max(0, value) * 10) / 10;
+  const seconds = tenthOf(moment.seconds);
+  const end =
+    moment.endSeconds === undefined ? undefined : tenthOf(moment.endSeconds);
   return (draft) =>
     withChangeWhenOpen({
       ...draft,
       moments: [
         ...draft.moments,
-        { id: moment.id, seconds, text: "" },
+        {
+          id: moment.id,
+          seconds,
+          ...(end === undefined || end <= seconds ? {} : { endSeconds: end }),
+          text: "",
+        },
       ].toSorted((...[first, second]) => first.seconds - second.seconds),
     });
 }
