@@ -141,7 +141,6 @@ Each new field is optional, so a project from an earlier version opens with no c
 | WP98  | Notes on a range or a clip, the highlights of the lead's changes with an undo for each, and History with Look and Restore                            | WP96, WP97   |
 | WP99  | The Media tab with Discard and Restore, and draft clips                                                                                              | WP96         |
 | WP100 | The lead guidance for names, prose, the lock, and drafts, and a full film run on the sample media server                                             | WP95 to WP99 |
-| WP102 | The fixes from the dogfood of 0.4.1, and the prototype brought in line with the product                                                              | WP101        |
 | WP101 | Clip names by shot, the Reframe mark, Watch and Restore, Compare and Suggestions, notes on a clip, track roles, light and color, and the phone Board | WP100        |
 
 ### Checks of the work packages

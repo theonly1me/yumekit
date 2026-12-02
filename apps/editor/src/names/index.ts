@@ -43,10 +43,7 @@ export function sceneNameOf(options: {
 }): string {
   const { scene } = options;
   const asset = namedAssetOf(options);
-  if (
-    asset !== undefined &&
-    isMadeTitle({ title: scene.title, asset })
-  ) {
+  if (asset !== undefined && isMadeTitle({ title: scene.title, asset })) {
     if (scene.title.startsWith("Captions")) return "Captions";
     return (
       shotNameOfAsset({ asset, shots: options.shots }) ?? assetNameOf(asset)
