@@ -2,8 +2,6 @@
 
 A media tool server that makes pictures, video clips, sound effects, talking clips, and sharper copies with models that fal hosts. It uses the fal API key of the user, so each picture, each sound, each copy, and each second of video or of a talking clip costs money.
 
-Not tested with a real key yet. Tests check each request against the schemas of the fal model pages of 2026-11-22, 2026-11-23, and 2026-11-26 (video).
-
 | Tool                    | Result                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `generate_image`        | A picture from a prompt, with optional reference pictures                                               |

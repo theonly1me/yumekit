@@ -56,7 +56,13 @@ Link to a skill passage wherever a design document describes its wording.
 
 ## Use what you build
 
-Before you open a pull request, use your change in the way a user would. Follow the dogfood rules in `docs/design/07-build-plan-m1.md`: free sample media, small renders, a look at the real result, and evidence in the pull request.
+Before you open a pull request, use your change in the way a user would:
+
+- Use the free `tools/sample-media` server. A check never calls a paid API.
+- Keep renders small: scale 0.25, and 90 frames or fewer.
+- Use the public interface: the command line, an MCP client, or the editor in a browser.
+- Look at the result. Open the picture or the video. A check that only reads an exit code is not a use of the change.
+- Put 1 to 3 pictures in the pull request, each with one line that says what it shows.
 
 Keep the prototype (`apps/prototype/studio`) and the editor (`apps/editor`) the same. A pull request that changes what a person sees in the editor changes the prototype too. When the two differ, the editor is the reference.
 

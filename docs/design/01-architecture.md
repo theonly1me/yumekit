@@ -127,7 +127,7 @@ Each id is a string that the caller can supply. If the caller gives no id, the s
 | MCP server and client             | `@modelcontextprotocol/sdk`                                  | The reference SDK. Use the 1.x line, which npm marks as latest |
 | Tests                             | `vitest`. Browser tests use its browser mode with Playwright | Already in the repository                                      |
 
-The builder of each work package reads the current documents of a library before use. Versions come from the registry, never from memory.
+Read the current documents of a library before use. Versions come from the registry, never from memory.
 
 ## What the core must never depend on
 

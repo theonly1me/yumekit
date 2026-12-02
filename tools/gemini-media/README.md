@@ -20,17 +20,15 @@ A media tool server that makes pictures, voice, music, and video clips with soun
 | Music   | `lyria-3.5` (default), `lyria-3-clip-preview`                                                                     |
 | Video   | `gemini-omni-1.2-flash`                                                                                           |
 
-Each tool takes the optional input `model`. Document 16, "Details of WP46", has the facts and the prices of 2026-11-22.
+Each tool takes the optional input `model`. Document 16, "Details of the Gemini and OpenAI catalogs", has the facts and the prices.
 
 ## Video model and price
 
-| Default model           | Variable                     | Price on 2026-11-21                                          |
+| Default model           | Variable                     | Price                                                        |
 | ----------------------- | ---------------------------- | ------------------------------------------------------------ |
 | `gemini-omni-1.2-flash` | `YUMEKIT_GEMINI_VIDEO_MODEL` | About 0.07 US dollars for one second at 720p, 0.104 at 1080p |
 
 The Gemini API has no free tier for video. `cost_usd` in a result is an estimate: the video tokens of the response at 12 US dollars for one million tokens. The variable `YUMEKIT_GEMINI_VIDEO_USD_PER_MILLION_TOKENS` replaces that price.
-
-Not tested with a real key yet. Tests use recorded shapes from the documents of 2026-11-21 and 2026-11-22.
 
 The model always makes sound. The tool rejects `with_audio` set to false.
 

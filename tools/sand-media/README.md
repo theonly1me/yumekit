@@ -10,7 +10,7 @@ A media tool server that makes video clips with MAGI-2, the video model of Sand 
 
 ## Model and price
 
-| Model    | Lengths   | Size  | Sound      | Price on 2026-11-26             |
+| Model    | Lengths   | Size  | Sound      | Price                           |
 | -------- | --------- | ----- | ---------- | ------------------------------- |
 | `magi-2` | 4 to 30 s | 1080p | On, or off | 0.08 US dollars for each second |
 
@@ -18,8 +18,6 @@ A media tool server that makes video clips with MAGI-2, the video model of Sand 
 - A first frame and a last frame go to the Ark compatible API of Sand AI with the roles `first_frame` and `last_frame`, so the clip starts and ends on those pictures. The native API of Sand AI takes no first frame.
 - Reference pictures (up to 10) keep a person, a place, or a product in the clip. They cannot go with a first or a last frame.
 - `cost_usd` in a result is an estimate: 0.08 US dollars times the length of the clip.
-
-Not tested with a real key yet. Tests use recorded shapes from the Sand AI documents of 2026-11-26.
 
 ## Setup
 

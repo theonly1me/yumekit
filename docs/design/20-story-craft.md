@@ -427,7 +427,7 @@ A missing provider, a spending limit or an unavailable decision leaves visual in
 
 ## Before the money (C36)
 
-- The allowance is one retry of the two longest shots. The cost estimate is each sheet prompt of the cast of the plan and one start picture for each shot, at the strongest picture model (C27), plus each planned second and the retry at the video model that applies. A model with no known price counts at the cautious price of WP64.
+- The allowance is one retry of the two longest shots. The cost estimate is each sheet prompt of the cast of the plan and one start picture for each shot, at the strongest picture model (C27), plus each planned second and the retry at the video model that applies. A model with no known price counts at the cautious price of document 15.
 - `set_story_plan` and `review_plan` store the estimate in `storyPlan.costEstimateUsd`. `@yumekit/project/plan-budget` writes the line from the plan and the limits, so the harness and the Story view say the same words with the limits of now.
 
 ## The Codex chat model (C37)
@@ -443,7 +443,7 @@ A missing provider, a spending limit or an unavailable decision leaves visual in
 5. New fields: `storyPlan.failedPlanChecks`, `storyPlan.planNotes`, `storyPlan.costEstimateUsd`, `planNotes` of a shot and of a cast entry, and `review.briefFaults` (`castId`, `shotId`, `briefFact`, `restore`, `seen`). None of them is in the key of the plan check, so a note or an estimate does not ask for a new check. `set_story_plan` keeps the count and the notes of each shot id that stays, and `put_cast_member` keeps the notes of the entry.
 6. A brief fault counts as restored when its `restore` text is in the facts of the entry, or, for a fault with a shot, in its start picture prompt or video prompt. The test ignores case, extra spaces, and a final period. A brief fault with no shot blocks each shot whose place or cast is the entry. A picture with no shot is not blocked by it.
 7. A brief fault in the answer must copy a fact of the brief of the entry (the same test of words), name a cast entry of the plan, and name a shot of the plan when it names one. It counts as blocking and toward the 3 of its shot.
-8. The cost estimate uses the strongest picture model of the service in use (C27), or the picked one, and the video model that applies. With no service, the sample server, or Codex, the estimate is 0. A model with no price for its unit counts at the cautious price of WP64.
+8. The cost estimate uses the strongest picture model of the service in use (C27), or the picked one, and the video model that applies. With no service, the sample server, or Codex, the estimate is 0. A model with no price for its unit counts at the cautious price of document 15.
 9. The Story view reads the limits from `/api/media-servers` and writes the line with `planBudgetOf` of `@yumekit/project/plan-budget`, a new entry point that the editor may import (document 01). It shows each shot's open plan faults ("Plan check: ..."), and a plan check that is used up in plain words.
 10. The critic considers sheet restrictions when it reviews the plan.
 11. A likeness to a known work is a note of the plan check, and stays blocking in the sheet review (C29). The sheet review judges the picture, and the plan check only the words.
@@ -452,7 +452,6 @@ A missing provider, a spending limit or an unavailable decision leaves visual in
 
 22. `codex exec --help` of Codex CLI 0.163.0 gives `-m, --model <MODEL>` ("Model the agent should use") and `-c, --config <key=value>` (a value parsed as TOML). The configuration reference (https://learn.chatgpt.com/docs/config-file/config-reference, no date) gives `model_reasoning_effort`: "Reasoning effort advertised by the selected model, such as `low`, `medium`, `high`, `xhigh`, `max`, or `ultra`. Available levels depend on the model and client." So yumekit checks no list of efforts and lets Codex judge.
 23. A refused model ends the turn with `turn.failed` and the message "The '<model>' model is not supported when using Codex with a ChatGPT account." (code `model_not_found`). A refused effort ends it with "Invalid value: '<effort>'. Supported values are: 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', and 'max'." The server turns each into a failure that names the setting. The fake Codex of the tests prints both texts as the real program did.
-24. Settings has no place for options of a server that are not keys: the key guide shows only the `keys` of a description, and the Codex server has none. The two variables are in the README of the server and in document 06. A place for such options in Settings is a follow-up.
 
 ## Decisions for work at the same time
 
@@ -750,7 +749,7 @@ The principle: trust the lead, give it full information and good guidance, and c
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | C57 | `settings.json` holds the model and the effort of each role (`lead`, `critic`) for each agent program, as `models`. The adapters pass a choice to the program. No choice gives no flag. The Settings view shows the two choices of the chosen program, and the chat shows the model and the effort of each turn | The last run set the model with a variable outside yumekit. The owner wants a choice in yumekit |
 | C58 | The Codex picture tool adds nothing about what to draw. It keeps only the words that say how to use a file                                                                                                                                                                                                      | "i want lead to do so rather than us hardcoding"                                                |
-| C59 | `set_story` takes `form`, and the story keeps it. The form of the film is the form of the story, else the form of the plan                                                                                                                                                                                      | A film with no AI video has no story plan, so it had no form (WP74, item 19)                    |
+| C59 | `set_story` takes `form`, and the story keeps it. The form of the film is the form of the story, else the form of the plan                                                                                                                                                                                      | A film with no AI video has no story plan, so it had no form                                    |
 
 ## The model and the effort (C57)
 
@@ -778,7 +777,7 @@ The principle: trust the lead, give it full information and good guidance, and c
 ### The flags
 
 1. `claude --help` of Claude Code: `--model <model>` ("Use an alias for the latest model (e.g. 'fable', 'opus', or 'sonnet') or a model's full name") and `--effort <level>` ("low, medium, high, xhigh, max"). Settings suggests these three aliases and offers these five efforts.
-2. `codex exec --help` and `codex exec resume --help` of Codex CLI 0.163.0: both take `-c, --config <key=value>` and `-m, --model`. The adapter uses `-c model=` for both forms of the command. The efforts of Codex are those of its refusal text (WP70, item 23): `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Settings suggests no Codex model, because the models depend on the plan of the account (WP70, item 22).
+2. `codex exec --help` and `codex exec resume --help` of Codex CLI 0.163.0: both take `-c, --config <key=value>` and `-m, --model`. The adapter uses `-c model=` for both forms of the command. The efforts of Codex are those of its refusal text: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Settings suggests no Codex model, because the models depend on the plan of the account.
 3. Read in `cursor-agent --help` of version 2026.11.22-e9042b2: `--model <model>`, and no effort flag. A model with parameters can carry an effort in its name, for example `claude-opus-4-8[context=1m,effort=high,fast=false]`. The person can write such a name in the model field.
 
 ### The parts
@@ -810,7 +809,7 @@ The principle: trust the lead, give it full information and good guidance, and c
 - `project.json` gets `checks`: `draft` or `critic`. With no value, it is `draft`. The edit `setChecks` and the tool `set_checks` change it. The person picks it in the editor Settings, under "This video": "Fast draft" or "Careful".
 - `get_work` names the mode and what it means for the next batch.
 - In `draft`, no tool waits for the critic. The lead checks the design of each batch with `check_design`.
-- The critic tools stay. In `draft`, the lead calls them when the person asks for a second look. Each shot of the Story view has "Ask for a second look". It sends a message to the lead through the chat. While the lead works, the message steers it (WP71). The view never calls the critic: every other agent is a tool call of the lead.
+- The critic tools stay. In `draft`, the lead calls them when the person asks for a second look. Each shot of the Story view has "Ask for a second look". It sends a message to the lead through the chat. While the lead works, the message steers it. The view never calls the critic: every other agent is a tool call of the lead.
 - In `critic`, `review_start` and `review_clip` check each batch with `review_several`. They run the design check as in C54. The rest of the verdict is a note.
 
 ## One hard gate (C61)

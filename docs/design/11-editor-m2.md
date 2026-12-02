@@ -48,7 +48,7 @@ type EngineFailure =
 1. At the start, the engine creates `<project>/.yumekit/engine.json` with `{ "port": number, "token": string, "processId": number }` and mode `0600`. The create is exclusive (the `wx` flag), so two starts at the same moment give one engine. The engine removes the file when it closes.
 2. If the file exists and its engine answers `GET /api/health` with the token, `startEngine` returns `engine-already-running` with the URL.
 3. If the file exists and no engine answers, the file is stale. The engine removes it and tries the exclusive create once more. If that create also fails, the engine that holds the file wins.
-4. `yumekit mcp --project <folder>` reads the file first. If an engine runs, the command is a bridge: it serves MCP over stdio and sends each tool call to `POST /api/tools/<name>` of that engine. If no engine runs, the command works as in milestone 1.
+4. `yumekit mcp --project <folder>` reads the file first. If an engine runs, the command is a bridge: it serves MCP over stdio and sends each tool call to `POST /api/tools/<name>` of that engine. If no engine runs, the command opens the project itself.
 5. `.yumekit/` is already in the `.gitignore` of a project.
 
 ### The harness as a function
@@ -226,7 +226,7 @@ The editor is a React and TypeScript browser app built with Vite. It uses the br
 ### The scenes row and the timeline
 
 1. The scenes row shows one still for each clip of the first scene track that is not a caption track, in start order. A caption track is a scene track whose clips all show `caption-words` scenes, as in `place_narration`.
-2. Each still comes from one call of `preview_frames` for up to 8 clips, so the stills of a project cost one renderer page and no extra preview page. The frame is 75% into the clip, where kit motion has settled. The scale is the smallest of 0.25, 0.5, and 1 that gives a still 380 pixels wide or more. After each `project-changed`, the editor asks only for the stills whose key changed (document 04, "Details of WP53").
+2. Each still comes from one call of `preview_frames` for up to 8 clips, so the stills of a project cost one renderer page and no extra preview page. The frame is 75% into the clip, where kit motion has settled. The scale is the smallest of 0.25, 0.5, and 1 that gives a still 380 pixels wide or more. After each `project-changed`, the editor asks only for the stills whose key changed (document 04, "How the picture renderer works").
 3. A still is the full frame of the output, so it also shows the captions of that frame.
 4. The output switch shows the label of each output with a capital first letter. `yumekit init` sets the label to the id.
 5. A clip picked in the scenes row or the timeline stays selected while the playhead is inside it. Otherwise the selection follows the clip of the first scene track at the playhead. A pick in the scenes row also opens the Scene tab.

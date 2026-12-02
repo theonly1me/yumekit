@@ -103,8 +103,8 @@ Rules:
 7. `describe_media_server` works with no key, and makes no network request.
 8. The harness validates the result against the schema. A result that does not match is `media-tool-invalid-result`, and the server stays usable without a description.
 9. `accepts` and `tested` are optional, so an older description stays valid. Document 16 gives their meaning.
-10. `download` is optional. A model that runs on this computer and needs one download gives its size in bytes and whether its files are there. Such a server has the tool `prepare_model`. Document 18, "Details of WP55", gives the rules.
-11. `choice_details` is optional. It gives a name and one plain line for the person for each choice, and `approved: false` for a choice that waits for the approval of the owner. Document 19 ("Details of WP59") gives the rules.
+10. `download` is optional. A model that runs on this computer and needs one download gives its size in bytes and whether its files are there. Such a server has the tool `prepare_model`. Document 18, "Details of voices, the download, and step reasons", gives the rules.
+11. `choice_details` is optional. It gives a name and one plain line for the person for each choice, and `approved: false` for a choice that waits for the approval of the owner. Document 19 ("Details of local music") gives the rules.
 
 A model catalog is a constant in the server package. The price rule of document 06 changes: a server can return `cost_usd` as an estimate from its catalog when the response of the provider gives no amount. The result then has `cost_is_estimate: true`.
 
@@ -118,7 +118,7 @@ From the OpenAI pricing page and the speech guide:
 | `gpt-4o-mini-tts`     | `voice`, one of the 13 built-in voices, `marin` by default | None. The page gives token prices only |
 | `whisper-1`           | None                                                       | 0.006 US dollars for each minute       |
 
-- Document 16 ("Details of WP46") adds more picture and voice models to this catalog, and the catalog of `tools/gemini-media`.
+- Document 16 ("Details of the Gemini and OpenAI catalogs") adds more picture and voice models to this catalog, and the catalog of `tools/gemini-media`.
 - A price in tokens does not fit `MediaModelPrice`, so the image and speech models have an empty `prices` list.
 - `align_words` returns `cost_usd` from the `duration` of the response and the catalog price, with `cost_is_estimate: true`.
 - When a `YUMEKIT_OPENAI_*_MODEL` variable names a model, that model is the default of its capability. A model that is not in the catalog gets an entry with no settings and no prices.
@@ -249,7 +249,7 @@ The hosted video servers use a key from the media key store.
 | --------------------- | ------ | ----------------- | ---------------------------------------------------------------------------------------- |
 | `tools/gemini-media`  | Hosted | `GEMINI_API_KEY`  | `gemini-omni-1.2-flash`                                                                  |
 | `tools/fal-media`     | Hosted | `FAL_KEY`         | 21 video, 8 picture, 4 sound effect, 10 talking clip, and 9 sharper models (document 16) |
-| `tools/sand-media`    | Hosted | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of WP87")                                     |
+| `tools/sand-media`    | Hosted | `SAND_API_KEY`    | `magi-2` of Sand AI (document 16, "Details of the fal video update and MAGI-2")          |
 | `tools/beatapi-media` | Hosted | `BEATAPI_API_KEY` | 21 models from the public BeatAPI Video API                                              |
 | `tools/xai-media`     | Hosted | `XAI_API_KEY`     | `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`                               |
 
