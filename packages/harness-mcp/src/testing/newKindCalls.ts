@@ -62,6 +62,26 @@ export const askPersonCalls: ScriptedCall[] = [
 
 export const chapterCalls: ScriptedCall[] = [
   {
+    name: "add_clip",
+    input: {
+      output_id: "wide",
+      track_id: "main",
+      clip_id: "split-me",
+      scene_id: "intro",
+      start_frame: 3000,
+      duration_frames: 20,
+    },
+  },
+  {
+    name: "split_clip",
+    input: {
+      output_id: "wide",
+      clip_id: "split-me",
+      at_frame: 3010,
+      new_clip_id: "split-end",
+    },
+  },
+  {
     name: "set_chapters",
     input: {
       chapters: [{ chapter_id: "lake", title: "The lake", shot_ids: ["dawn"] }],

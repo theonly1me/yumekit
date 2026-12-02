@@ -43,6 +43,7 @@ export const documentedToolNames = [
   "set_timeline",
   "add_clip",
   "update_clip",
+  "split_clip",
   "remove_clip",
   "copy_timeline",
   "place_narration",

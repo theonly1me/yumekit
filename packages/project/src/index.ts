@@ -148,6 +148,7 @@ export type {
   AudioClip,
   MadeBy,
   SceneClip,
+  ClipCrop,
   SceneTransition,
   Timeline,
   Track,

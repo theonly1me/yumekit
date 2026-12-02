@@ -9,18 +9,27 @@ function changedSceneClip(options: {
   clip: SceneClip;
   changes: Omit<ClipChanges, "assetStartFrame" | "gainDecibels" | "assetId">;
 }): SceneClip {
-  const { transition, ...timing } = options.changes;
-  const { transition: current, ...clip } = { ...options.clip, ...timing };
+  const { transition, crop, ...timing } = options.changes;
+  const {
+    transition: current,
+    crop: currentCrop,
+    ...clip
+  } = { ...options.clip, ...timing };
   const kept =
     transition === undefined
       ? current
       : transition.kind === "cut"
         ? undefined
         : transition;
-  return kept === undefined ? clip : { ...clip, transition: kept };
+  const keptCrop = crop === undefined ? currentCrop : (crop ?? undefined);
+  return {
+    ...clip,
+    ...(kept === undefined ? {} : { transition: kept }),
+    ...(keptCrop === undefined ? {} : { crop: keptCrop }),
+  };
 }
 
-type TrackChange =
+export type TrackChange =
   { ok: true; track: Track } | { ok: false; failure: EditProblem };
 
 function changeClipOnTrack(options: {
@@ -54,16 +63,17 @@ function changeClipOnTrack(options: {
       },
     };
   }
-  const { sceneStartFrame, sceneId, transition, ...audioChanges } =
+  const { sceneStartFrame, sceneId, transition, crop, ...audioChanges } =
     options.changes;
   if (
     sceneStartFrame !== undefined ||
     sceneId !== undefined ||
-    transition !== undefined
+    transition !== undefined ||
+    crop !== undefined
   ) {
     return problem({
       kind: "invalid-value",
-      message: `The audio clip "${clipId}" has no sceneStartFrame, no sceneId, and no transition.`,
+      message: `The audio clip "${clipId}" has no sceneStartFrame, no sceneId, no transition, and no crop.`,
     });
   }
   return {
@@ -94,7 +104,7 @@ function addClipToTrack(options: {
   });
 }
 
-function changeTrack(options: {
+export function changeTrack(options: {
   state: ProjectState;
   outputId: string;
   findTrack: (track: Track) => boolean;
@@ -120,7 +130,7 @@ function changeTrack(options: {
   return succeed(withTimeline({ state, timeline: { ...timeline, tracks } }));
 }
 
-function hasClip(clipId: string): (track: Track) => boolean {
+export function hasClip(clipId: string): (track: Track) => boolean {
   return (track) => track.clips.some((clip) => clip.id === clipId);
 }
 

@@ -5,6 +5,7 @@ import type { HarnessContext } from "../context.js";
 import { durationInput, frameInput, idInput } from "../inputs.js";
 import { failureResult } from "../results.js";
 import { registerUpdateClip } from "./registerUpdateClip.js";
+import { registerSplitClip } from "./registerSplitClip.js";
 import { wireTransition } from "../transitions/wireTransition.js";
 import { audioClipOf, sceneClipOf } from "./wireTimeline.js";
 
@@ -102,4 +103,5 @@ function addClip(options: {
 export function registerClipTools(context: HarnessContext): void {
   registerAddClip(context);
   registerUpdateClip(context);
+  registerSplitClip(context);
 }

@@ -16,6 +16,7 @@ import { boardEditSchemas } from "./boardEditSchemas.js";
 import { takeEditSchemas } from "./takeEdits.js";
 import {
   audioClipSchema,
+  clipCropSchema,
   sceneClipSchema,
   sceneTransitionSchema,
   timelineSchema,
@@ -42,6 +43,7 @@ export const clipChangesSchema = z.strictObject({
   transition: z
     .union([sceneTransitionSchema, z.strictObject({ kind: z.literal("cut") })])
     .exactOptional(),
+  crop: clipCropSchema.nullable().exactOptional(),
 });
 
 export const editSchema = z.discriminatedUnion("kind", [

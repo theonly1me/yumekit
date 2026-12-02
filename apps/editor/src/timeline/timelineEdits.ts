@@ -1,6 +1,7 @@
 import type { AudioClip, SceneClip } from "../engine/snapshot.js";
 import type { ChangeArea, DirectChanges } from "../scenes/useDirectChanges.js";
 import type { FilmChapters } from "../chapters/filmChapters.js";
+import type { Crop } from "./CropControls.js";
 import {
   chapterRefusalOf,
   placeCallOf,
@@ -22,6 +23,8 @@ export interface TimelineEdits {
     clip: SceneClip | undefined;
     area: ChangeArea;
   }) => void;
+  splitClip: (split: { clipId: string; atFrame: number }) => Promise<boolean>;
+  cropClip: (change: { clipId: string; crop: Crop | null }) => Promise<boolean>;
 }
 
 export const pickSceneFirstMessage =
@@ -55,6 +58,34 @@ export function timelineEditsOf(options: {
           clip_id: clip.id,
           start_frame: startFrame,
           duration_frames: durationFrames,
+        },
+      }),
+    splitClip: ({ clipId, atFrame }) =>
+      run({
+        area: "timeline",
+        name: "split_clip",
+        input: {
+          output_id: outputId,
+          clip_id: clipId,
+          at_frame: atFrame,
+          new_clip_id: `${clipId.slice(0, 50)}-${String(atFrame)}`,
+        },
+      }),
+    cropClip: ({ clipId, crop }) =>
+      run({
+        area: "timeline",
+        name: "update_clip",
+        input: {
+          output_id: outputId,
+          clip_id: clipId,
+          crop:
+            crop === null
+              ? null
+              : {
+                  center_x: crop.centerX,
+                  center_y: crop.centerY,
+                  zoom: crop.zoom,
+                },
         },
       }),
     placeItem: ({ item, clip, area }) => {

@@ -13,6 +13,12 @@ export const sceneTransitionSchema = z.strictObject({
   madeBy: madeBySchema.exactOptional(),
 });
 
+export const clipCropSchema = z.strictObject({
+  centerX: z.number().min(0).max(1),
+  centerY: z.number().min(0).max(1),
+  zoom: z.number().min(1).max(4),
+});
+
 export const sceneClipSchema = z.strictObject({
   id: idSchema,
   sceneId: idSchema,
@@ -20,6 +26,7 @@ export const sceneClipSchema = z.strictObject({
   durationFrames: durationFramesSchema,
   sceneStartFrame: frameCountSchema,
   transition: sceneTransitionSchema.exactOptional(),
+  crop: clipCropSchema.exactOptional(),
   madeBy: madeBySchema.exactOptional(),
 });
 
@@ -59,6 +66,7 @@ export type MadeBy = z.infer<typeof madeBySchema>;
 export type SceneTransition = z.infer<typeof sceneTransitionSchema>;
 export type TransitionKind = SceneTransition["kind"];
 export type SceneClip = z.infer<typeof sceneClipSchema>;
+export type ClipCrop = z.infer<typeof clipCropSchema>;
 export type AudioClip = z.infer<typeof audioClipSchema>;
 export type Track = z.infer<typeof trackSchema>;
 export type Timeline = z.infer<typeof timelineSchema>;

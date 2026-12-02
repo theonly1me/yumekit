@@ -29,6 +29,17 @@ const updateClipInput = {
     .optional()
     .describe("Audio clip only: the new volume change in decibels."),
   transition: wireTransition.optional(),
+  crop: z
+    .object({
+      center_x: z.number().min(0).max(1),
+      center_y: z.number().min(0).max(1),
+      zoom: z.number().min(1).max(4),
+    })
+    .nullable()
+    .optional()
+    .describe(
+      "Scene clip only: show a part of the picture in this output. center_x and center_y are the center of the part, from 0 to 1 across the picture. zoom is 1 to 4. null removes the crop. Other outputs keep their own clips.",
+    ),
 };
 
 type UpdateClipInput = z.infer<z.ZodObject<typeof updateClipInput>>;
@@ -56,6 +67,18 @@ function changesOf(options: {
     ...(input.gain_decibels === undefined
       ? {}
       : { gainDecibels: input.gain_decibels }),
+    ...(input.crop === undefined
+      ? {}
+      : {
+          crop:
+            input.crop === null
+              ? null
+              : {
+                  centerX: input.crop.center_x,
+                  centerY: input.crop.center_y,
+                  zoom: input.crop.zoom,
+                },
+        }),
     ...(input.transition === undefined
       ? {}
       : {
@@ -71,7 +94,7 @@ export function registerUpdateClip(context: HarnessContext): void {
   context.tools.add({
     name: "update_clip",
     description:
-      "Change the timing, the gain, or the target of one clip. Give only the fields to change. scene_id shows another scene in the same place, for example a tall version of a scene in the tall output. asset_id plays another audio asset. transition with kind cut removes the transition of a scene clip.",
+      "Change the timing, the gain, the crop, or the target of one clip. Give only the fields to change. scene_id shows another scene in the same place, for example a tall version of a scene in the tall output. asset_id plays another audio asset. transition with kind cut removes the transition of a scene clip.",
     inputSchema: updateClipInput,
     run: ({ input }) =>
       applyEditsResult({
