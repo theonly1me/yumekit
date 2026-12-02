@@ -59,7 +59,6 @@
   animation: travel 1.6s ease-in-out infinite alternate;
 }
 
-.chapter-menu select,
 .earlier select {
   font: inherit;
   font-size: var(--step--1);
@@ -70,7 +69,6 @@
   padding: 6px 12px;
 }
 
-.chapter-menu select option,
 .earlier select option {
   background: var(--raised);
   color: var(--text);

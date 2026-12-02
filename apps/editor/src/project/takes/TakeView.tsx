@@ -11,7 +11,8 @@ import { picksOf } from "./review/picks.js";
 import { sentDraftOf } from "./review/sentDraft.js";
 import type { TakeReview } from "./review/useTakeReview.js";
 import { reviewItemIdsOf, shownItemsOf } from "./shownItems.js";
-import { TakeRows } from "./TakeRows.js";
+import { ShotRows } from "../../board/ShotRows.js";
+import { shotsOfChapter } from "../../board/shotFacts.js";
 import { TakeSlate, type SlateProgress } from "./TakeSlate.js";
 import type { Chapter, Take } from "./takeTypes.js";
 import "./media/media.css";
@@ -88,16 +89,24 @@ export function TakeView(props: {
               </button>
             </p>
           ) : (
-            <TakeRows
-              client={props.client}
-              snapshot={snapshot}
-              takeId={take.id}
+            <ShotRows
+              context={{
+                client: props.client,
+                snapshot,
+                takeId: take.id,
+                review,
+                canMark,
+                draftOf,
+                picks,
+                onOpen: setView,
+              }}
+              shots={shotsOfChapter({
+                snapshot,
+                chapter: props.chapters.find(
+                  (chapter) => chapter.id === take.chapterId,
+                ),
+              })}
               items={filter.shown}
-              review={review}
-              canMark={canMark}
-              draftOf={draftOf}
-              picks={picks}
-              onOpen={setView}
             />
           )}
         </>

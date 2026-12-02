@@ -1,14 +1,12 @@
-import type { TakeStep } from "../takes/takeTypes.js";
-import type { RailStep } from "./railSteps.js";
+import { InlineText } from "../../board/InlineText.js";
 import "./projectBar.css";
 
 export function ProjectBar(props: {
   projectName: string;
-  steps: RailStep[];
-  shownStep: TakeStep | undefined;
   exportLabel: string;
-  onStep: (step: TakeStep) => void;
-  onEditByHand: () => void;
+  onRename: (name: string) => void;
+  onBoard: () => void;
+  onCut: () => void;
   onExport: () => void;
   onSettings: () => void;
 }) {
@@ -16,30 +14,25 @@ export function ProjectBar(props: {
     <header className="project-bar">
       <div className="identity">
         <p className="wordmark">yumekit</p>
-        <p className="project-name">{props.projectName}</p>
+        <InlineText
+          as="p"
+          className="project-name"
+          text={props.projectName}
+          label="Name of the film"
+          onSave={(name) => {
+            props.onRename(name.slice(0, 40));
+          }}
+        />
       </div>
-      <ol className="step-rail" aria-label="Steps of this chapter">
-        {props.steps.map((step) => (
-          <li key={step.step}>
-            <button
-              type="button"
-              className="rail-step"
-              data-status={step.status}
-              aria-current={props.shownStep === step.step ? "step" : undefined}
-              disabled={step.status === "next"}
-              onClick={() => {
-                props.onStep(step.step);
-              }}
-            >
-              {step.label}
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div className="bar-actions">
-        <button type="button" onClick={props.onEditByHand}>
-          Edit by hand
+      <nav className="place-tabs" aria-label="Places">
+        <button type="button" aria-current="page" onClick={props.onBoard}>
+          Board
         </button>
+        <button type="button" onClick={props.onCut}>
+          Cut
+        </button>
+      </nav>
+      <div className="bar-actions">
         <button type="button" onClick={props.onExport}>
           {props.exportLabel}
         </button>

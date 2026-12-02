@@ -1,0 +1,137 @@
+.inline-text {
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+}
+
+.inline-text[role="textbox"]:hover {
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.inline-text[role="textbox"]:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.board-head {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chapter-title {
+  font-size: var(--step-2);
+  font-weight: 500;
+}
+
+.chapter-prose {
+  max-width: 68ch;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.board-overview {
+  display: grid;
+  gap: 16px;
+}
+
+.chapter-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.chapter-card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.chapter-number {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.chapter-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.shot-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--raised);
+  object-fit: cover;
+}
+
+.shot-versions {
+  display: grid;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.shot-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.shot-head h3 {
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.shot-number {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.shot-locked {
+  color: var(--accent);
+  font-size: var(--step--1);
+}
+
+.shot-purpose {
+  grid-column: 2 / -1;
+}
+
+.version-group {
+  display: grid;
+  gap: 10px;
+}
+
+.version-group h4 {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.work .take-slate-head {
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.work .slate strong {
+  font-size: var(--step-2);
+  letter-spacing: 0;
+  line-height: 1;
+  margin-left: 0;
+}

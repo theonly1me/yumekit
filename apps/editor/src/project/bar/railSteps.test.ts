@@ -7,7 +7,7 @@ function statusesOf(options: Parameters<typeof railStepsOf>[0]) {
 }
 
 describe("the step rail", () => {
-  it("shows Story and Cut for a film with no AI video", () => {
+  it("shows Story and Film for a film with no AI video", () => {
     expect(
       statusesOf({
         takes: [],
@@ -15,7 +15,7 @@ describe("the step rail", () => {
         hasAiVideo: false,
         isStoryApproved: false,
       }),
-    ).toEqual(["Story now", "Cut next"]);
+    ).toEqual(["Story now", "Film next"]);
   });
 
   it("moves on after a take that the person sent with no notes", () => {
@@ -32,7 +32,7 @@ describe("the step rail", () => {
         hasAiVideo: true,
         isStoryApproved: true,
       }),
-    ).toEqual(["Story done", "Pictures done", "Clips now", "Cut next"]);
+    ).toEqual(["Story done", "Pictures done", "Clips now", "Film next"]);
   });
 
   it("stays on a step while its newest take has notes", () => {
@@ -49,6 +49,6 @@ describe("the step rail", () => {
         hasAiVideo: true,
         isStoryApproved: true,
       }),
-    ).toEqual(["Story done", "Pictures now", "Clips next", "Cut next"]);
+    ).toEqual(["Story done", "Pictures now", "Clips next", "Film next"]);
   });
 });

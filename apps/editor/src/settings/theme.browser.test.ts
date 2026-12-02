@@ -39,7 +39,7 @@ describe("dark or light in Settings", () => {
     await pickTheme({ page, name: "Light" });
     const picked = await themeOf(page);
     await page.reload();
-    await page.getByRole("button", { name: "Edit by hand" }).click();
+    await page.getByRole("button", { name: "Cut", exact: true }).click();
     await page.getByRole("button", { name: "Use the dark theme" }).waitFor();
     const inTheEditor = await themeOf(page);
 

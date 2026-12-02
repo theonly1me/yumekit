@@ -1,0 +1,51 @@
+import { BoardHead } from "../../board/BoardHead.js";
+import type { EngineClient } from "../../engine/engineClient.js";
+import type { Snapshot } from "../../engine/snapshot.js";
+import { railStepsOf } from "../bar/railSteps.js";
+import { shownStepOf, viewOfStep } from "../bar/stepViews.js";
+import { takeOfState } from "../foot/moneyAction.js";
+import { TakeMenu } from "../takes/TakeMenu.js";
+import type { ProjectWork } from "./useProjectWork.js";
+
+export function WorkHead(props: {
+  client: EngineClient;
+  snapshot: Snapshot;
+  work: ProjectWork;
+  isOverview: boolean;
+  onOverview: (isOverview: boolean) => void;
+}) {
+  const { work } = props;
+  const { facts } = work;
+  if (props.isOverview) return <div className="work-head" />;
+  return (
+    <div className="work-head">
+      <BoardHead
+        client={props.client}
+        work={work}
+        hasPlanChapters={props.snapshot.bible.storyPlan?.chapters !== undefined}
+        steps={railStepsOf({ ...facts, takes: facts.takes })}
+        shownStep={shownStepOf(work.state)}
+        onStep={(step) => {
+          work.show({ choice: viewOfStep({ facts, step }) });
+        }}
+        onBoard={() => {
+          props.onOverview(true);
+        }}
+      />
+      <TakeMenu
+        takes={facts.takes}
+        chapters={facts.chapters}
+        selected={takeOfState(work.state)?.id}
+        onPick={(take) => {
+          props.onOverview(false);
+          work.show({
+            choice: { kind: "take", takeId: take.id },
+            ...(take.chapterId === undefined
+              ? {}
+              : { chapterId: take.chapterId }),
+          });
+        }}
+      />
+    </div>
+  );
+}

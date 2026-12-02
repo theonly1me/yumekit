@@ -13,7 +13,7 @@ const labels: Record<TakeStep, string> = {
   story: "Story",
   pictures: "Pictures",
   clips: "Clips",
-  cut: "Cut",
+  cut: "Film",
 };
 
 export function stepsOfFilm(hasAiVideo: boolean): TakeStep[] {

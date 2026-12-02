@@ -58,7 +58,7 @@ describe("the work area of the project screen", () => {
     const work = page.getByRole("main");
 
     await expect.poll(() => work.innerText()).toContain("Nothing made yet");
-    await page.getByRole("button", { name: "Edit by hand" }).click();
+    await page.getByRole("button", { name: "Cut", exact: true }).click();
     await page.getByRole("button", { name: "Back to the project" }).click();
     await expect.poll(() => work.innerText()).toContain("Nothing made yet");
   });
