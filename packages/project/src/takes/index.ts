@@ -24,7 +24,12 @@ export {
   type ItemDraft,
   type TakeDraft,
 } from "../format/takeDrafts.js";
-export { chapterSchema, type Chapter } from "../format/storyPlan.js";
+export {
+  chapterSchema,
+  shotColors,
+  shotLights,
+  type Chapter,
+} from "../format/storyPlan.js";
 export {
   chapterIdOfShot,
   chaptersOf,

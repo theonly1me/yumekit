@@ -90,6 +90,46 @@ export function renameShot(options: {
   });
 }
 
+function withChoice<Value extends string>(options: {
+  current: Value | undefined;
+  wanted: Value | null | undefined;
+}): { value?: Value } {
+  const value = options.wanted === undefined ? options.current : options.wanted;
+  return value === null || value === undefined ? {} : { value };
+}
+
+export function setShotLook(options: {
+  state: ProjectState;
+  edit: EditOfKind<"setShotLook">;
+}): EditResult {
+  const { state, edit } = options;
+  return changedShot({
+    state,
+    shotId: edit.shotId,
+    change: (shot) => {
+      const camera = { ...shot.camera };
+      delete camera.light;
+      delete camera.color;
+      const light = withChoice({
+        current: shot.camera.light,
+        wanted: edit.light,
+      });
+      const color = withChoice({
+        current: shot.camera.color,
+        wanted: edit.color,
+      });
+      return {
+        ...shot,
+        camera: {
+          ...camera,
+          ...(light.value === undefined ? {} : { light: light.value }),
+          ...(color.value === undefined ? {} : { color: color.value }),
+        },
+      };
+    },
+  });
+}
+
 export function setShotLock(options: {
   state: ProjectState;
   edit: EditOfKind<"setShotLock">;

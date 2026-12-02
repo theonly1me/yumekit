@@ -1,0 +1,12 @@
+.shot-look {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.shot-look-choice {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--step--2);
+}

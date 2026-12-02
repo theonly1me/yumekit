@@ -23,6 +23,7 @@ export const documentedToolNames = [
   "set_chapters",
   "set_chapter_text",
   "set_shot_name",
+  "set_shot_look",
   "set_shot_lock",
   "set_asset_label",
   "discard_asset",

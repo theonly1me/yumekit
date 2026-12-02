@@ -81,6 +81,8 @@ function shotOf(options: {
 }): Shot {
   const { input, earlier } = options;
   const name = input.name ?? earlier?.name;
+  const light = input.camera_light ?? earlier?.camera.light;
+  const color = input.camera_color ?? earlier?.camera.color;
   return {
     id: input.shot_id,
     ...(name === undefined ? {} : { name }),
@@ -94,6 +96,8 @@ function shotOf(options: {
       angle: input.camera_angle,
       lens: input.camera_lens,
       ...(input.camera_move === undefined ? {} : { move: input.camera_move }),
+      ...(light === undefined ? {} : { light }),
+      ...(color === undefined ? {} : { color }),
     },
     seconds: input.seconds,
     startState: input.start_state.map(entryOf),

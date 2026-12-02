@@ -5,7 +5,9 @@ import {
   musicIntensityRange,
   screenSides,
   shotAngles,
+  shotColors,
   shotLenses,
+  shotLights,
   shotSecondsRange,
   shotSizes,
 } from "@yumekit/project";
@@ -97,6 +99,16 @@ export const shotInput = z.strictObject({
     .enum(cameraMoveIds)
     .optional()
     .describe("The camera move of the clip."),
+  camera_light: z
+    .enum(shotLights)
+    .optional()
+    .describe(
+      "The time of day or the light source. Left out, the shot keeps its light.",
+    ),
+  camera_color: z
+    .enum(shotColors)
+    .optional()
+    .describe("The film look. Left out, the shot keeps its color."),
   seconds: z
     .number()
     .min(shotSecondsRange.minimum)

@@ -23,6 +23,7 @@ import { registerPlatformTools } from "../story/registerPlatformTools.js";
 import { registerPutScene } from "../story/registerPutScene.js";
 import { registerSetProjectName } from "../story/registerSetProjectName.js";
 import { registerBoardTools } from "../story/registerBoardTools.js";
+import { registerShotLook } from "../story/registerShotLook.js";
 import { registerSetVideoStyle } from "../story/registerSetVideoStyle.js";
 import { registerSetChecks } from "../story/registerSetChecks.js";
 import { registerSetLook } from "../story/registerSetLook.js";
@@ -103,6 +104,7 @@ export function harnessToolsOf(
   registerStoryTools(context);
   registerSetProjectName(context);
   registerBoardTools(context);
+  registerShotLook(context);
   registerCastTools(context);
   registerGetStoryGuide(context);
   registerSetStory(context);

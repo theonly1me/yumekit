@@ -23,6 +23,24 @@ export const shotAngles = [
 
 export const shotLenses = ["wide", "normal", "long"] as const;
 
+export const shotLights = [
+  "dawn",
+  "day",
+  "golden-hour",
+  "blue-hour",
+  "night",
+  "overcast",
+  "lamp-light",
+] as const;
+
+export const shotColors = [
+  "natural",
+  "warm-film",
+  "cold-steel",
+  "faded-print",
+  "black-and-white",
+] as const;
+
 export const filmForms = [
   "trailer",
   "short",
@@ -59,6 +77,8 @@ export const shotSchema = z.strictObject({
     angle: z.enum(shotAngles),
     lens: z.enum(shotLenses).exactOptional(),
     move: idSchema.exactOptional(),
+    light: z.enum(shotLights).exactOptional(),
+    color: z.enum(shotColors).exactOptional(),
   }),
   seconds: z
     .number()
