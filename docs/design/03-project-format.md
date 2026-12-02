@@ -371,6 +371,17 @@ WP80 adds these edits (document 21):
 | `readyTake`               | Stores the items with the notes of the lead, the cost, and the estimate, and makes it ready |
 | `sendTake`                | Stores the notes of the person, approves each item with no note, and makes the take sent    |
 
+The Board and the Cut add these edits ([document 22](22-board-and-cut.md#format-changes)):
+
+| Kind                | Effect                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `setChapterText`    | Replaces the paragraphs of one chapter. An empty list removes them                                         |
+| `renameShot`        | Sets the name of one shot                                                                                  |
+| `setShotLock`       | Locks or unlocks one shot. The store refuses an AI change to a locked shot with `shot-is-locked`           |
+| `setAssetLabel`     | Sets the name of one asset                                                                                 |
+| `setAssetDiscarded` | Marks one asset as discarded, or restores it                                                               |
+| `splitClip`         | Cuts one clip in two at a frame. The second clip starts later inside its scene or asset by the same frames |
+
 The store computes `contentHash` as `sha256:` plus the hex digest, and checks that the file exists, when it applies `addAsset`. It sets `hasWords` from the word timings.
 
 The props of a scene can hold an asset id that the store cannot see. Rule 7 does not protect that reference, so a scene must draw correctly when `findAsset` returns nothing. It does not check that scene code compiles. The harness does that before it sends a `putScene` edit (document 05).
