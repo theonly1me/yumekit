@@ -83,6 +83,8 @@ const assetSchema = z.object({
   hasWords: z.boolean(),
   contentHash: z.string().optional(),
   label: z.string().optional(),
+  draft: z.boolean().optional(),
+  discarded: z.boolean().optional(),
   widthPixels: z.number().optional(),
   heightPixels: z.number().optional(),
   durationFrames: z.number().optional(),

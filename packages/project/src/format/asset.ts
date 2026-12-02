@@ -55,6 +55,8 @@ export const assetSchema = z.strictObject({
   hasAudio: z.boolean().exactOptional(),
   hasWords: z.boolean(),
   label: z.string().max(200).exactOptional(),
+  draft: z.literal(true).exactOptional(),
+  discarded: z.literal(true).exactOptional(),
   marks: assetMarksSchema.exactOptional(),
   source: assetSourceSchema,
 });

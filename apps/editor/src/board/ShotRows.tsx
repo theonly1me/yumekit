@@ -11,9 +11,21 @@ import { groupedByShot, type NumberedShot } from "./shotFacts.js";
 import "./board.css";
 
 const versionGroups = [
-  { kind: "video", name: "Clips" },
-  { kind: "image", name: "Pictures" },
-] as const;
+  {
+    name: "Finals",
+    has: (shown: ShownItem) =>
+      shown.asset?.kind === "video" && shown.asset.draft !== true,
+  },
+  {
+    name: "Draft clips",
+    has: (shown: ShownItem) =>
+      shown.asset?.kind === "video" && shown.asset.draft === true,
+  },
+  {
+    name: "Pictures",
+    has: (shown: ShownItem) => (shown.asset?.kind ?? "image") === "image",
+  },
+];
 
 export function ShotRows(props: {
   context: RowContext;
@@ -27,7 +39,7 @@ export function ShotRows(props: {
   });
   const { groups, rest } = groupedByShot({
     shots: props.shots,
-    items: props.items,
+    items: props.items.filter((shown) => shown.asset?.discarded !== true),
   });
   return (
     <>
@@ -44,12 +56,10 @@ export function ShotRows(props: {
         >
           <ShotHead shot={shot} call={call} />
           {versionGroups.map((group) => {
-            const shown = items.filter(
-              (item) => (item.asset?.kind ?? "image") === group.kind,
-            );
+            const shown = items.filter(group.has);
             if (shown.length === 0) return undefined;
             return (
-              <div key={group.kind} className="version-group">
+              <div key={group.name} className="version-group">
                 <h4>
                   {group.name}, {shown.length}{" "}
                   {shown.length === 1 ? "version" : "versions"}

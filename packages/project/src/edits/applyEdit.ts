@@ -5,6 +5,7 @@ import { addAsset, removeAsset, setAssetWords } from "./assets.js";
 import { addClip, removeClip, updateClip } from "./clips.js";
 import {
   renameShot,
+  setAssetDiscarded,
   setAssetLabel,
   setChapterText,
   setShotLock,
@@ -104,6 +105,8 @@ export async function applyEdit(options: {
       return setShotLock({ state, edit });
     case "setAssetLabel":
       return setAssetLabel({ state, edit });
+    case "setAssetDiscarded":
+      return setAssetDiscarded({ state, edit });
     case "splitClip":
       return splitClip({ state, edit });
   }

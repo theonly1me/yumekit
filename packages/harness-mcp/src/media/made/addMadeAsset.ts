@@ -76,6 +76,9 @@ export async function addMadeAsset(options: {
     file: projectFileOf({ projectFolder, path: length.value.path }),
     ...media.value,
     ...(durationFrames === undefined ? {} : { durationFrames }),
+    ...(request.draft === true && file.kind === "video"
+      ? { draft: true as const }
+      : {}),
     source: {
       kind: "tool" as const,
       server,

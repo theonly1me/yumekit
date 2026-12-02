@@ -146,4 +146,23 @@ describe("the Board", () => {
     ).toBe("Into the fog");
     await close();
   });
+
+  it("lists the media of a chapter, and discards and restores a picture", async () => {
+    const { page, close } = await openProject(runningEngine().url);
+
+    await page.getByRole("button", { name: "Media", exact: true }).click();
+    const media = page.getByRole("region", { name: "Media of the chapter" });
+    const row = media
+      .getByRole("listitem")
+      .filter({ hasText: "Shot a" })
+      .first();
+    await row.getByRole("button", { name: "Discard" }).click();
+    await row.getByRole("button", { name: "Restore" }).waitFor();
+    expect(
+      await page.getByRole("button", { name: "Empty discarded" }).isEnabled(),
+    ).toBe(true);
+    await row.getByRole("button", { name: "Restore" }).click();
+    await row.getByRole("button", { name: "Discard" }).waitFor();
+    await close();
+  });
 });

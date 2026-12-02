@@ -4,6 +4,7 @@ import type { RailStep } from "../project/bar/railSteps.js";
 import type { TakeStep } from "../project/takes/takeTypes.js";
 import type { ProjectWork } from "../project/work/useProjectWork.js";
 import { boardCallOf, renamedChaptersInput } from "./boardCalls.js";
+import type { BoardPlace } from "../project/work/WorkHead.js";
 import { InlineText } from "./InlineText.js";
 
 export function BoardHead(props: {
@@ -13,7 +14,8 @@ export function BoardHead(props: {
   steps: RailStep[];
   shownStep: TakeStep | undefined;
   onStep: (step: TakeStep) => void;
-  onBoard: () => void;
+  place: BoardPlace;
+  onPlace: (place: BoardPlace) => void;
 }) {
   const { facts } = props.work;
   const [failure, setFailure] = useState<string>();
@@ -28,7 +30,12 @@ export function BoardHead(props: {
   return (
     <div className="board-head">
       <nav className="chapter-nav" aria-label="Chapters">
-        <button type="button" onClick={props.onBoard}>
+        <button
+          type="button"
+          onClick={() => {
+            props.onPlace("overview");
+          }}
+        >
           Board
         </button>
         {facts.chapters.length < 2 ? undefined : (
@@ -94,6 +101,20 @@ export function BoardHead(props: {
           }}
         />
       ))}
+      <div className="segments" role="group" aria-label="Shots or media">
+        {(["shots", "media"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            aria-pressed={props.place === tab}
+            onClick={() => {
+              props.onPlace(tab);
+            }}
+          >
+            {tab === "shots" ? "Shots" : "Media"}
+          </button>
+        ))}
+      </div>
       <ol className="step-tabs" aria-label="Steps of this chapter">
         {props.steps.map((step) => (
           <li key={step.step}>

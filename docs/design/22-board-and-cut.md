@@ -85,13 +85,13 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 
 ## The media of a chapter
 
-- The Media tab lists every asset of the chapter, grouped by shot, with the newest first. An asset with no shot belongs to the chapter of the request that made it, else to "Whole film".
-- "Discard" sets `discarded` on the asset. A discarded asset leaves the Board and stays in Media with "Restore". "Empty discarded" removes the discarded assets of the chapter with `removeAsset`.
-- The route `GET /api/chapters/:id/assets` gives the list.
+- The Media tab lists every asset of the chapter, grouped by shot, with the newest first. The first chapter also lists the assets with no shot, under "For the whole film".
+- "Discard" sets `discarded` on the asset with the tool `discard_asset`. A discarded asset leaves the Board and stays in Media with "Restore". "Empty discarded" removes the discarded assets of the chapter with `remove_asset`.
+- The editor builds the list from the project snapshot, so it needs no route of its own.
 
 ## Draft clips (B10)
 
-- A request for a clip can set `draft: true`. The lead uses the cheapest video model of the catalog at its lowest size. The asset gets `draft: true`.
+- A request for a clip can set `draft: true`. The lead uses the cheapest video model of the catalog at its lowest size. The asset gets `draft: true`, and the Board shows it under "Draft clips". A clip with no `draft` is a final and shows under "Finals".
 - The final of a shot is made from the picked draft: the same start picture, prompt, and camera, at the size of the output. Its take item `replaces` the draft.
 - When the catalog has no cheaper model than the final, the lead makes the final at once and says so.
 

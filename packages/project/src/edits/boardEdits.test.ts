@@ -57,6 +57,20 @@ describe("the edits of the Board", () => {
     expect(store.read().assets[0]?.label).toBe("Wren at dawn");
   });
 
+  it("setAssetDiscarded discards an asset and restores it", async () => {
+    const store = await projectWithPlan(["a"]);
+    await addPicture({ store, assetId: "a-picture", shotId: "a" });
+
+    await store.applyEdits([
+      { kind: "setAssetDiscarded", assetId: "a-picture", discarded: true },
+    ]);
+    expect(store.read().assets[0]?.discarded).toBe(true);
+    await store.applyEdits([
+      { kind: "setAssetDiscarded", assetId: "a-picture", discarded: false },
+    ]);
+    expect(store.read().assets[0]).not.toHaveProperty("discarded");
+  });
+
   const missing: Edit[] = [
     { kind: "setChapterText", chapterId: "nowhere", paragraphs: ["Text."] },
     { kind: "renameShot", shotId: "nowhere", name: "Name" },

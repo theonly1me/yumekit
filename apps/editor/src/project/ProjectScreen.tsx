@@ -14,7 +14,8 @@ import { NextActionBar } from "./foot/NextActionBar.js";
 import { ReadyLines } from "./ready/ReadyLines.js";
 import { useProjectWork } from "./work/useProjectWork.js";
 import { WorkBody } from "./work/WorkBody.js";
-import { WorkHead } from "./work/WorkHead.js";
+import { WorkHead, type BoardPlace } from "./work/WorkHead.js";
+import { ChapterMedia } from "../board/ChapterMedia.js";
 import { BoardOverview } from "../board/BoardOverview.js";
 import { boardCallOf } from "../board/boardCalls.js";
 import { useState } from "react";
@@ -59,7 +60,7 @@ export function ProjectScreen(props: {
     onExport: exporting.open,
   });
   const { facts } = work;
-  const [isOverview, setOverview] = useState(false);
+  const [place, setPlace] = useState<BoardPlace>("shots");
   const renameFilm = boardCallOf({ client, onFailure: () => undefined });
   const money = openMoneyOf(chat.entries);
   const sheet = [exporting, settings].find((each) => each.isOpen)?.sheet;
@@ -73,7 +74,7 @@ export function ProjectScreen(props: {
             renameFilm({ name: "set_project_name", input: { name } });
           }}
           onBoard={() => {
-            setOverview(true);
+            setPlace("overview");
           }}
           onCut={() => {
             props.onEditByHand();
@@ -88,20 +89,27 @@ export function ProjectScreen(props: {
             client={client}
             snapshot={snapshot}
             work={work}
-            isOverview={isOverview}
-            onOverview={setOverview}
+            place={place}
+            onPlace={setPlace}
           />
           <div className="work-body">
-            {isOverview ? (
+            {place === "overview" ? (
               <BoardOverview
                 client={client}
                 snapshot={snapshot}
                 chapters={facts.chapters}
                 takes={facts.takes}
                 onOpen={(chapterId) => {
-                  setOverview(false);
+                  setPlace("shots");
                   work.show({ choice: { kind: "auto" }, chapterId });
                 }}
+              />
+            ) : place === "media" ? (
+              <ChapterMedia
+                client={client}
+                snapshot={snapshot}
+                chapter={facts.chapters[facts.chapterIndex]}
+                isFirst={facts.chapterIndex === 0}
               />
             ) : (
               <WorkBody
