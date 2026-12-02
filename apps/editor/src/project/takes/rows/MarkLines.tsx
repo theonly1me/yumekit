@@ -11,13 +11,14 @@ interface Mark {
   text: string;
   seconds?: number;
   endSeconds?: number;
+  clipId?: string;
 }
 
 function timeOf(mark: Mark): string | undefined {
   if (mark.seconds === undefined) return undefined;
-  return mark.endSeconds === undefined
-    ? clockOf(mark.seconds)
-    : `${clockOf(mark.seconds)} to ${clockOf(mark.endSeconds)}`;
+  if (mark.endSeconds === undefined) return clockOf(mark.seconds);
+  const range = `${clockOf(mark.seconds)} to ${clockOf(mark.endSeconds)}`;
+  return mark.clipId === undefined ? range : `The clip from ${range}`;
 }
 
 function keyOf(options: { mark: Mark; number: number }): string {

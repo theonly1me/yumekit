@@ -2,6 +2,7 @@ import type { EngineClient } from "../../../engine/engineClient.js";
 import type { Snapshot } from "../../../engine/snapshot.js";
 import { captionOf, type ShownKind } from "../itemFacts.js";
 import { PinnedPicture } from "../media/PinnedPicture.js";
+import { cutClipAt, cutClipsOf } from "../media/cutClips.js";
 import { Player, type PlayerMedia } from "../media/Player.js";
 import { useItemUrl } from "../media/useItemUrl.js";
 import {
@@ -69,6 +70,15 @@ export function RowMedia(props: {
       </div>
     );
   }
+  const take = props.snapshot.takes?.find((each) => each.id === props.takeId);
+  const clips =
+    shown.item.kind === "cut" && take?.chapterId !== undefined
+      ? cutClipsOf({
+          snapshot: props.snapshot,
+          outputId: shown.item.outputId,
+          chapterId: take.chapterId,
+        })
+      : undefined;
   return (
     <Player
       url={url}
@@ -77,11 +87,16 @@ export function RowMedia(props: {
       framesPerSecond={props.snapshot.project.framesPerSecond}
       moments={props.draft.moments.map((moment) => moment.seconds)}
       onMedia={props.onMedia}
+      clipAt={
+        clips === undefined
+          ? undefined
+          : (seconds) => cutClipAt({ clips, seconds })
+      }
       onMark={
         canMark
-          ? ({ seconds, endSeconds }) => {
+          ? ({ seconds, endSeconds, clipId }) => {
               const id = crypto.randomUUID();
-              props.onChange(addMoment({ id, seconds, endSeconds }));
+              props.onChange(addMoment({ id, seconds, endSeconds, clipId }));
               props.onMarkAdded(id);
             }
           : undefined

@@ -36,7 +36,17 @@ export function sentDraftOf(options: {
     moments: own.flatMap((...[note, index]) =>
       note.seconds === undefined
         ? []
-        : [{ id: markId(index), seconds: note.seconds, text: note.text }],
+        : [
+            {
+              id: markId(index),
+              seconds: note.seconds,
+              ...(note.endSeconds === undefined
+                ? {}
+                : { endSeconds: note.endSeconds }),
+              ...(note.clipId === undefined ? {} : { clipId: note.clipId }),
+              text: note.text,
+            },
+          ],
     ),
     quotes: own.flatMap((...[note, index]) =>
       note.quote === undefined
