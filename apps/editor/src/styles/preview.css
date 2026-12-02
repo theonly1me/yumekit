@@ -157,6 +157,10 @@
   width: 100%;
 }
 
+.one-frame {
+  width: 100%;
+}
+
 .compare-side {
   display: grid;
   gap: 4px;

@@ -83,9 +83,18 @@ describe("the ways to show the lead's changes", () => {
         editor.page.getByTitle("Preview before the change").getAttribute("src"),
       )
       .toContain("stepsBack=1");
-    expect(await editor.page.getByTitle("Preview of the video").count()).toBe(
-      1,
-    );
+    const drawnFrameOf = (title: string) =>
+      editor.page
+        .frameLocator(`iframe[title="${title}"]`)
+        .locator("[data-output-frame]")
+        .getAttribute("data-output-frame");
+    await expect
+      .poll(() => drawnFrameOf("Preview of the video"))
+      .toMatch(/^\d+$/);
+    const shownFrame = await drawnFrameOf("Preview of the video");
+    await expect
+      .poll(() => drawnFrameOf("Preview before the change"))
+      .toBe(shownFrame);
     await editor.close();
   });
 

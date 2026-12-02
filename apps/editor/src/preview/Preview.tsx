@@ -39,6 +39,7 @@ export function Preview(props: {
     onEditing: props.onTextEditing,
   });
   const { watched, compared } = useVersionWatch();
+  const isComparing = compared !== undefined && watched === undefined;
   const page = usePageState({
     client,
     outputId: output.id,
@@ -103,22 +104,20 @@ export function Preview(props: {
   return (
     <>
       <WatchBar />
-      {compared === undefined || watched !== undefined ? (
-        frameArea
-      ) : (
-        <div className="compare-frames">
+      <div className={isComparing ? "compare-frames" : "one-frame"}>
+        {isComparing ? (
           <BeforeFrame
             client={client}
             output={output}
             frame={frame}
             changeId={compared.id}
           />
-          <figure className="compare-side">
-            <figcaption>After</figcaption>
-            {frameArea}
-          </figure>
-        </div>
-      )}
+        ) : undefined}
+        <figure className="compare-side">
+          {isComparing ? <figcaption>After</figcaption> : undefined}
+          {frameArea}
+        </figure>
+      </div>
       {shownFailure === undefined ? undefined : (
         <p className="preview-failure" role="status">
           {shownFailure}
