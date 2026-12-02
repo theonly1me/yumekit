@@ -17,24 +17,24 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 
 ## Decisions
 
-| Id  | Decision                                                                                                                                              | Why                                                                                |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| B1  | The project screen has two places: the Board and the Cut. The step rail, the take menu, and "Edit by hand" go                                         | The owner's words above                                                            |
-| B2  | The Board lists the chapters. A chapter page shows its prose, its shots, and its media                                                                | A person works one chapter at a time                                               |
-| B3  | Each version of a shot sits under the shot's name in three groups: Finals, Draft clips, and Pictures. Each version has the review row of takes (T8)   | The owner kept the review of takes and asked for it on shots                       |
-| B4  | `takes.json` stays the record of the lead's rounds and the person's review. The Board groups the same items and notes by shot                         | Each note already names its asset, and each asset names its shot. T9 depends on it |
-| B5  | A person can lock a shot. The store refuses each change that the AI makes to a locked shot, with `shot-is-locked`                                     | An approval must hold. The lead asks before it changes approved work               |
-| B6  | Approve the story starts the pictures of every shot, and opens chapter 1. A batch over the money left still stops before the first call (T11)         | With no pictures there is no film, so the person has nothing to choose             |
-| B7  | The film name, a chapter name, the prose of a chapter, a shot name, and a version name change in place, as text. Each is one edit                     | The owner asked for a WYSIWYG editor                                               |
-| B8  | The Cut is the editor of the film by hand: split, trim, move, delete, and crop for each platform. It can show one chapter                             | The owner: the timeline "is not modifiable by user easily"                         |
-| B9  | The lead's changes to the cut show as highlights, each with its own undo. History lists earlier versions of the cut, and a restore adds a new version | The person sees what changed, and nothing is lost                                  |
-| B10 | A draft clip is a cheap clip that the person judges before the lead makes the final. A shot can skip drafts                                           | Motion is judged for cents. The final costs the most                               |
+| Id  | Decision                                                                                                                                                                      | Why                                                                                |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| B1  | The project screen has two places: the Board and the Cut. "Edit by hand" becomes the Cut. The steps of a chapter move into the chapter head, and the last step is called Film | The owner's words above                                                            |
+| B2  | The Board lists the chapters. A chapter page shows its prose, its shots, and its media                                                                                        | A person works one chapter at a time                                               |
+| B3  | Each version of a shot sits under the shot's name in three groups: Finals, Draft clips, and Pictures. Each version has the review row of takes (T8)                           | The owner kept the review of takes and asked for it on shots                       |
+| B4  | `takes.json` stays the record of the lead's rounds and the person's review. The Board groups the same items and notes by shot                                                 | Each note already names its asset, and each asset names its shot. T9 depends on it |
+| B5  | A person can lock a shot. The store refuses each change that the AI makes to a locked shot, with `shot-is-locked`                                                             | An approval must hold. The lead asks before it changes approved work               |
+| B6  | Approve the story starts the pictures of every shot, and opens chapter 1. A batch over the money left still stops before the first call (T11)                                 | With no pictures there is no film, so the person has nothing to choose             |
+| B7  | The film name, a chapter name, the prose of a chapter, a shot name, and a version name change in place, as text. Each is one edit                                             | The owner asked for a WYSIWYG editor                                               |
+| B8  | The Cut is the editor of the film by hand: split, trim, move, delete, and crop for each platform. It can show one chapter                                                     | The owner: the timeline "is not modifiable by user easily"                         |
+| B9  | The lead's changes to the cut show as highlights, each with its own undo. History lists earlier versions of the cut, and a restore adds a new version                         | The person sees what changed, and nothing is lost                                  |
+| B10 | A draft clip is a cheap clip that the person judges before the lead makes the final. A shot can skip drafts                                                                   | Motion is judged for cents. The final costs the most                               |
 
 ## The Board (B1, B2)
 
-- The top bar shows the film name (editable), "Board", "Cut", "Export", and "Settings". The count on "Board" is the number of versions that wait for the person.
+- The top bar shows the film name (editable), "Board", "Cut", "Export", and "Settings".
 - The Board lists the chapters as cards: the chapter number, its name, a picture of each shot, the count of shots, and the state ("2 shots wait for you", "Making 3 pictures", "Done").
-- A click on a card opens the chapter page. The page has "Board", "Previous chapter", and "Next chapter", the chapter name (editable), its prose (editable), and two tabs: Shots and Media.
+- A click on a card opens the chapter page. The page has "Board", "Previous chapter", and "Next chapter", the chapter name (editable), its prose (editable), the steps of the chapter (Story, Pictures, Clips, and Film), and the menu of earlier takes.
 - A film with one chapter opens its chapter page at once.
 - After "Approve the story", the screen opens chapter 1 while its pictures are made.
 

@@ -27,7 +27,7 @@ async function startTallRequest(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^TikTok/ }).click();
   await page.getByRole("button", { name: /^Instagram Reel/ }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await page.getByRole("button", { name: "Edit by hand" }).click();
+  await page.getByRole("button", { name: "Cut", exact: true }).click();
   await page.getByRole("button", { name: "Pictures", exact: true }).click();
 }
 

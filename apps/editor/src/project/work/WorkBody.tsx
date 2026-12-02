@@ -70,28 +70,3 @@ export function WorkBody(props: {
       );
   }
 }
-
-export function ChapterMenu(props: { work: ProjectWork }) {
-  const { facts } = props.work;
-  if (facts.chapters.length < 2) return undefined;
-  return (
-    <label className="chapter-menu">
-      <span className="hidden-label">Chapter</span>
-      <select
-        value={facts.chapterId}
-        onChange={(event) => {
-          props.work.show({
-            choice: { kind: "auto" },
-            chapterId: event.target.value,
-          });
-        }}
-      >
-        {facts.chapters.map((...[chapter, index]) => (
-          <option key={chapter.id} value={chapter.id}>
-            Chapter {index + 1} of {facts.chapters.length}, {chapter.title}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}

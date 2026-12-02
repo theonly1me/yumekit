@@ -127,7 +127,7 @@ describe("the start screen", () => {
       .getByRole("heading", { name: "No AI is on this computer" })
       .waitFor();
     expect(new URL(page.url()).search).toBe("");
-    await page.getByRole("button", { name: "Edit by hand" }).click();
+    await page.getByRole("button", { name: "Cut", exact: true }).click();
     await expect
       .poll(() =>
         page.getByRole("button", { name: "Back to the project" }).count(),

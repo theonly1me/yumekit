@@ -7,18 +7,56 @@ import type { TakeReview } from "./review/useTakeReview.js";
 import { ReviewRow } from "./rows/ReviewRow.js";
 import { sectionNames, type ShownItem } from "./shownItems.js";
 
-export function TakeRows(props: {
+export interface RowContext {
   client: EngineClient;
   snapshot: Snapshot;
   takeId: string;
-  items: readonly ShownItem[];
   review: TakeReview;
   canMark: boolean;
   draftOf: (itemId: string) => ItemDraft;
   picks: Picks;
   onOpen: (view: FullSizeView) => void;
+}
+
+export function TakeRow(props: { context: RowContext; shown: ShownItem }) {
+  const { context, shown } = props;
+  const { review } = context;
+  const itemId = shown.item.id;
+  return (
+    <ReviewRow
+      client={context.client}
+      snapshot={context.snapshot}
+      shown={shown}
+      takeId={context.takeId}
+      state={{
+        draft: context.draftOf(itemId),
+        save: review.saveOf(itemId),
+        canMark: context.canMark,
+        isLoaded: !context.canMark || review.isLoaded,
+        isInUse: context.picks.inUseIds.has(itemId),
+      }}
+      onChange={(next) => {
+        review.change({ itemId, next });
+      }}
+      onSaveAgain={() => {
+        review.saveAgain(itemId);
+      }}
+      onOpen={context.onOpen}
+      onVerdict={(verdict) => {
+        if (verdict === "approved" && shown.item.kind === "asset") {
+          context.picks.lookRight(itemId);
+        } else {
+          review.change({ itemId, next: pickVerdict(verdict) });
+        }
+      }}
+    />
+  );
+}
+
+export function TakeRows(props: {
+  context: RowContext;
+  items: readonly ShownItem[];
 }) {
-  const { review } = props;
   const sections = [...new Set(props.items.map((shown) => shown.section))];
   return sections.map((section) => (
     <section
@@ -29,39 +67,9 @@ export function TakeRows(props: {
       <h3>{sectionNames[section]}</h3>
       {props.items
         .filter((shown) => shown.section === section)
-        .map((shown) => {
-          const itemId = shown.item.id;
-          return (
-            <ReviewRow
-              key={itemId}
-              client={props.client}
-              snapshot={props.snapshot}
-              shown={shown}
-              takeId={props.takeId}
-              state={{
-                draft: props.draftOf(itemId),
-                save: review.saveOf(itemId),
-                canMark: props.canMark,
-                isLoaded: !props.canMark || review.isLoaded,
-                isInUse: props.picks.inUseIds.has(itemId),
-              }}
-              onChange={(next) => {
-                review.change({ itemId, next });
-              }}
-              onSaveAgain={() => {
-                review.saveAgain(itemId);
-              }}
-              onOpen={props.onOpen}
-              onVerdict={(verdict) => {
-                if (verdict === "approved" && shown.item.kind === "asset") {
-                  props.picks.lookRight(itemId);
-                } else {
-                  review.change({ itemId, next: pickVerdict(verdict) });
-                }
-              }}
-            />
-          );
-        })}
+        .map((shown) => (
+          <TakeRow key={shown.item.id} context={props.context} shown={shown} />
+        ))}
     </section>
   ));
 }

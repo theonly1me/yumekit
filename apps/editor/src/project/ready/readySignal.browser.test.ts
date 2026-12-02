@@ -73,7 +73,7 @@ describe("the ready signal", () => {
     expect(await line.getByRole("button").innerText()).toBe(
       "Review the pictures",
     );
-    await page.getByRole("button", { name: "Edit by hand" }).click();
+    await page.getByRole("button", { name: "Cut", exact: true }).click();
     await page.getByRole("button", { name: "Review the pictures" }).click();
     await page.getByRole("dialog", { name: "Takes" }).waitFor();
     expect(

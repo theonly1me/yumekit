@@ -74,6 +74,8 @@ const shotStateSchema = z.union([z.string(), z.array(stateEntrySchema)]);
 
 const shotSchema = z.object({
   id: z.string(),
+  name: z.string().optional(),
+  locked: z.boolean().optional(),
   purpose: z.string(),
   action: z.string(),
   placeId: z.string(),

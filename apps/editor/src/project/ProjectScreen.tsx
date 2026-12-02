@@ -9,15 +9,15 @@ import { useExportSheet, type SceneToShow } from "../export/useExportSheet.js";
 import { useSettingsSheet } from "../settings/useSettingsSheet.js";
 import { ChatEdge } from "../side/ChatEdge.js";
 import { ProjectBar } from "./bar/ProjectBar.js";
-import { railStepsOf } from "./bar/railSteps.js";
-import { shownStepOf, viewOfStep } from "./bar/stepViews.js";
 import { MoneyFoot, openMoneyOf } from "./foot/MoneyFoot.js";
 import { NextActionBar } from "./foot/NextActionBar.js";
-import { TakeMenu } from "./takes/TakeMenu.js";
-import { takeOfState } from "./foot/moneyAction.js";
 import { ReadyLines } from "./ready/ReadyLines.js";
 import { useProjectWork } from "./work/useProjectWork.js";
-import { ChapterMenu, WorkBody } from "./work/WorkBody.js";
+import { WorkBody } from "./work/WorkBody.js";
+import { WorkHead } from "./work/WorkHead.js";
+import { BoardOverview } from "../board/BoardOverview.js";
+import { boardCallOf } from "../board/boardCalls.js";
+import { useState } from "react";
 import "../side/chatEdge.css";
 import "./project.css";
 
@@ -59,6 +59,8 @@ export function ProjectScreen(props: {
     onExport: exporting.open,
   });
   const { facts } = work;
+  const [isOverview, setOverview] = useState(false);
+  const renameFilm = boardCallOf({ client, onFailure: () => undefined });
   const money = openMoneyOf(chat.entries);
   const sheet = [exporting, settings].find((each) => each.isOpen)?.sheet;
   return (
@@ -66,13 +68,14 @@ export function ProjectScreen(props: {
       <div className="project" inert={sheet !== undefined}>
         <ProjectBar
           projectName={snapshot.project.name}
-          steps={railStepsOf({ ...facts, takes: facts.takes })}
-          shownStep={shownStepOf(work.state)}
           exportLabel={exporting.label}
-          onStep={(step) => {
-            work.show({ choice: viewOfStep({ facts, step }) });
+          onRename={(name) => {
+            renameFilm({ name: "set_project_name", input: { name } });
           }}
-          onEditByHand={() => {
+          onBoard={() => {
+            setOverview(true);
+          }}
+          onCut={() => {
             props.onEditByHand();
           }}
           onExport={exporting.open}
@@ -81,30 +84,34 @@ export function ProjectScreen(props: {
           }}
         />
         <main className="work" data-view={work.state.kind}>
-          <div className="work-head">
-            <ChapterMenu work={work} />
-            <TakeMenu
-              takes={facts.takes}
-              chapters={facts.chapters}
-              selected={takeOfState(work.state)?.id}
-              onPick={(take) => {
-                work.show({
-                  choice: { kind: "take", takeId: take.id },
-                  ...(take.chapterId === undefined
-                    ? {}
-                    : { chapterId: take.chapterId }),
-                });
-              }}
-            />
-          </div>
+          <WorkHead
+            client={client}
+            snapshot={snapshot}
+            work={work}
+            isOverview={isOverview}
+            onOverview={setOverview}
+          />
           <div className="work-body">
-            <WorkBody
-              client={client}
-              snapshot={snapshot}
-              work={work}
-              running={running}
-              exports={exporting.exports}
-            />
+            {isOverview ? (
+              <BoardOverview
+                client={client}
+                snapshot={snapshot}
+                chapters={facts.chapters}
+                takes={facts.takes}
+                onOpen={(chapterId) => {
+                  setOverview(false);
+                  work.show({ choice: { kind: "auto" }, chapterId });
+                }}
+              />
+            ) : (
+              <WorkBody
+                client={client}
+                snapshot={snapshot}
+                work={work}
+                running={running}
+                exports={exporting.exports}
+              />
+            )}
           </div>
           {money === undefined ? (
             <NextActionBar
