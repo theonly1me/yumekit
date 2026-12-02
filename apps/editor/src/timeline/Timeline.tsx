@@ -177,7 +177,7 @@ export function Timeline(props: {
           ) : undefined}
           {timeline.tracks.map((track) => (
             <div className="track" key={track.id}>
-              <span>{trackLabel(track.id)}</span>
+              <span>{trackLabel(track)}</span>
               {laneOf(track)}
             </div>
           ))}

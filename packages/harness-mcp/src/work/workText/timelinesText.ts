@@ -31,7 +31,9 @@ function transitionText(transition: SceneTransition | undefined): string {
 function trackLines(options: { track: Track; project: Project }): string[] {
   const { track, project } = options;
   const off = track.off === true ? ", off" : "";
-  const header = `Track ${track.id} (${track.kind}${off}):`;
+  const role =
+    track.kind === "scene" && track.role !== undefined ? `, ${track.role}` : "";
+  const header = `Track ${track.id} (${track.kind}${role}${off}):`;
   if (track.kind === "scene") {
     return [
       header,

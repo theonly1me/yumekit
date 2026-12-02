@@ -152,9 +152,10 @@ export type {
   SceneTransition,
   Timeline,
   Track,
+  TrackRole,
   TransitionKind,
 } from "./format/timeline.js";
-export { makers, transitionKinds } from "./format/timeline.js";
+export { makers, trackRoles, transitionKinds } from "./format/timeline.js";
 export type {
   Asset,
   AssetIndex,

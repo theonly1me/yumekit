@@ -47,4 +47,22 @@ describe("the scenes row", () => {
 
     expect(scenesRowOf({ tracks, scenes })).toBeUndefined();
   });
+
+  it("skips an overlay track and a track marked as captions", () => {
+    const tracks = [
+      {
+        ...sceneTrack({ id: "titles", sceneIds: ["intro"] }),
+        role: "overlay" as const,
+      },
+      {
+        ...sceneTrack({ id: "words", sceneIds: ["intro"] }),
+        role: "captions" as const,
+      },
+      sceneTrack({ id: "main", sceneIds: ["custom"] }),
+    ];
+
+    expect(scenesRowOf({ tracks, scenes })?.id).toBe("main");
+    expect(isCaptionTrack({ track: tracks[1] ?? music, scenes })).toBe(true);
+    expect(isCaptionTrack({ track: tracks[0] ?? music, scenes })).toBe(false);
+  });
 });

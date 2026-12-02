@@ -128,6 +128,7 @@ export function planNarration(options: {
           }),
           kind: "scene",
           clips: [],
+          role: "captions",
         } satisfies Track);
   if (!trackIds.includes(captionTrack.id)) newTracks.push(captionTrack);
   const captionClipId = uniqueId({

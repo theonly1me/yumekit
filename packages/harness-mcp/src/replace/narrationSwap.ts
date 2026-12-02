@@ -113,6 +113,7 @@ export function narrationSwapOf(options: {
             id: uniqueId({ base: "captions", taken: trackIds }),
             kind: "scene",
             clips: captionClips,
+            role: "captions",
           },
         ]
       : [];

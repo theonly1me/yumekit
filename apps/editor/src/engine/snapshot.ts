@@ -63,6 +63,7 @@ const trackSchema = z.discriminatedUnion("kind", [
     kind: z.literal("scene"),
     clips: z.array(sceneClipSchema),
     off: z.boolean().optional(),
+    role: z.enum(["overlay", "captions"]).optional(),
   }),
   z.object({
     id: z.string(),

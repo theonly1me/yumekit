@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Timeline, Track } from "@yumekit/project";
+import { trackRoles, type Timeline, type Track } from "@yumekit/project";
 import { z } from "zod";
 import { durationInput, frameInput, idInput } from "../inputs.js";
 import {
@@ -53,6 +53,12 @@ export const wireTrack = z.discriminatedUnion("kind", [
       .optional()
       .describe(
         "true switches the track off: the preview and the render skip it. Default false.",
+      ),
+    role: z
+      .enum(trackRoles)
+      .optional()
+      .describe(
+        "What the track holds above the scenes row: overlay for titles, logos, and pictures over the film, or captions for the words of the voice. Leave it out for the scenes row and other scene tracks.",
       ),
   }),
   z.strictObject({
@@ -117,6 +123,7 @@ export function trackOf(options: {
           sceneClipOf({ clip, framesPerSecond }),
         ),
         ...switched,
+        ...(track.role === undefined ? {} : { role: track.role }),
       }
     : {
         id: track.id,
@@ -141,6 +148,7 @@ function wireTrackOf(track: Track) {
         id: track.id,
         kind: track.kind,
         off: track.off === true,
+        ...(track.role === undefined ? {} : { role: track.role }),
         clips: track.clips.map((clip) => ({
           id: clip.id,
           scene_id: clip.sceneId,
