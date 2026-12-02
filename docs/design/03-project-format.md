@@ -395,9 +395,3 @@ The platform catalog of document 13 is a fixed list in `@yumekit/project`. The p
 `videoStyle` says how the scenes of the project are made (document 15). A project with no value has `graphics`, so the format version stays 1. `videoStyleOf(project)` from `@yumekit/project` applies this default, and `videoStyles` lists the three values.
 
 `checks` says how the work of a film is checked (document 20, C60). A project with no value has `draft`. `checkModeOf(project)` applies this default, and `checkModes` lists the two values.
-
-## Not in milestone 1
-
-- Migration between format versions. Version 1 is the only version.
-- A watch on the folder for changes from another program.
-- Removal of media files that no record references.

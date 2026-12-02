@@ -20,7 +20,7 @@ The scene kit gives an agent ready scenes, so most content needs no custom code.
 7. Each schema is strict. An unknown prop is a failure in the harness, with the list of valid props.
 8. A scene marks each text prop that it draws with `data-text-prop` (document 02): `heading` and `subheading` of `title-card`, `heading` and `items.<index>` of `bullet-list`, `heading` and `bars.<index>.label` of `bar-chart`, `quote` and `source` of `quote`, and `caption` of `image-pan` and `video-clip`. `caption-words` has no mark, because it shows the narration one page at a time. The value of a bar has no mark, because it is a number.
 
-## Scenes in milestone 1
+## The first kit scenes
 
 | Name            | What it shows                                                                                                     | Props                                           |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -107,9 +107,3 @@ In each layout:
 
 - A bar is 8 units tall. A bullet dot is 0.45 of the item size. The space between two items is 0.55 of the item size.
 - A heading breaks into balanced lines. A heading of two short words stays on one line when it fits its column.
-
-## Not in milestone 1
-
-- More scenes: a map, a timeline, a comparison, a code block, a lower third, and a transition.
-- A second style pack, and a way for a project to choose one.
-- Bundled fonts for scripts other than Latin.

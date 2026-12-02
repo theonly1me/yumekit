@@ -15,7 +15,7 @@ Edit film guidance under `skills/`. Add a delivery entry there to reach an exist
 Change a product decision in its owning package. Exercise each public writer that uses that decision.
 For a new package edge, update the dependency table, manifest, and public interface together.
 When a decision changes, replace its old rule in the design and link other guides to the current owner.
-Keep dated run results as observations. Link to a skill passage wherever a design document describes its wording.
+Link to a skill passage wherever a design document describes its wording.
 
 ## Code rules
 
@@ -59,6 +59,15 @@ Keep dated run results as observations. Link to a skill passage wherever a desig
 Before you open a pull request, use your change in the way a user would. Follow the dogfood rules in `docs/design/07-build-plan-m1.md`: free sample media, small renders, a look at the real result, and evidence in the pull request.
 
 Keep the prototype (`apps/prototype/studio`) and the editor (`apps/editor`) the same. A pull request that changes what a person sees in the editor changes the prototype too. When the two differ, the editor is the reference.
+
+## Documents
+
+- A design document says how yumekit works now and why: its interfaces, formats, rules, and the reason for each. Write it as the owner of the design would.
+- Write no plan, status, work package, checklist of what is done, run report, timing of one run, date of a lookup or a decision, or quote of who asked for what. Give the reason, not the history.
+- When a decision changes, rewrite its section to state the new decision, and delete the old one. Do not add a note that one text replaces another.
+- Put open work, follow-ups, known gaps, and paid checks in GitHub issues with `gh issue create`. Never put them in a document, a README, or a code comment.
+- A README says what a package or a tool is and how to use it. It has no status line such as "not tested yet".
+- Put the evidence of a change in its pull request: test results, screenshots, and measurements.
 
 ## Text
 
