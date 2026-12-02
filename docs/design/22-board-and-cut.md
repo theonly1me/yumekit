@@ -74,7 +74,7 @@ This document turns the seventh pass of the prototype (`apps/prototype/studio/`)
 - The scroll wheel zooms the timeline at the pointer. A sideways scroll moves it.
 - "Split" at the playhead cuts the selected clip in two with the edit `splitClip`. The second clip starts at the playhead, and its start inside the scene or the asset moves by the same frames.
 - "Crop" sets `crop` on a scene clip of one output: the center as parts of the picture (0 to 1), and the zoom (1 to 4). Each output has its own timeline, so a crop for TikTok does not change YouTube. The renderer and the preview scale and move the layer of the clip.
-- A clip whose picture does not fill the shape of its output shows "Reframe" until the person sets a crop.
+- The timeline has "Split at the playhead" and "Crop for this shape" (zoom, left to right, top to bottom, and "Show the whole picture") for the picked clip.
 
 ## Notes and the lead's changes (B9)
 
@@ -134,4 +134,5 @@ Each new field is optional, so a project from an earlier version opens with no c
 - Compare and Suggestions as other ways to show the lead's changes. The prototype has them behind a picker.
 - Overlay and caption tracks as their own kinds in the format. Captions stay caption scenes.
 - Time of day and film look as camera choices of a shot.
+- A "Reframe" mark on a clip whose picture does not fill the shape of its output.
 - The phone layout of the Board beyond one column.

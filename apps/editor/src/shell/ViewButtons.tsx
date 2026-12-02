@@ -4,7 +4,7 @@ export type BarViewId =
   "project" | "takes" | "story" | "script" | "pictures" | "cast" | "files";
 
 const barViews: { id: BarViewId; label: string }[] = [
-  { id: "project", label: "Back to the project" },
+  { id: "project", label: "Board" },
   { id: "takes", label: "Takes" },
   { id: "story", label: "Story" },
   { id: "script", label: "Script" },

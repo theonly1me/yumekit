@@ -9,6 +9,7 @@ import {
   setChapterText,
   setShotLock,
 } from "./boardEdits.js";
+import { splitClip } from "./splitClip.js";
 import type { Edit } from "./edit.js";
 import type { EditResult } from "./editFailure.js";
 import { putSharedCode, setFonts, setFrame, setTempo } from "./filmSettings.js";
@@ -103,5 +104,7 @@ export async function applyEdit(options: {
       return setShotLock({ state, edit });
     case "setAssetLabel":
       return setAssetLabel({ state, edit });
+    case "splitClip":
+      return splitClip({ state, edit });
   }
 }

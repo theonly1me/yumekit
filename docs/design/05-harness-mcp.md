@@ -70,6 +70,8 @@ function createHarnessServer(options: {
 
 The Board adds four tools ([document 22](22-board-and-cut.md#format-changes)). `set_chapter_text` takes `chapter_id` and `paragraphs` and makes `setChapterText`. `set_shot_name` takes `shot_id` and `name` and makes `renameShot`. `set_asset_label` takes `asset_id` and `label` and makes `setAssetLabel`. `set_shot_lock` takes `shot_id` and `locked` and makes `setShotLock`; only the person locks or unlocks a shot, so a call by the AI fails with `shot-is-locked`. `set_story_plan` takes `name` on each shot and `paragraphs` on each chapter, and keeps the earlier name, lock, and paragraphs when they are left out. `generate_assets` refuses a request whose `shot_id` names a locked shot.
 
+The Cut adds `split_clip` (`output_id`, `clip_id`, `at_frame`, `new_clip_id`), which makes `splitClip`, and `crop` on `update_clip` (`center_x`, `center_y`, `zoom`, or `null` to remove it), which sets `crop` on a scene clip of one output ([document 22](22-board-and-cut.md#the-cut-b8)).
+
 `set_checks` follows document 20, C60. `get_project` and `get_work` give `draft` for a project with no value. The person picks it in Settings, and the description tells the agent to change it only when the person asks.
 
 `add_platform` and `remove_platform` follow the section "Platforms" of document 13. Each call is one `applyEdits` call, so it is one undo step. `add_output` is for a custom size. The descriptions of `add_output` and `add_platform` tell an agent this.

@@ -4,7 +4,7 @@ import {
   chapterParagraphsSchema,
   shotNameSchema,
 } from "../format/storyPlan.js";
-import { idSchema } from "../format/values.js";
+import { frameCountSchema, idSchema } from "../format/values.js";
 
 export const boardEditSchemas = [
   z.strictObject({
@@ -26,5 +26,12 @@ export const boardEditSchemas = [
     kind: z.literal("setAssetLabel"),
     assetId: idSchema,
     label: assetSchema.shape.label.unwrap().trim().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal("splitClip"),
+    outputId: idSchema,
+    clipId: idSchema,
+    atFrame: frameCountSchema,
+    newClipId: idSchema,
   }),
 ] as const;

@@ -19,6 +19,8 @@ import { SceneLane } from "./SceneLane.js";
 import type { TimelineEdits } from "./timelineEdits.js";
 import { StaticLane } from "./StaticLane.js";
 import { trackLabel } from "./timelineFacts.js";
+import { CutBar } from "./CutBar.js";
+import { useTimelineZoom } from "./useTimelineZoom.js";
 import "./timeline.css";
 
 export interface PickedClip {
@@ -46,6 +48,7 @@ export function Timeline(props: {
   const { timeline, snapshot, lengthFrames, film, edits } = props;
   const { scenes, assets } = snapshot;
   const framesPerSecond = snapshot.project.framesPerSecond;
+  const { zoomLevel, scrollerRef, focus } = useTimelineZoom();
   if (lengthFrames === 0) {
     return (
       <p className="fact">
@@ -129,44 +132,59 @@ export function Timeline(props: {
           edits.placeItem({ item, clip: props.pickedClip, area: "timeline" });
         }}
       />
-      <div className="tracks" aria-label="Timeline">
-        <div className="track">
-          <span>
-            {snapshot.project.tempo === undefined
-              ? ""
-              : `${String(snapshot.project.tempo)} BPM`}
-          </span>
-          <Ruler
-            lengthFrames={lengthFrames}
-            framesPerSecond={framesPerSecond}
-            tempo={snapshot.project.tempo}
-            onClick={seekFromRuler}
-          />
-        </div>
-        {film.isSplit ? (
+      <CutBar
+        film={film}
+        timeline={timeline}
+        lengthFrames={lengthFrames}
+        frame={props.frame}
+        selectedClipId={props.selectedClipId}
+        onFocus={focus}
+        edits={edits}
+      />
+      <div className="tracks-scroll" ref={scrollerRef}>
+        <div
+          className="tracks"
+          aria-label="Timeline"
+          style={{ width: `${String(zoomLevel * 100)}%` }}
+        >
           <div className="track">
-            <span>Chapters</span>
-            <ChapterLane
-              film={film}
-              scale={scale}
-              pickedChapterId={props.pickedChapterId}
-              edits={props.chapterEdits}
-              onPickChapter={props.onPickChapter}
-              onDropScene={props.onDropSceneInChapter}
+            <span>
+              {snapshot.project.tempo === undefined
+                ? ""
+                : `${String(snapshot.project.tempo)} BPM`}
+            </span>
+            <Ruler
+              lengthFrames={lengthFrames}
+              framesPerSecond={framesPerSecond}
+              tempo={snapshot.project.tempo}
+              onClick={seekFromRuler}
             />
           </div>
-        ) : undefined}
-        {timeline.tracks.map((track) => (
-          <div className="track" key={track.id}>
-            <span>{trackLabel(track.id)}</span>
-            {laneOf(track)}
+          {film.isSplit ? (
+            <div className="track">
+              <span>Chapters</span>
+              <ChapterLane
+                film={film}
+                scale={scale}
+                pickedChapterId={props.pickedChapterId}
+                edits={props.chapterEdits}
+                onPickChapter={props.onPickChapter}
+                onDropScene={props.onDropSceneInChapter}
+              />
+            </div>
+          ) : undefined}
+          {timeline.tracks.map((track) => (
+            <div className="track" key={track.id}>
+              <span>{trackLabel(track.id)}</span>
+              {laneOf(track)}
+            </div>
+          ))}
+          <div className="playhead-layer" aria-hidden="true">
+            <span
+              className="playhead"
+              style={{ left: `${String((props.frame / lengthFrames) * 100)}%` }}
+            />
           </div>
-        ))}
-        <div className="playhead-layer" aria-hidden="true">
-          <span
-            className="playhead"
-            style={{ left: `${String((props.frame / lengthFrames) * 100)}%` }}
-          />
         </div>
       </div>
     </div>

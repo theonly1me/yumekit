@@ -130,7 +130,7 @@ describe("the start screen", () => {
     await page.getByRole("button", { name: "Cut", exact: true }).click();
     await expect
       .poll(() =>
-        page.getByRole("button", { name: "Back to the project" }).count(),
+        page.getByRole("button", { name: "Board", exact: true }).count(),
       )
       .toBe(1);
     await close();

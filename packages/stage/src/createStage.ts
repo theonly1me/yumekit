@@ -5,6 +5,7 @@ import {
   type RenderGuards,
 } from "./renderGuards/index.js";
 import { applyClipLook, clipLookOf } from "./clipLook.js";
+import { cropTransformOf } from "./clipCrop.js";
 import { createOutputBox, prepareStageElement } from "./stageElements.js";
 import type { Stage, StageOptions } from "./stageProject.js";
 import { visibleClipsAt, type VisibleClip } from "./visibleClips.js";
@@ -69,11 +70,22 @@ export function createStage(options: StageOptions): Stage {
     if (clip.sceneId === project.frameSceneId) {
       box.style.pointerEvents = "none";
     }
+    const sceneBox =
+      clip.crop === undefined
+        ? box
+        : createOutputBox({ parent: box, output: project.output });
+    if (clip.crop !== undefined) {
+      sceneBox.style.transformOrigin = "50% 50%";
+      sceneBox.style.transform = cropTransformOf({
+        crop: clip.crop,
+        output: project.output,
+      });
+    }
     try {
       const sceneModule = await loadScene(clip.sceneId);
       guards.seedRandom(randomSeedOf(visible));
       const scene = await sceneModule.mount({
-        element: box,
+        element: sceneBox,
         output: project.output,
         framesPerSecond: project.framesPerSecond,
         durationFrames: clip.sceneStartFrame + clip.durationFrames,

@@ -43,6 +43,9 @@ const sceneClipSchema = z.object({
   transition: z
     .object({ kind: z.enum(transitionKinds), durationFrames: z.number() })
     .optional(),
+  crop: z
+    .object({ centerX: z.number(), centerY: z.number(), zoom: z.number() })
+    .optional(),
 });
 
 const audioClipSchema = z.object({
