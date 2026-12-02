@@ -116,6 +116,7 @@ export type ChatFailureKind =
   | "clip-not-found"
   | "change-not-found"
   | "version-not-kept"
+  | "reject-blocked"
   | "file-not-found"
   | "questions-closed"
   | "answers-not-valid"

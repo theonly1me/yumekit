@@ -34,6 +34,10 @@ export interface Chat {
     changeId: string,
   ) => Promise<Outcome<{ restored: true }, ChatFailure>>;
   stepsBeforeChange: (changeId: string) => Outcome<number, ChatFailure>;
+  rejectClip: (request: {
+    changeId: string;
+    clipId: string;
+  }) => Promise<Outcome<{ rejected: true }, ChatFailure>>;
   noteAiCall: (tool: string) => CallNote;
   runToolCall: <Value>(options: {
     caller: ToolCaller;

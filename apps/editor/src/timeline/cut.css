@@ -132,3 +132,29 @@
 .frame[data-earlier="true"] iframe {
   pointer-events: none;
 }
+
+.change-view-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.change-view-picker button[aria-pressed="true"] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.suggestion-buttons {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  gap: 2px;
+  margin-right: 4px;
+}
+
+.suggestion-buttons button {
+  padding: 0 5px;
+  font-size: var(--step--2);
+  line-height: 16px;
+}

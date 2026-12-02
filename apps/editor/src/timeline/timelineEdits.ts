@@ -30,6 +30,7 @@ export interface TimelineEdits {
     scene: Scene;
     focus: Focus | null;
   }) => Promise<boolean>;
+  refuse: (message: string) => void;
 }
 
 function framedProps(options: {
@@ -118,6 +119,9 @@ export function timelineEditsOf(options: {
             },
           })
         : Promise.resolve(false),
+    refuse: (message: string) => {
+      changes.refuse({ area: "timeline", message });
+    },
     placeItem: ({ item, clip, area }) => {
       if (clip === undefined) {
         changes.refuse({ area, message: pickSceneFirstMessage });

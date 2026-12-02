@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Chat } from "../chat/useChat.js";
 import { changeEntriesOf, newestLeadChangeOf } from "./changedClips.js";
+import { ChangeViewPicker } from "./ChangeViewPicker.js";
 import { useVersionWatch } from "./versionWatch.js";
 
 function timeOf(at: string | undefined): string {
@@ -44,6 +45,7 @@ export function LeadChanges(props: { chat: Chat }) {
           </button>
         </p>
       )}
+      {newest === undefined ? undefined : <ChangeViewPicker />}
       {changes.length === 0 ? undefined : (
         <details className="cut-history">
           <summary>History, {changes.length} changes</summary>

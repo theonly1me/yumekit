@@ -89,6 +89,14 @@ async function restoreChange(exchange: Exchange) {
   return undefined;
 }
 
+async function rejectClip(exchange: Exchange) {
+  const [changeId = "", clipId = ""] = exchange.parameters;
+  const rejected = await exchange.context.chat.rejectClip({ changeId, clipId });
+  if (!rejected.ok) return httpFailureOf(rejected.failure);
+  sendJson({ response: exchange.response, status: 200, body: rejected.value });
+  return undefined;
+}
+
 export const chatRoutes: Route[] = [
   { method: "GET", pattern: ["api", "chat"], handle: readChat },
   {
@@ -117,5 +125,18 @@ export const chatRoutes: Route[] = [
     method: "POST",
     pattern: ["api", "chat", "changes", anySegment, "restore"],
     handle: restoreChange,
+  },
+  {
+    method: "POST",
+    pattern: [
+      "api",
+      "chat",
+      "changes",
+      anySegment,
+      "clips",
+      anySegment,
+      "reject",
+    ],
+    handle: rejectClip,
   },
 ];
