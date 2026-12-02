@@ -40,8 +40,16 @@ const musicIntensitySchema = z
   .min(musicIntensityRange.minimum)
   .max(musicIntensityRange.maximum);
 
+export const shotNameSchema = z.string().trim().min(1).max(60);
+
+export const chapterParagraphsSchema = z
+  .array(z.string().trim().min(1).max(2000))
+  .max(40);
+
 export const shotSchema = z.strictObject({
   id: idSchema,
+  name: shotNameSchema.exactOptional(),
+  locked: z.literal(true).exactOptional(),
   purpose: z.string(),
   action: z.string(),
   placeId: idSchema,
@@ -84,6 +92,7 @@ export const musicCheckSchema = z.strictObject({
 export const chapterSchema = z.strictObject({
   id: idSchema,
   title: z.string().trim().min(1).max(80),
+  paragraphs: chapterParagraphsSchema.min(1).exactOptional(),
   shotIds: z.array(idSchema).min(1),
 });
 

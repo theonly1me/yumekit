@@ -22,6 +22,7 @@ import { registerSceneClipTools } from "../sceneClips/registerSceneClipTools.js"
 import { registerPlatformTools } from "../story/registerPlatformTools.js";
 import { registerPutScene } from "../story/registerPutScene.js";
 import { registerSetProjectName } from "../story/registerSetProjectName.js";
+import { registerBoardTools } from "../story/registerBoardTools.js";
 import { registerSetVideoStyle } from "../story/registerSetVideoStyle.js";
 import { registerSetChecks } from "../story/registerSetChecks.js";
 import { registerSetLook } from "../story/registerSetLook.js";
@@ -101,6 +102,7 @@ export function harnessToolsOf(
   registerListMediaRequests(context);
   registerStoryTools(context);
   registerSetProjectName(context);
+  registerBoardTools(context);
   registerCastTools(context);
   registerGetStoryGuide(context);
   registerSetStory(context);

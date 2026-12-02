@@ -4,7 +4,7 @@ import { applyEditsResult } from "../applyEditsResult.js";
 import type { HarnessContext } from "../context.js";
 import { failureResult } from "../results.js";
 import { hasVoiceClip } from "../sceneClips/rowChangeResult.js";
-import { chapterInput } from "../storyPlan/chapterInput.js";
+import { chapterInput, chapterOfInput } from "../storyPlan/chapterInput.js";
 import { rowOrderChangesOf } from "./filmOrder.js";
 
 const chapterHint =
@@ -75,11 +75,9 @@ export function registerSetChapters(context: HarnessContext): void {
           hint: "Write the plan with set_story_plan first.",
         });
       }
-      const chapters: Chapter[] = input.chapters.map((chapter) => ({
-        id: chapter.chapter_id,
-        title: chapter.title,
-        shotIds: chapter.shot_ids,
-      }));
+      const chapters: Chapter[] = input.chapters.map((chapter) =>
+        chapterOfInput({ input: chapter, earlier: plan.chapters }),
+      );
       const shotIds = chapters.flatMap((chapter) => chapter.shotIds);
       const orderChanges = isNewOrder({
         planShotIds: plan.shots.map((shot) => shot.id),

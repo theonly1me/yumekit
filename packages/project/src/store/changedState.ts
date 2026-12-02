@@ -8,6 +8,7 @@ import type { ProjectState } from "../format/state.js";
 import type { MadeBy } from "../format/timeline.js";
 import { fail, succeed, type Outcome } from "../outcome.js";
 import { markWork, personWorkFailureOf } from "../personWork/index.js";
+import { lockedShotFailureOf } from "../shotLock/index.js";
 
 export interface ProjectChange {
   edits: Edit[];
@@ -40,6 +41,14 @@ export async function changedState(options: {
   });
   if (!result.ok) return result;
   const next = markWork({ before: state, after: result.value, by: change.by });
+  if (change.by !== "person") {
+    const lockFailure = lockedShotFailureOf({
+      before: state,
+      after: next,
+      editCount: edits.length,
+    });
+    if (lockFailure !== undefined) return fail(lockFailure);
+  }
   if (change.keepPersonWork !== true || change.by === "person") {
     return succeed(next);
   }

@@ -14,6 +14,14 @@ export const chapterInput = z.object({
     .array(idInput("A shot id of the plan."))
     .min(1)
     .describe("The shots of the chapter, in film order."),
+  paragraphs: z
+    .array(z.string().trim().min(1).max(2000))
+    .min(1)
+    .max(40)
+    .optional()
+    .describe(
+      "The story of the chapter as prose for the person to read, one string for each paragraph. Leave it out to keep the earlier text.",
+    ),
 });
 
 export const chaptersInput = z
@@ -26,6 +34,23 @@ export const chaptersInput = z
   );
 
 export type ChaptersInput = z.infer<typeof chaptersInput>;
+
+export function chapterOfInput(options: {
+  input: z.infer<typeof chapterInput>;
+  earlier: readonly Chapter[] | undefined;
+}): Chapter {
+  const { input } = options;
+  const paragraphs =
+    input.paragraphs ??
+    options.earlier?.find((chapter) => chapter.id === input.chapter_id)
+      ?.paragraphs;
+  return {
+    id: input.chapter_id,
+    title: input.title,
+    ...(paragraphs === undefined ? {} : { paragraphs }),
+    shotIds: input.shot_ids,
+  };
+}
 
 function fittedChapters(options: {
   earlier: Chapter[];
@@ -59,11 +84,9 @@ export function chaptersOfInput(options: {
 }): Chapter[] | undefined {
   const { input } = options;
   if (input !== undefined) {
-    return input.map((chapter) => ({
-      id: chapter.chapter_id,
-      title: chapter.title,
-      shotIds: chapter.shot_ids,
-    }));
+    return input.map((chapter) =>
+      chapterOfInput({ input: chapter, earlier: options.earlier?.chapters }),
+    );
   }
   const earlier = options.earlier?.chapters;
   return earlier === undefined

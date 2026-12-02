@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { assetSchema } from "../format/asset.js";
+import {
+  chapterParagraphsSchema,
+  shotNameSchema,
+} from "../format/storyPlan.js";
+import { idSchema } from "../format/values.js";
+
+export const boardEditSchemas = [
+  z.strictObject({
+    kind: z.literal("setChapterText"),
+    chapterId: idSchema,
+    paragraphs: chapterParagraphsSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("renameShot"),
+    shotId: idSchema,
+    name: shotNameSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("setShotLock"),
+    shotId: idSchema,
+    locked: z.boolean(),
+  }),
+  z.strictObject({
+    kind: z.literal("setAssetLabel"),
+    assetId: idSchema,
+    label: assetSchema.shape.label.unwrap().trim().min(1),
+  }),
+] as const;

@@ -54,6 +54,12 @@ function shotLines(options: { shot: Shot; number: number }): string[] {
     .join(", ");
   return [
     `${String(options.number)}. ${shot.id} (${String(shot.seconds)}s, place ${shot.placeId}, cast ${shot.castIds.join(", ") || "none"}, camera ${camera})`,
+    `   Name: ${shot.name ?? "not named: give it a name with set_shot_name"}`,
+    ...(shot.locked === true
+      ? [
+          "   Locked by the person: change nothing of this shot, and ask the person first.",
+        ]
+      : []),
     `   Purpose: ${shot.purpose}`,
     `   Shows from the story: ${shot.storyFact ?? "not named"}`,
     `   Action: ${shot.action}`,
