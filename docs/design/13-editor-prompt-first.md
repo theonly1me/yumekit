@@ -1,25 +1,21 @@
-# 13. The editor, second version: the prompt comes first
+# 13. The editor screen, platforms, and the start screen
 
-The owner used the first version of the editor (document 11) on 2026-11-21 and rejected its use. The person could not type a request, could not change anything in the timeline, could not find "Make a clip", and had only the outputs Wide and Tall. The owner approved a new direction on 2026-11-22. The package `apps/prototype` shows it, and the editor follows that prototype for the layout, the words, and the look.
-
-Document 21 replaces P8: a clip waits for an approved start picture while "Approve pictures before clips" is on.
-
-This document replaces the section "Screens of the first version" of document 11. The engine, the preview, the token, and the events of document 11 stay.
+The editor puts the prompt first. The chat is always on the right, a person changes each simple thing directly, and asks the AI for the rest. This document defines platforms, direct changes to scenes, the editor layout, the chat panel, and the start screen. The engine, the preview, the token, and the events are in document 11. The project screen is in documents 21 and 22.
 
 ## Decisions
 
-| Id  | Decision                                                                                   | Why                                                                       |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| P1  | The prompt is the main control. The chat is always visible on the right                    | The owner asked where the prompt goes                                     |
-| P2  | A person changes each simple thing directly, and asks the AI for the rest                  | The owner asked if a human can edit                                       |
-| P3  | A direct change uses a harness tool, the same one that the AI uses                         | One set of rules and one undo history (decision E3)                       |
-| P4  | Scenes show as cards. The track view is behind the switch "Detailed timeline"              | Tracks are a tool for an expert                                           |
-| P5  | The person picks platforms. Platforms with the same size share one output                  | One render for TikTok, Reels, and Shorts                                  |
-| P6  | A direct change applies to each output that holds the clip                                 | One video in several shapes stays one video                               |
-| P7  | Keys and tools are in Settings. A step shows a key guide only when it needs the key        | A person who makes a first video needs no key screen                      |
-| P8  | The AI does not stop for approval before the first video. It asks before a paid video clip | The prototype has no stop. A video clip is the high cost                  |
-| P9  | `yumekit` with no arguments opens the start screen                                         | A person does not make a project folder by hand                           |
-| P10 | The interface uses the words of the prototype: Export, scene, voice, music, captions       | The words MCP, frame, track, render, asset, and props are for a developer |
+| Id  | Decision                                                                               | Why                                                                       |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| P1  | The prompt is the main control. The chat is always visible on the right                | A person starts and steers the work with words                            |
+| P2  | A person changes each simple thing directly, and asks the AI for the rest              | A small change is faster by hand than by a request                        |
+| P3  | A direct change uses a harness tool, the same one that the AI uses                     | One set of rules and one undo history (decision E3)                       |
+| P4  | Scenes show as cards. The track view is behind the switch "Detailed timeline"          | Tracks are a tool for an expert                                           |
+| P5  | The person picks platforms. Platforms with the same size share one output              | One render for TikTok, Reels, and Shorts                                  |
+| P6  | A direct change applies to each output that holds the clip                             | One video in several shapes stays one video                               |
+| P7  | Keys and tools are in Settings. A step shows a key guide only when it needs the key    | A person who makes a first video needs no key screen                      |
+| P8  | A clip waits for an approved start picture while "Approve pictures before clips" is on | A video clip is the high cost (document 21)                               |
+| P9  | `yumekit` with no arguments opens the start screen                                     | A person does not make a project folder by hand                           |
+| P10 | The interface uses the words of the prototype: Export, scene, voice, music, captions   | The words MCP, frame, track, render, asset, and props are for a developer |
 
 ## Platforms
 
@@ -47,8 +43,6 @@ A platform is a place where the person publishes. The catalog is a fixed list in
 - Each distinct output aspect ratio needs matching full-frame generated shots. See [generated video](09-generated-video.md#kit-scene-video-clip).
 
 ### Details of platforms
-
-WP27 made these choices where the section "Platforms" gives no rule.
 
 - The store has the edit `setOutputPlatforms` (`outputId`, `platforms`). `add_platform` and `remove_platform` each send one batch of edits to `applyEdits`, so each call is one undo step.
 - The store checks that a platform is on one output only, and that the output has the size of the platform.
@@ -79,8 +73,6 @@ The scenes row is the first scene track that is not a caption track, as in docum
 
 ### Details of direct changes
 
-These rules came from the build of WP28.
-
 1. Each tool sends one `setTimeline` edit for each changed output, and `duplicate_scene_clip` also sends one `putScene` edit for each copy. All edits go in one `applyEdits` call, so one call is one undo step. The 15 edit kinds of document 03 stay.
 2. The rule for the scenes row has one copy: `scenesRowOf` and `isCaptionTrack` in `@yumekit/project`. The entry `@yumekit/project/scenes-row` gives the same functions with no Node code. The editor imports only that entry, so the dependency table of document 01 permits it. The editor build then needs the `dist` folder of `@yumekit/project`. CI makes it with `tsc --build` in `pnpm typecheck`, before `pnpm test`.
 3. The order of the row is the start order of its clips. A later clip is a clip after the changed clip in that order.
@@ -100,7 +92,6 @@ The prototype is the reference for each screen. This list gives the behavior beh
 | Screen   | Behavior                                                                                                                                              |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start    | The prompt, the platforms, the length, "Make the video", the AI line with "Change", and the recent projects                                           |
-| Making   | The editor while the first request runs and the project has no scene: plain steps and the scene cards as they appear, and "Stop"                      |
 | Editor   | Platform tabs, the preview, Play, the scene cards, the rows Voice, Music, and Captions, the switch "Detailed timeline", and the side panel            |
 | Chat     | The requests, the answers, each change with "Undo", the suggestions, and the prompt box with the scene chip. Document 12 has the interface            |
 | Scene    | The form of document 11 for the picked scene, with the length and the name of the scene. It is a tab next to Chat                                     |
@@ -114,9 +105,9 @@ The prototype is the reference for each screen. This list gives the behavior beh
 2. A card moves by drag, and also by the keys Left and Right with Alt on a picked card. Each move calls `move_scene_clip`. In a film with chapters, a move of a scene into another chapter calls `set_chapters` (document 21, "Details of WP84").
 3. The "+" between two cards opens one line: "Describe the new scene". The editor sends it to the chat as a request that names the two neighbor scenes.
 4. "Edit text" opens the Scene tab and puts the cursor in the first text field.
-5. A click on a text in the preview changes it in place (work package WP33). Before WP33, the click opens the Scene tab, as "Edit text" does.
+5. A click on a text in the preview changes it in place.
 6. A sound row shows when its track exists. The voice row is the track with the voice clips. The captions row is the caption track. The music row is each other audio track, except `video-sound` and each `sounds` track. Each `sounds` track has the row "Sounds" (document 16, "Details of WP47"). The switch calls `set_track_off`. "Change" puts a start of a request in the prompt box, for example "Change the voice to ", and moves the cursor there.
-7. The detailed timeline is the view of document 11. Since WP84, the person changes it by drag (document 21, T16).
+7. The detailed timeline is the view of document 11. The person changes it by drag (document 21, T16).
 8. The Export button replaces Render. A platform row maps to its output. The sheet renders each needed output once.
 9. A change by the person shows in the chat as one line, for example "You changed the text of scene 4.", with "Undo".
 
@@ -128,13 +119,11 @@ The prototype is the reference for each screen. This list gives the behavior beh
 
 ### Details of the editor layout
 
-WP29 made these choices where this document and the prototype give no rule.
-
 1. The editor reads the platform catalog from the entry `@yumekit/project/platforms`. The entry has no Node code, as `@yumekit/project/scenes-row`. Document 01 and `scripts/importRules` permit it.
 2. The prototype has the theme switch only in its review bar. The editor keeps it as a quiet text button in the top bar, before Settings. At the width of a phone, the button is not shown, and the theme stays as it is.
 3. The prototype has no control to remove a platform. The open list of "Add a platform" shows a quiet button "Remove <platform>" for each platform that the project has. It calls `remove_platform`. When the output has no other platform and the project has another output, the tool removes the output with its timeline. `Cmd+Z` brings it back.
 4. The platform tabs use the roles `tablist` and `tab`. A tab of an output with no platform shows the label of the output and its shape, such as "16:9". When a part of the shape is more than 32, the tab shows the size.
-5. The line under the preview gives the platform and the size only. The words "Click the text in the video to change it" come with WP33, because a click in the preview does nothing before then. WP84 removed the line, as the prototype has none (document 21, "Details of WP84").
+5. The preview has no line of help under it.
 6. A click on a card picks it and moves the playhead to its start, as in the prototype. It does not open the Scene tab. A second click on the picked card removes the pick. The pick stays while the playhead moves, so item 5 of "Details of the editor" in document 11 applies only to the card that the playhead shows. The Scene tab is off when no scene is picked.
 7. A card shows the still of document 11 in a 16:9 box, with the full still in it. So a card has one size for each shape.
 8. A sound row shows the `text` or the `prompt` of the first clip of its track. The captions row shows "Word by word", because the caption scene shows one word at a time. A second music track gets the row "Music 2". The switch shows the stored state, so it changes when the new snapshot arrives.
@@ -144,10 +133,10 @@ WP29 made these choices where this document and the prototype give no rule.
 12. Export shows one row for each platform tab, then one row for each output with no platform. Before an export, a row shows the file name from the rule of "Details of platforms", copied in the editor. After an export, each row takes its file from `files` of the result. "Show the file" opens the video in a new tab, as "Open the video" did in document 11. The progress is one line for each row, with no count of frames. A failure shows under the first row of its output. The other rows of that output say "Did not export".
 13. The line under the Export button names the real folder, which ends in `renders`. The editor shows the message of a failed export as the tool gives it, as "Details of Render" in document 11 says. Such a message can name a frame.
 14. Settings shows "Limits" read only, with the seconds used and the limit. No harness tool and no engine request changes `limits.generatedVideoSeconds`, so the row tells the person to set it in `media-tools.json`.
-15. The Chat tab and Settings both show the agent setup of document 11. WP30 moved it out of the Chat tab, so only Settings shows it now. Line 2 of the prompt says "tool servers", because the interface does not show the word MCP. The command and the configuration blocks keep their text, because the person copies them as they are.
+15. Settings shows the agent setup of document 11. Line 2 of the prompt says "tool servers", because the interface does not show the word MCP. The command and the configuration blocks keep their text, because the person copies them as they are.
 16. The Make a clip sheet has the title "Make a real video clip" and the layout of the sheets of the prototype. Its texts say "first picture" and give times in seconds. "Add the key" in the sheet opens Settings with that tool open. The full rework is WP32.
 17. While a sheet is open, the editor below it is `inert`.
-18. WP33 changes a text in the preview page, inside the preview. The editor cannot reach the elements of the page, because the page has another origin. The page tells the editor the scene id, the path of the prop, and the new text (document 11, "Details of the preview page").
+18. A text changes in the preview page, inside the preview. The editor cannot reach the elements of the page, because the page has another origin. The page tells the editor the scene id, the path of the prop, and the new text (document 11, "Details of the preview page").
 19. A text can change when its element has the mark of document 02 and the stored prop at that path is a string or has no value. So a kit text that draws its default, such as "Title", can change too. Each other text of the picture does not take a click.
 20. A click on a text selects the whole text, as "Edit text" does in the Scene tab. Enter or a click outside saves. Escape cancels. Line breaks and runs of spaces become one space. An empty text and an unchanged text call no tool.
 21. The click sends `text-editing` at once, and the editor pauses the play. So the play stops before the edit starts.
@@ -156,7 +145,7 @@ WP29 made these choices where this document and the prototype give no rule.
 24. The preview is not in the tab order. So the Scene tab stays the way to change a text with the keyboard.
 25. A custom scene uses the same mark. The scene guide of `get_scene_guide` tells the AI to put `data-text-prop` on each element that shows a text prop.
 26. The editor saves the text changes one after another. When a change comes before the snapshot of the last saved change, the editor starts from the props of that saved change. So a quick second change keeps the first one.
-27. WP32 made the next choices for the Make a clip sheet. The sheet opens from "Make a real video clip" on a picked card and from the Scene tab. The line under the title says "For scene 2: <title>.", with the number of the clip in the scenes row of the current output.
+27. The sheet opens from "Make a real video clip" on a picked card and from the Scene tab. The line under the title says "For scene 2: <title>.", with the number of the clip in the scenes row of the current output.
 28. The prompt starts from the scene. For a `video-clip` scene of a generated video, it is the prompt of that video. For another scene, it is each text prop as a sentence, then "Natural light." The camera comes from the camera move of the sheet (document 16, "Details of WP41"). A prop whose name ends in `Id` or `Ids` is not a text. A scene with no text prop uses its title.
 29. Each model row shows the price for the picked settings. For a model that is not picked, the editor carries the picked values over to that model, as it does when the person picks the model. A model whose server needs a key shows its price and "Needs a key".
 30. A picked model whose server needs a key shows "<server> needs a key", the price of the clip after the key, and the key guide of its first missing key. This replaces "Add the key" of item 16. The button says "Save the key and continue". After the save, `media-servers-changed` reads the servers again, and the sheet shows the price and "Make the clip" with the same prompt, model, and settings. The sheet does not start the clip by itself, because a clip can cost money (decision P8).
@@ -170,8 +159,6 @@ WP29 made these choices where this document and the prototype give no rule.
 38. The control of the first picture says "Start on this picture". It shows only when the picked model has `first_frame` in `accepts` (document 16). A model with no `accepts` keeps the control, as before. For a model without it, the sheet sends no `first_frame_asset_id` and needs no picture to make the clip.
 
 ### Details of the chat panel
-
-WP30 made these choices where this document, document 12, and the prototype give no rule.
 
 1. The chat stays in the page when the Scene tab shows. So the draft, the scroll place, and the history stay when the person comes back to Chat.
 2. The answer shows as plain text, with its line breaks. The editor has no markdown library, and a text of the AI never goes into the page as HTML.
@@ -207,27 +194,13 @@ WP30 made these choices where this document, document 12, and the prototype give
 - The first request that the engine gets is the text of the person, then one line with the platforms and one line with the length.
 - The home server stops each engine that it started when it stops.
 
-The Making screen shows five steps. The engine does not report steps. The editor derives each step from the tool calls of the first request (document 12 gives them as events).
-
-| Step         | Done when the request called                               |
-| ------------ | ---------------------------------------------------------- |
-| Script       | `set_script`                                               |
-| Pictures     | `generate_asset` for an image, or `put_scene` for 2 scenes |
-| Voice        | `place_narration`                                          |
-| Music        | `generate_asset` for music                                 |
-| Put together | `set_timeline`, or the request ended                       |
-
-A step that is not done shows as skipped when a later step is done, and when the request ends.
-
 ### Details of the start screen
-
-WP31 made these choices where this document and the prototype give no rule.
 
 1. The home server is `startHomeServer` in `packages/engine/src/home`. It takes `editorFolder`, `port`, and `serverCommandOf`, a function that gives the `serverCommand` of a project folder. The import rules do not change.
 2. The engine and the home server share one request handler with a list of routes. So the token, the `Host` check, and the `Origin` check have one copy. The home server has no WebSocket. It closes each upgrade request.
 3. `GET /api/health` of the home server gives `{ name: "yumekit", server: "home", version }`. The app shows the start screen for `server: "home"`. The engine answer stays as it is.
 4. `agents` of `GET /api/home` lists Claude Code, Codex, and Cursor, each with `installed`, `in_use`, and `sign_in`. `in_use` follows the choice of the chat (document 12). `sign_in` is only for the agent in use.
-5. `POST /api/home/projects` takes a request of 1 to 20,000 characters after trim, as the chat does (WP70). At the limit, the start screen says so and keeps no more. It keeps each platform once, in catalog order. It answers status 200 with `{ url, folder, first_request }`.
+5. `POST /api/home/projects` takes a request of 1 to 20,000 characters after trim, as the chat does. At the limit, the start screen says so and keeps no more. It keeps each platform once, in catalog order. It answers status 200 with `{ url, folder, first_request }`.
 6. The folder name is the first six words of the first line, in lower case. Each run of other characters becomes one hyphen, with at most 48 characters. An empty result becomes `video`. A taken name gets `-2`, `-3`, and so on. Only letters, digits, and hyphens remain, and the server checks that the folder is a direct child of the projects folder.
 7. The project name is the first six words of the first line, with a capital first letter and no punctuation at the end. An empty result becomes "New video". The frame rate is 30.
 8. The outputs follow `add_platform` from a project with no output: one output for each size, in catalog order, with the output id and the label of the catalog. So a project with no YouTube, X, or LinkedIn has no `wide` output.
@@ -237,60 +210,17 @@ WP31 made these choices where this document and the prototype give no rule.
 12. A failed write of `recent.json` does not stop a create or an open. `yumekit open` prints one line about it. `yumekit open` records the folder also when an engine already runs.
 13. `projectsFolder` in `settings.json` is an absolute path or starts with `~/`. Another value gives `settings-not-valid` (409).
 14. The home server stops only the engines that it started. An engine of another `yumekit open` keeps running. A second `yumekit` starts a second home server on another port.
-15. "Change" shows the line "You can pick another AI in Settings of the editor, after the project opens." The settings route of WP30 was not on `main` at the build of WP31.
+15. "Change" shows the line "You can pick another AI in Settings of the editor, after the project opens."
 16. The prototype has "Custom size" on the start screen. The catalog has no custom platform, so the start screen leaves it out.
-17. The editor shows the Making screen when the chat has one request and its answer runs at the first load. This is also true when a scene exists, because a fast request can add a scene before the page loads.
-18. While the request runs, only a step after the last done step can be in progress ("Working"). It is the first step after the last done step that is not done. A step that is not done and has a done step after it is skipped. When the request ends, each step that is not done is skipped. "Pictures" is done after `generate_asset` with an asset from `generate_image`, or after `put_scene` for 2 scenes. "Music" is done after `generate_asset` with an asset from `generate_music`. "Put together" is done after `set_timeline`, or when the answer ends as `done`. A failed request shows it as skipped.
-19. A done step says "The script is ready", "2 pictures are ready", "The voice is ready", "The music is ready", or "The video is ready". A skipped step says "Skipped".
-20. "Open the editor" shows when the project has a scene. When the answer is `done`, the screen says "Your video is ready" and stays, with "Open the editor" as the main button (document 15, S4). After "Stop", the editor shows at once.
-21. The line above the title is the request text before its `Platforms:` line.
-22. The editor keeps the theme in `localStorage`, which is separate for each port. So the start screen and the editor can show different themes. This is an inference from the browser rule, not a measured fault.
-23. The release check runs with a temporary `YUMEKIT_CONFIG_DIRECTORY` and also loads the page of `yumekit --no-browser`.
-24. An AI makes each scene first and places the clips last. So during the Making screen, a scene often has no clip, and `preview_frames` has no frame for it. A real project of the owner showed three black cards for this reason. The Making cards take the picture of a scene with a clip from `preview_frames`, and the picture of a scene with no clip from `preview_scenes` (document 05).
-25. A Making card has the shape of the first output: its box has the width and the height of that output as its aspect ratio. Item 7 of "Details of the editor layout" stays the rule for the scene cards of the editor.
-26. A Making card with no picture yet shows the words "Making the picture" on the surface color. It never shows an empty dark box. If the picture cannot be made, the card shows "No picture".
-27. `preview_scenes` draws a scene with its stored props and at the frame rate of the project. So a scene alone is 90 frames at 30 frames per second, and its picture is frame 68. The frame is the smaller of `round(0.75 * length)` and the last frame, as for the stills of document 11. Only the scene draws: no other track, no captions, and no sound.
-28. `@yumekit/render` draws the scene with `renderSceneFrame` (document 04). It uses the stage page of `renderFrame`, so the renderer has one drawing path. The harness checks each scene id before it draws, and the result gives `scene_id`, `frame`, `width_pixels`, and `height_pixels` for each picture.
-29. A Making card uses the scale of the scenes row stills of document 11: the smallest of 0.25, 0.5, and 1 that gives a picture 380 pixels wide or more. A 1080 by 1920 output gives a 540 by 960 picture.
-30. A Making card keeps its last picture while the editor reads the pictures again after a change. A card of a new scene shows "Making the picture" until its first picture comes. The empty places after the cards also have the shape of the first output.
+17. The editor keeps the theme in `localStorage`, which is separate for each port. So the start screen and the editor can show different themes. This is an inference from the browser rule, not a measured fault.
+18. The release check runs with a temporary `YUMEKIT_CONFIG_DIRECTORY` and also loads the page of `yumekit --no-browser`.
+19. `preview_scenes` draws a scene with its stored props and at the frame rate of the project. So a scene alone is 90 frames at 30 frames per second, and its picture is frame 68. The frame is the smaller of `round(0.75 * length)` and the last frame, as for the stills of document 11. Only the scene draws: no other track, no captions, and no sound.
+20. `@yumekit/render` draws the scene with `renderSceneFrame` (document 04). It uses the stage page of `renderFrame`, so the renderer has one drawing path. The harness checks each scene id before it draws, and the result gives `scene_id`, `frame`, `width_pixels`, and `height_pixels` for each picture.
 
-## Work packages
+## Long requests
 
-| Id   | Scope                                                                                                                                       | Needs            |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| WP26 | The brain runner and the chat interface of the engine (document 12)                                                                         |                  |
-| WP27 | Platforms: the catalog, `platforms` on an output, `add_platform`, `remove_platform`, and one file for each platform in `render_video`       |                  |
-| WP28 | The four scene clip tools, `off` on a track, and `set_track_off`, with the preview and the renderer                                         |                  |
-| WP29 | The editor layout of the prototype: top bar, platform tabs, scene cards with actions, sound rows, the timeline switch, Export, and Settings | WP27, WP28       |
-| WP30 | The chat panel, the Scene tab next to it, the scene chip, the suggestions, and "Undo" on each change                                        | WP26, WP29       |
-| WP31 | The home server, `yumekit` with no arguments, the start screen, and the Making screen                                                       | WP26, WP27, WP29 |
-| WP32 | "Make a real video clip" from a scene, with the key guide in place                                                                          | WP29             |
-| WP33 | A text of the preview changes in place                                                                                                      | WP29             |
-| WP36 | `preview_scenes`, and Making cards that show each scene in the shape of the output                                                          | WP31             |
-
-WP26, WP27, and WP28 start together.
-
-### Checks
-
-1. WP27: a project with YouTube and TikTok gets Instagram Reel with no new output, and Square with a new output that has the scenes of the nearest shape. Export writes one file for each platform, and two platforms of one output have the same bytes.
-2. WP28: each tool is one undo step, changes each output that holds the clip, and reports `voice_may_not_match` only when a voice clip exists. A track that is off is absent from the preview and from the rendered file.
-3. WP29: each action of a picked card changes the preview. A card moves by drag and by the keys. Each screen matches the prototype in dark and in light, at 1440, at 1024, and at the width of a phone.
-4. WP30: a request shows its answer and its changes while they happen. "Undo" on the last change restores the project. The scene chip adds the picked scene to the request.
-5. WP31: `yumekit` opens the start screen. "Make the video" creates the folder, opens the editor, and starts the first request. A recent project opens.
-6. Each work package of the editor shows screenshots next to the prototype in its pull request.
-
-## Not in this version
-
-- A picker for the voice, the music, and the caption style. "Change" writes a request in this version.
-- An approval step for the script before the first pictures.
-- Safe areas for each platform, and publishing to a platform.
-- A desktop shell.
-
-### Details of WP69
-
-WP69 keeps the layout when a request is very long.
+The layout holds when a request is very long.
 
 1. The prompt box grows with its text up to 40 percent of the height of the Chat tab. Then the text scrolls inside the box. Send and the line under the box stay in place.
 2. A request in the chat shows at most 8 lines. A longer request ends with "Show all", and an open request ends with "Show less". The control is a button with `aria-expanded`, so the keyboard reaches it.
-3. The request on the Making screen shows at most 3 lines, with the same control. So the title and the steps stay in the first view.
-4. The chat list scrolls. A long request never changes the height of the Chat tab or of the page.
+3. The chat list scrolls. A long request never changes the height of the Chat tab or of the page.
