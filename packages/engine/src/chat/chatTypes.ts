@@ -115,6 +115,7 @@ export type ChatFailureKind =
   | "settings-not-valid"
   | "clip-not-found"
   | "change-not-found"
+  | "version-not-kept"
   | "file-not-found"
   | "questions-closed"
   | "answers-not-valid"

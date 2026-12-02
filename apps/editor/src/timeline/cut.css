@@ -24,7 +24,8 @@
   background: var(--ground);
 }
 
-.crop-controls {
+.crop-controls,
+.frame-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -36,13 +37,15 @@
   color: var(--muted);
 }
 
-.crop-controls legend {
+.crop-controls legend,
+.frame-controls legend {
   float: left;
   margin-right: 8px;
   color: var(--text);
 }
 
-.crop-controls label {
+.crop-controls label,
+.frame-controls label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -90,4 +93,42 @@
 
 .cut-history li[data-undone="true"] {
   opacity: 0.6;
+}
+
+.reframe-mark {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: var(--step--2);
+  line-height: 16px;
+}
+
+.frame-controls .fact {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.watch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.watch-bar p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.frame[data-earlier="true"] iframe {
+  pointer-events: none;
 }

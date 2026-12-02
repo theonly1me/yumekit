@@ -30,6 +30,10 @@ export interface Chat {
   ) => Promise<Outcome<RequestEntry | SteeringEntry, ChatFailure>>;
   stop: () => boolean;
   undoChange: (changeId: string) => Promise<Outcome<ChangeEntry, ChatFailure>>;
+  restoreChange: (
+    changeId: string,
+  ) => Promise<Outcome<{ restored: true }, ChatFailure>>;
+  stepsBeforeChange: (changeId: string) => Outcome<number, ChatFailure>;
   noteAiCall: (tool: string) => CallNote;
   runToolCall: <Value>(options: {
     caller: ToolCaller;

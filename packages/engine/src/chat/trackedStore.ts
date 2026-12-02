@@ -69,6 +69,12 @@ export function trackStore(store: ProjectStore): TrackedStore {
         reportIfCommitted({ kind: "undo", result, before });
         return result;
       },
+      restoreEarlier: async (stepsBack) => {
+        const before = store.read();
+        const result = await store.restoreEarlier(stepsBack);
+        reportIfCommitted({ kind: "edit", result, before });
+        return result;
+      },
       redo: async () => {
         const before = store.read();
         const result = await store.redo();

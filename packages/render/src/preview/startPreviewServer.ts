@@ -10,6 +10,10 @@ import { createPreviewState } from "./previewState.js";
 
 export interface PreviewServer {
   pageUrlOf: (outputId: string) => string;
+  earlierPageUrlOf: (request: {
+    outputId: string;
+    stepsBack: number;
+  }) => string;
   refresh: () => Promise<void>;
   close: () => Promise<void>;
 }
@@ -28,9 +32,12 @@ export async function startPreviewServer(options: {
     projectFolder,
     pagePlugin: previewPagePlugin({ state, events }),
   });
+  const pageUrlOf = (outputId: string) =>
+    `${server.origin}${previewPagePath}?output=${encodeURIComponent(outputId)}`;
   return succeed({
-    pageUrlOf: (outputId) =>
-      `${server.origin}${previewPagePath}?output=${encodeURIComponent(outputId)}`,
+    pageUrlOf,
+    earlierPageUrlOf: ({ outputId, stepsBack }) =>
+      `${pageUrlOf(outputId)}&stepsBack=${String(stepsBack)}`,
     refresh: async () => {
       events.sendRefresh(await state.refresh());
     },

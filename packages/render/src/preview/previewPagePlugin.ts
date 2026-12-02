@@ -14,8 +14,16 @@ import {
 import type { PreviewEvents } from "./previewEvents.js";
 import type { PreviewState } from "./previewState.js";
 
-function outputIdOf(url: string | undefined): string {
-  return new URL(url ?? "/", "http://preview").searchParams.get("output") ?? "";
+function previewRequestOf(url: string | undefined): {
+  outputId: string;
+  stepsBack: number | undefined;
+} {
+  const parameters = new URL(url ?? "/", "http://preview").searchParams;
+  const stepsBack = Number(parameters.get("stepsBack") ?? Number.NaN);
+  return {
+    outputId: parameters.get("output") ?? "",
+    stepsBack: Number.isInteger(stepsBack) ? stepsBack : undefined,
+  };
 }
 
 export function previewPagePlugin(options: {
@@ -39,7 +47,7 @@ export function previewPagePlugin(options: {
       server.middlewares.use(previewDataPath, (...parameters) => {
         const [request, response, next] = parameters;
         state
-          .previewDataOf(outputIdOf(request.url))
+          .previewDataOf(previewRequestOf(request.url))
           .then((data) => {
             response.setHeader("Content-Type", "application/json");
             response.setHeader("Cache-Control", "no-store");

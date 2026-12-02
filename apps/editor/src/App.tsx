@@ -15,6 +15,7 @@ import { useReadySignal } from "./project/ready/useReadySignal.js";
 import { chaptersOf } from "./project/takes/verdicts.js";
 import { useScreen } from "./project/useScreen.js";
 import { StateScreen } from "./shell/StateScreen.js";
+import { VersionWatchProvider } from "./timeline/versionWatch.js";
 
 const Editor = lazy(() =>
   import("./shell/Editor.js").then((module) => ({ default: module.Editor })),
@@ -39,16 +40,22 @@ function ProjectScreens(props: {
   if (screen === "editor") {
     return (
       <Suspense fallback={<StateScreen state={{ kind: "loading" }} />}>
-        <Editor
-          initialScene={initialScene}
-          chat={chat}
+        <VersionWatchProvider
           client={client}
-          snapshot={snapshot}
-          projectFolder={props.projectFolder}
-          onBackToProject={() => {
-            go("project");
-          }}
-        />
+          chat={chat}
+          revision={snapshot.revision}
+        >
+          <Editor
+            initialScene={initialScene}
+            chat={chat}
+            client={client}
+            snapshot={snapshot}
+            projectFolder={props.projectFolder}
+            onBackToProject={() => {
+              go("project");
+            }}
+          />
+        </VersionWatchProvider>
       </Suspense>
     );
   }

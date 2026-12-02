@@ -16,6 +16,7 @@ import { sendJson, type Failure } from "./responses.js";
 const statusByKind: Partial<Record<ChatFailureKind, number>> = {
   "clip-not-found": 404,
   "change-not-found": 404,
+  "version-not-kept": 410,
   "file-not-found": 404,
   "answers-not-valid": 400,
 };
@@ -80,6 +81,14 @@ async function undoChange(exchange: Exchange) {
   return undefined;
 }
 
+async function restoreChange(exchange: Exchange) {
+  const [changeId = ""] = exchange.parameters;
+  const restored = await exchange.context.chat.restoreChange(changeId);
+  if (!restored.ok) return httpFailureOf(restored.failure);
+  sendJson({ response: exchange.response, status: 200, body: restored.value });
+  return undefined;
+}
+
 export const chatRoutes: Route[] = [
   { method: "GET", pattern: ["api", "chat"], handle: readChat },
   {
@@ -103,5 +112,10 @@ export const chatRoutes: Route[] = [
     method: "POST",
     pattern: ["api", "chat", "changes", anySegment, "undo"],
     handle: undoChange,
+  },
+  {
+    method: "POST",
+    pattern: ["api", "chat", "changes", anySegment, "restore"],
+    handle: restoreChange,
   },
 ];

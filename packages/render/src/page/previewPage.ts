@@ -27,6 +27,7 @@ type LoadedPreview =
 
 const parameters = new URLSearchParams(window.location.search);
 const outputId = parameters.get("output") ?? "";
+const stepsBack = parameters.get("stepsBack");
 const parentOrigin = permittedOriginOf(parameters.get("parentOrigin"));
 const stageElement = document.querySelector<HTMLElement>("#stage");
 const errorLog = createSceneErrorLog();
@@ -47,7 +48,7 @@ function reply(message: PreviewReply): void {
 
 async function fetchPreviewData(): Promise<PreviewData> {
   const response = await fetch(
-    `${previewDataPath}?output=${encodeURIComponent(outputId)}`,
+    `${previewDataPath}?output=${encodeURIComponent(outputId)}${stepsBack === null ? "" : `&stepsBack=${encodeURIComponent(stepsBack)}`}`,
   );
   const body: unknown = await response.json();
   if (!isPreviewData(body)) {

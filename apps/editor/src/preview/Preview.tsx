@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { Output, Snapshot } from "../engine/snapshot.js";
 import { clockText } from "../timeline/clock.js";
+import { useVersionWatch } from "../timeline/versionWatch.js";
+import { WatchBar } from "../timeline/WatchBar.js";
 import type { PreviewFailure } from "./previewQueue.js";
 import { useFitScale } from "./useFitScale.js";
 import { usePreviewChannel } from "./usePreviewChannel.js";
 import { useTextInPlace } from "./useTextInPlace.js";
 
-type PageState =
-  | { outputId: string; kind: "loaded"; pageUrl: string }
-  | { outputId: string; kind: "failed"; message: string };
+type PageState = { outputId: string; changeId: string | undefined } & (
+  { kind: "loaded"; pageUrl: string } | { kind: "failed"; message: string }
+);
 
 function failureText(options: {
   failure: PreviewFailure;
@@ -24,21 +26,28 @@ function failureText(options: {
   return `${where}. ${failure.message}`;
 }
 
-function usePageState(options: { client: EngineClient; outputId: string }) {
-  const { client, outputId } = options;
+function usePageState(options: {
+  client: EngineClient;
+  outputId: string;
+  changeId: string | undefined;
+}) {
+  const { client, outputId, changeId } = options;
   const [page, setPage] = useState<PageState>();
 
   useEffect(() => {
     let isCurrent = true;
-    client
-      .preview(outputId)
+    const shown = { outputId, changeId };
+    (changeId === undefined
+      ? client.preview(outputId)
+      : client.earlierPreview({ outputId, changeId })
+    )
       .then((reply) => {
         if (!isCurrent) return;
         setPage(
           reply.ok
-            ? { outputId, kind: "loaded", pageUrl: reply.value.pageUrl }
+            ? { ...shown, kind: "loaded", pageUrl: reply.value.pageUrl }
             : {
-                outputId,
+                ...shown,
                 kind: "failed",
                 message:
                   reply.failure.kind === "request-failed"
@@ -48,14 +57,16 @@ function usePageState(options: { client: EngineClient; outputId: string }) {
         );
       })
       .catch((error: unknown) => {
-        setPage({ outputId, kind: "failed", message: String(error) });
+        setPage({ ...shown, kind: "failed", message: String(error) });
       });
     return () => {
       isCurrent = false;
     };
-  }, [client, outputId]);
+  }, [client, outputId, changeId]);
 
-  return page?.outputId === outputId ? page : undefined;
+  return page?.outputId === outputId && page.changeId === changeId
+    ? page
+    : undefined;
 }
 
 export function Preview(props: {
@@ -72,7 +83,12 @@ export function Preview(props: {
     snapshot: props.snapshot,
     onEditing: props.onTextEditing,
   });
-  const page = usePageState({ client, outputId: output.id });
+  const { watched } = useVersionWatch();
+  const page = usePageState({
+    client,
+    outputId: output.id,
+    changeId: watched?.changeId,
+  });
   const pageUrl = page?.kind === "loaded" ? page.pageUrl : undefined;
   const frameElement = useRef<HTMLIFrameElement>(null);
   const failure = usePreviewChannel({
@@ -92,6 +108,7 @@ export function Preview(props: {
 
   return (
     <>
+      <WatchBar />
       <div
         className="frame-area"
         id="preview-area"
@@ -106,6 +123,7 @@ export function Preview(props: {
         <div
           className="frame"
           data-output={output.id}
+          data-earlier={watched !== undefined}
           style={{
             width: output.widthPixels * scale,
             height: output.heightPixels * scale,
