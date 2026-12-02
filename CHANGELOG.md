@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/theonly1me/yumekit/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* **editor:** list the media of each chapter with discard and restore, and show draft clips apart from finals ([#158](https://github.com/theonly1me/yumekit/issues/158)) ([6ce6c87](https://github.com/theonly1me/yumekit/commit/6ce6c87386d083774fa9d629ceb546f759f0eb91))
+* **editor:** mark ranges in a review, show the lead's newest change on the timeline, and list the History of the Cut ([#157](https://github.com/theonly1me/yumekit/issues/157)) ([0351f9d](https://github.com/theonly1me/yumekit/commit/0351f9d6768d69cc6197222e5bf68ed01af612ed))
+* **editor:** show the Board with chapters, every version under its shot, and names that change in place ([#155](https://github.com/theonly1me/yumekit/issues/155)) ([140669b](https://github.com/theonly1me/yumekit/commit/140669b894bc05b1a361223ed6b69936d686bfbb))
+* **editor:** split and crop clips in the Cut, zoom the timeline with the wheel, and focus one chapter ([#156](https://github.com/theonly1me/yumekit/issues/156)) ([99e31b7](https://github.com/theonly1me/yumekit/commit/99e31b74881e953e0647c68e7a5ebb8dff3d74ad))
+* **project:** add shot names, chapter prose, and a shot lock that the AI cannot change ([#153](https://github.com/theonly1me/yumekit/issues/153)) ([3273b58](https://github.com/theonly1me/yumekit/commit/3273b58d30de05bb321e25b76281963bc3060d72))
+* **prototype:** add the seventh pass with one cut, notes, and a real editor ([#150](https://github.com/theonly1me/yumekit/issues/150)) ([4e0e173](https://github.com/theonly1me/yumekit/commit/4e0e173ebe4b9de97a75bd55dcf1aefd6e842084))
+
 ## [0.3.0](https://github.com/theonly1me/yumekit/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 
