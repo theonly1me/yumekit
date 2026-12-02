@@ -95,6 +95,7 @@ export function TalkingClipSheet(props: {
     sceneId: target.sceneId,
     scenes: snapshot.scenes,
     assets: snapshot.assets,
+    shots: snapshot.bible.storyPlan?.shots,
   });
   const number = sceneNumberOf({ snapshot, output, clipId: target.id });
   const sceneName =

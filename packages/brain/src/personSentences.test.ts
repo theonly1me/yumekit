@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { defaultPersonSentence, personSentenceOf } from "./index.js";
+import {
+  defaultPersonSentence,
+  leadSentenceOf,
+  personSentenceOf,
+} from "./index.js";
 
 const toolsThatChangeTheProject = [
   "set_script",
@@ -10,6 +14,13 @@ const toolsThatChangeTheProject = [
   "set_story",
   "set_story_plan",
   "set_chapters",
+  "set_chapter_text",
+  "set_shot_name",
+  "set_shot_look",
+  "set_shot_lock",
+  "set_asset_label",
+  "discard_asset",
+  "split_clip",
   "record_lesson",
   "open_take",
   "ready_take",
@@ -74,5 +85,12 @@ describe("the sentence of a change of the person", () => {
     const sentences = toolsThatChangeTheProject.map(personSentenceOf);
 
     expect(new Set(sentences).size).toBe(sentences.length);
+  });
+});
+
+describe("the sentence of a change of the lead", () => {
+  it("names the lead and what changed", () => {
+    expect(leadSentenceOf("split_clip")).toBe("The lead split a clip.");
+    expect(leadSentenceOf("not_a_tool")).toBeUndefined();
   });
 });

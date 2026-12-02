@@ -1,4 +1,3 @@
-import type { FilmChapters } from "../chapters/filmChapters.js";
 import type { Asset, Scene, SceneClip, Snapshot } from "../engine/snapshot.js";
 import { sceneNameById } from "../names/index.js";
 
@@ -13,24 +12,15 @@ export interface VideoFrame {
 
 export function cutClipNameOf(options: {
   snapshot: Snapshot;
-  film: FilmChapters;
   clip: SceneClip;
 }): string {
-  const { snapshot, clip } = options;
-  const shotId = options.film.cards.find(
-    (card) => card.clip.id === clip.id,
-  )?.shotId;
-  const shot = snapshot.bible.storyPlan?.shots.find(
-    (each) => each.id === shotId,
-  );
-  return (
-    shot?.name ??
-    sceneNameById({
-      sceneId: clip.sceneId,
-      scenes: snapshot.scenes,
-      assets: snapshot.assets,
-    })
-  );
+  const { snapshot } = options;
+  return sceneNameById({
+    sceneId: options.clip.sceneId,
+    scenes: snapshot.scenes,
+    assets: snapshot.assets,
+    shots: snapshot.bible.storyPlan?.shots,
+  });
 }
 
 function shapeOf(size: { widthPixels: number; heightPixels: number }): number {

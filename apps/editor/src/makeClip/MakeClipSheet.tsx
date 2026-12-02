@@ -71,6 +71,7 @@ export function MakeClipSheet(props: {
     sceneId: target.sceneId,
     scenes: snapshot.scenes,
     assets: snapshot.assets,
+    shots: snapshot.bible.storyPlan?.shots,
   });
   const scenePicture = useScenePicture({
     client,

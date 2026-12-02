@@ -63,6 +63,7 @@ export function ExportRowList(props: {
                           sceneId: failed.failedAt.sceneId,
                           scenes: snapshot.scenes,
                           assets: snapshot.assets,
+                          shots: snapshot.bible.storyPlan?.shots,
                         })
                   }
                   onOpenScene={(failedAt) => {

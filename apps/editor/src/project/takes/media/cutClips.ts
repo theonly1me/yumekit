@@ -33,7 +33,7 @@ export function cutClipsOf(options: {
     Math.round(((frame - firstFrame) / framesPerSecond) * 10) / 10;
   return cards.map(({ clip }) => ({
     clipId: clip.id,
-    name: cutClipNameOf({ snapshot, film, clip }),
+    name: cutClipNameOf({ snapshot, clip }),
     seconds: secondsOf(clip.startFrame),
     endSeconds: secondsOf(clip.startFrame + clip.durationFrames),
   }));

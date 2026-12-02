@@ -1,5 +1,5 @@
 import type { Asset, Scene, SceneClip } from "../../engine/snapshot.js";
-import { sceneNameOf } from "../../names/index.js";
+import { sceneNameOf, type NamedShot } from "../../names/index.js";
 import type { AudioTrack } from "../../sound/soundRowFacts.js";
 
 export interface VoiceWindow {
@@ -47,6 +47,7 @@ export function voiceLinesOf(options: {
   sceneClips: SceneClip[];
   scenes: Scene[];
   assets: Asset[];
+  shots: readonly NamedShot[] | undefined;
 }): VoiceLine[] {
   const { track, scenes, assets } = options;
   const voiceClips = [...(track?.clips ?? [])].sort(
@@ -62,7 +63,7 @@ export function voiceLinesOf(options: {
     const sceneLabel =
       scene === undefined
         ? `Scene ${String(index + 1)}`
-        : `Scene ${String(index + 1)}: ${sceneNameOf({ scene, assets })}`;
+        : `Scene ${String(index + 1)}: ${sceneNameOf({ scene, assets, shots: options.shots })}`;
     return voiceClips.flatMap((voiceClip): VoiceLine[] => {
       if (!hasWords(voiceClip.assetId)) return [];
       const window = windowOf({ sceneClip, voiceClip });

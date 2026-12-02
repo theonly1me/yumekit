@@ -27,7 +27,13 @@ export function voiceFactsOf(snapshot: Snapshot): VoiceFacts {
   const sceneClips =
     timeline === undefined ? [] : mainSceneClipsOf({ timeline, scenes });
   const clips = track?.clips ?? [];
-  const lines = voiceLinesOf({ track, sceneClips, scenes, assets });
+  const lines = voiceLinesOf({
+    track,
+    sceneClips,
+    scenes,
+    assets,
+    shots: snapshot.bible.storyPlan?.shots,
+  });
   const voiceAssets = clips.flatMap((clip) =>
     assets.filter((asset) => asset.id === clip.assetId),
   );

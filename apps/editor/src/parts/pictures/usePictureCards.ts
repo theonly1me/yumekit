@@ -72,7 +72,11 @@ export function usePictureCards(options: {
   return [...placed, ...unplaced].map((...[card, index]) => ({
     ...card,
     number: index + 1,
-    name: sceneNameOf({ scene: card.scene, assets: snapshot.assets }),
+    name: sceneNameOf({
+      scene: card.scene,
+      assets: snapshot.assets,
+      shots: snapshot.bible.storyPlan?.shots,
+    }),
     picture: pictures.get(card.key),
   }));
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { personSentenceOf } from "@yumekit/brain";
+import { leadSentenceOf, personSentenceOf } from "@yumekit/brain";
 import { actSummaryOf } from "./actSummary.js";
 import type { ChatLog } from "./chatLog.js";
 import type { ChangeAuthor, ChangeEntry } from "./chatTypes.js";
@@ -18,7 +18,9 @@ export interface ChangeLedger {
 }
 
 function summaryOf(caller: ToolCaller | undefined): string {
-  if (caller?.by === "ai") return agentChangeSummary;
+  if (caller?.by === "ai") {
+    return leadSentenceOf(caller.tool) ?? agentChangeSummary;
+  }
   return caller?.summary ?? personSentenceOf(caller?.tool ?? "");
 }
 

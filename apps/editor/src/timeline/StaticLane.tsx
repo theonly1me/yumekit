@@ -1,6 +1,6 @@
 import { useChangedClips } from "./versionWatch.js";
 import type { Asset, Scene, Track } from "../engine/snapshot.js";
-import { sceneNameById } from "../names/index.js";
+import { sceneNameById, type NamedShot } from "../names/index.js";
 import { laneStyleOf } from "./pointerDrag.js";
 import { audioClipLabel, isCaptionTrack } from "./timelineFacts.js";
 
@@ -16,6 +16,7 @@ export function StaticLane(props: {
   track: Track;
   scenes: Scene[];
   assets: Asset[];
+  shots: readonly NamedShot[] | undefined;
   lengthFrames: number;
   selectedClipId: string | undefined;
   onPick: (clip: { id: string; startFrame: number }) => void;
@@ -28,7 +29,12 @@ export function StaticLane(props: {
       ? track.clips.map((clip) => ({
           ...clip,
           kind: isCaptions ? "narration" : "scene",
-          label: sceneNameById({ sceneId: clip.sceneId, scenes, assets }),
+          label: sceneNameById({
+            sceneId: clip.sceneId,
+            scenes,
+            assets,
+            shots: props.shots,
+          }),
         }))
       : track.clips.map((clip) => ({
           ...clip,
