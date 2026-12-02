@@ -74,6 +74,7 @@ The packer cleans the compiled workspace output and builds it from the current s
 The owner published `0.1.0` from the computer on 2026-11-26. Each later version is published by GitHub Actions with npm trusted publishing: the workflow proves who it is with a short-lived identity token, so no npm token exists and no one types a one-time code.
 
 1. On each push to `main`, Release Please checks the commits and updates a release pull request when they warrant a version change.
+   - Before `1.0.0`, the commit type decides the step. `fix` and `feat` raise the patch version, for example `0.4.0` to `0.4.1`. A breaking change (`feat!` or a `BREAKING CHANGE` footer) raises the minor version. `chore`, `docs`, `ci`, `test`, and `refactor` make no release. The settings are `bump-patch-for-minor-pre-major` and `bump-minor-pre-major` in `release-please-config.json`.
 2. Review the proposed version and changelog. Merge the release pull request to approve publication.
 3. Release Please creates the tag and GitHub Release. It starts `release.yml` on that tag through a workflow dispatch.
 4. The publish job checks the GitHub Release, the commit on `main`, and the package version. It builds and tests the packed file before publishing it to npm.
