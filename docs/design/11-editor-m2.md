@@ -1,22 +1,20 @@
-# 11 The editor, milestone 2
+# 11 The engine and the editor app
 
-The editor is the screen of yumekit. A person sees the video, changes scenes, picks a model, adds a key, and renders. This document defines the engine that serves the editor, the editor app, and the work packages of the first usable version.
+The editor is the screen of yumekit. A person sees the video, changes scenes, picks a model, adds a key, and renders. This document defines the engine that serves the editor, the preview, the editor app, and the setup of an agent.
 
 The look comes from the approved prototype: dark by default, one typeface (Geist), thin lines, one accent, and the video as the only picture.
 
-Document 13 replaces the screens of this document. The engine, the preview, and the agent setup stay.
-
 ## Decisions
 
-| Id  | Decision                                                                                  | Why                                                                                      |
-| --- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| E1  | The editor is a web app that the engine serves on `127.0.0.1`. `yumekit open` starts it   | No Electron. A desktop shell with Tauri can wrap the same app later with no change to it |
-| E2  | One engine process owns one project folder. A second process connects to it               | The store has no lock between processes. Two stores on one folder lose edits             |
-| E3  | The editor changes a project only through the harness tools, the same ones an agent uses  | One set of rules and one undo history for a person and an agent                          |
-| E4  | The preview is the stage page of the renderer in an `iframe`                              | A preview and a render show the same picture, as document 04 requires                    |
-| E5  | Each request needs a session token, and the engine checks the `Host` and `Origin` headers | The engine can save a key and spend money. A web page in another tab must not reach it   |
-| E6  | The editor learns of a change from an event, then reads the project again                 | An agent can change the project while the person looks at it                             |
-| E7  | The agent panel is not in this document. The first version shows how to connect an agent  | The brain runner needs its own design (document 12)                                      |
+| Id  | Decision                                                                                  | Why                                                                                    |
+| --- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| E1  | The editor is a web app that the engine serves on `127.0.0.1`. `yumekit open` starts it   | No Electron                                                                            |
+| E2  | One engine process owns one project folder. A second process connects to it               | The store has no lock between processes. Two stores on one folder lose edits           |
+| E3  | The editor changes a project only through the harness tools, the same ones an agent uses  | One set of rules and one undo history for a person and an agent                        |
+| E4  | The preview is the stage page of the renderer in an `iframe`                              | A preview and a render show the same picture, as document 04 requires                  |
+| E5  | Each request needs a session token, and the engine checks the `Host` and `Origin` headers | The engine can save a key and spend money. A web page in another tab must not reach it |
+| E6  | The editor learns of a change from an event, then reads the project again                 | An agent can change the project while the person looks at it                           |
+| E7  | The editor connects the agent program of the person. The chat with it is in document 12   | The brain runner has its own design                                                    |
 
 ## The engine
 
@@ -147,8 +145,6 @@ type EngineEvent =
 
 ### Details of the engine
 
-These rules came from the build of WP20.
-
 1. Each answer with a status other than 200 or 206 has the body `{ "kind": string, "message": string }`.
 2. The statuses are 400 (a path or a body that is not valid), 401 (no token or a wrong token), 403 (`Host` or `Origin`), 404, 405 (a method that the path does not accept), 413 (a body larger than 10 MB), 426 (`/api/events` without a WebSocket), and 500 (a defect in the engine).
 3. Only the header `Authorization: Bearer <token>` counts for HTTP. A token in the query of an HTTP request gets status 401. The engine compares the token in constant time.
@@ -200,8 +196,8 @@ type PreviewServer = {
 6. `failed` has the `kind` of a scene failure (`scene-error` or `kit-scene-not-found`), `frame-out-of-range`, or the kind of a load failure such as `output-not-found`.
 7. The stage in `preview` mode has no render guards. For a scene that obeys document 02, the preview pixels equal the pixels of `renderFrame`. A test checks this for a kit scene, a custom scene, and a `video-clip` scene with a picture at the output size.
 8. Chromium can draw a few edge pixels in another way in the preview. A 1280 by 720 video picture in a 640 by 360 output differed at its edges by up to 27 of 255. Text after earlier seeks differed by 1 of 255. The same frames in `render` mode inside the preview page differed in the same way, so the guards are not the cause. The preview is a guide, and the render is exact.
-9. The stage sets `data-scene-id` on the box of each scene that it mounts, in each mode (WP33). It is an attribute only, so a render does not change.
-10. WP33 adds three messages. From the page: `{ type: "text-editing" }` when a person clicks a text that can change, and `{ type: "text-changed", sceneId, path, text }` when the person saves it. To the page: `{ type: "reload" }`. The page then loads the project data again, draws the frame of the last `seek`, and sends `ready`, as after a `refresh`.
+9. The stage sets `data-scene-id` on the box of each scene that it mounts, in each mode. It is an attribute only, so a render does not change.
+10. Three messages support text editing in place. From the page: `{ type: "text-editing" }` when a person clicks a text that can change, and `{ type: "text-changed", sceneId, path, text }` when the person saves it. To the page: `{ type: "reload" }`. The page then loads the project data again, draws the frame of the last `seek`, and sends `ready`, as after a `refresh`.
 11. Only the preview page adds a style for the text in place. Each element of a scene gets no pointer events, except a text that can change. Such a text shows a dashed outline in its own color on hover and focus. The outline is 0.3 `vmin` wide, so it shows as about one screen pixel at the scale of the editor. The render page has no such style.
 12. After each draw, the page sets `data-text-editable` on each element with `data-text-prop` whose scene has a string, or no value, at that path. Only such an element takes a click. A number, a list, or an object at the path keeps the text as it is.
 13. The edit is one step of the queue of the page, so a `seek` that comes during the edit waits until the edit ends. If a draw replaced the clicked element before the edit started, the page edits the new element with the same scene and path.
@@ -227,26 +223,7 @@ The editor is a React and TypeScript browser app built with Vite. It uses the br
 - The app is usable with a keyboard: each control has a visible focus state, Space plays and pauses, the left and right arrows step one frame, and `Cmd+Z` and `Shift+Cmd+Z` call `undo` and `redo`.
 - Dark is the default theme. Light is a setting that the app keeps in `localStorage`.
 
-### Screens of the first version
-
-| Screen         | What a person can do                                                                                                           | Tools it calls                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| Editor         | See the preview, play, scrub, switch the output, and pick a scene from the scenes row                                          | none                            |
-| Timeline       | See each track and clip, pick a clip, and move the playhead. Change of a clip by drag is milestone 3                           | none                            |
-| Scene panel    | Change the props of a kit scene in a form made from its schema, read the code of a custom scene, and undo                      | `put_scene`, `undo`, `redo`     |
-| Tools and keys | See each media server and its state, follow the key guide, save, test, and remove a key                                        | the key requests                |
-| Make a clip    | Pick a model, set its settings from `settings`, see the price and the seconds used, make the clip, and place it                | `generate_asset`, `place_video` |
-| Render         | Pick outputs, start a render, see the progress, and open the file                                                              | `render_video`                  |
-| Agent panel    | Connect an agent with one button or one prompt, see that it is connected, and read the manual configuration. See "Agent setup" | the agent requests              |
-
-- "Make a clip" needs a first frame. The person picks an image asset of the project, or makes a still first with `generate_asset` and the capability `image`.
-- The price in "Make a clip" comes from `prices` of the model and the selected settings. With no matching price, the editor shows "Price not known".
-- A model of a server with a missing key stays in the list. Its button opens the key guide of that server.
-- The first run screen and the creation of a project in the editor are not in this version. `yumekit init` makes the project.
-
-#### Details of the editor
-
-These rules came from the build of WP21.
+### The scenes row and the timeline
 
 1. The scenes row shows one still for each clip of the first scene track that is not a caption track, in start order. A caption track is a scene track whose clips all show `caption-words` scenes, as in `place_narration`.
 2. Each still comes from one call of `preview_frames` for up to 8 clips, so the stills of a project cost one renderer page and no extra preview page. The frame is 75% into the clip, where kit motion has settled. The scale is the smallest of 0.25, 0.5, and 1 that gives a still 380 pixels wide or more. After each `project-changed`, the editor asks only for the stills whose key changed (document 04, "Details of WP53").
@@ -255,14 +232,11 @@ These rules came from the build of WP21.
 5. A clip picked in the scenes row or the timeline stays selected while the playhead is inside it. Otherwise the selection follows the clip of the first scene track at the playhead. A pick in the scenes row also opens the Scene tab.
 6. The timeline names each track by its id, with a capital first letter and spaces for hyphens. An audio clip shows the `text` or the `prompt` of its tool input, or its asset id. An audio clip of an asset with word timings and a clip of a caption track use the narration style.
 7. The Agent tab follows "Agent setup". Its manual part shows the MCP command and a block for Claude Code, Codex, and Cursor.
-8. The Render button opens the Render sheet. See "Details of Render".
-9. The theme setting is a text button in the top bar. The key in `localStorage` is `yumekit-theme`.
-10. A reload loses the token, because the app keeps it only in memory. The page then asks for the link from `yumekit open`.
-11. The browser tests start `yumekit open` as a child process. Test setup builds the editor so that `pnpm test:e2e` can run before `pnpm build`.
+8. The theme setting is a text button in the top bar. The key in `localStorage` is `yumekit-theme`.
+9. A reload loses the token, because the app keeps it only in memory. The page then asks for the link from `yumekit open`.
+10. The browser tests start `yumekit open` as a child process. Test setup builds the editor so that `pnpm test:e2e` can run before `pnpm build`.
 
-#### Details of the Scene panel
-
-These rules came from the build of WP22.
+### The Scene panel
 
 1. The form of a kit scene comes from the JSON Schema of its props in `list_kit_scenes`. A string is a text field. A string that allows more than 200 characters, or has no limit, is a text area. A number is a field that takes only digits, one minus sign at the start, and one decimal point. An `integer` takes whole numbers only. An empty number field removes an optional prop. An `enum` is a choice. A `boolean` is a switch. An array of strings is a list of text, and an array of objects is a list of objects. An object is a group of fields.
 2. Each kit prop that holds an asset id has `assetKind` (`image`, `video`, or `audio`) in its schema. `@yumekit/scene-kit` sets it with `meta`, and `z.toJSONSchema` copies it. The form shows it as a choice of the project assets of that kind.
@@ -275,16 +249,14 @@ These rules came from the build of WP22.
 9. The project data has no link between a scene and its narration, so the Scene tab has no narration group.
 10. Each column of the scenes row is as wide as its still: 152 pixels for a wide output, 112 for a square one, and 88 for a tall one. Under a square or tall still, the length is on a second line under the title.
 
-#### Details of Tools and Make a clip
-
-These rules came from the build of WP23.
+### Tools and keys, and Make a clip
 
 1. A Tools row shows the label, what the server makes, where it runs, and one state: "Ready, no key needed", "Ready, key saved here", "Ready, key from your shell", "Needs a key", or "Failed to start". A row opens its detail. The detail of a failed server shows the reason.
 2. The key field is a password field with `autocomplete="off"`. The editor reads its value only in the save handler, and clears the field right after it sends `PUT /api/keys/<VARIABLE>`. The value is never in React state.
 3. The link to `get_key_url` is an `a` element with `target="_blank"` and `rel="noopener noreferrer"`. Its text names the host, for example "Open fal.ai".
 4. Each server of `GET /api/media-servers` and `list_media_tools` has `can_check_key`: true when the server lists the tool `check_key`. The editor shows "Test the key" only for a server with `can_check_key` and a saved key or a key from the shell.
 5. With no `media-tools.json`, yumekit connects each bundled server (document 06). So a new project shows Sample, OpenAI, Google Gemini, and fal in Tools, and a person adds a key there. The "Add another tool" text tells the person to put another MCP server in `media-tools.json`.
-6. "Make a clip for this scene" is in the Scene tab for each scene clip. The sheet makes the clip for the selected scene clip of the current output.
+6. The Make a clip sheet makes the clip for the selected scene clip of the current output.
 7. The sheet calls `place_video` with `replace_clip_id` set to the selected scene clip. The video takes the start frame and the length of that clip, in one edit batch. One undo brings back the scene clip.
 8. The length setting (`duration_seconds`) starts at the length of the scene clip in whole seconds, inside the range of the model. A video request sends `width_pixels` and `height_pixels` of the current output. A still request sends them only when the image model lists both settings.
 9. The first frame is the newest image asset of the project, or one that the person picks. With no image asset, the sheet shows the still form. The still uses the first ready image model. The person can pick another one when more than one is ready.
@@ -294,20 +266,9 @@ These rules came from the build of WP23.
 13. The app has one event WebSocket, in the project hook. The hook sends each event, and `connection-opened` after each connect, to the listeners on the engine client. After each connect, the project hook and the media server list read their data again. The sheet sends a `callId` with `generate_asset` and shows the message of each `call-progress` for that call.
 14. The browser tests run the engine with a temporary `HOME`, and with `PLAYWRIGHT_BROWSERS_PATH` set to an empty folder. So the engine finds no Chromium, and `preview_frames` fails with `browser-not-installed`. Stills after each change cost about 6 times the CPU time of the editor tests, and on a CI runner with 4 processors two test setups ran past 120 seconds. A test that needs the renderer, such as the test of the scenes row stills, starts the engine with `withChromium`. Then the engine gets the Chromium folder of the test process.
 
-#### Details of Render
-
-These rules came from the build of WP24.
-
-1. The sheet lists each output with its label, its size, and its length. An output with no clips cannot be chosen. At first each output with clips is chosen. After a render, the sheet keeps the outputs of the last render.
-2. "Render N files" runs one `render_video` call for each chosen output, one after another, at the full size of the output. Each call has a `callId`. While renders run, the sheet listens on the events of the engine client and shows each `call-progress` as frames done of the total, with a thin progress line.
-3. The renders belong to the editor shell, not to the sheet. A render keeps running when the person closes the sheet, the Render button shows "Rendering N%" over all chosen files, and the sheet shows the progress again when it opens. A reload of the page loses this state, and the engine still finishes the render.
-4. A finished render shows the full path of the file with a button that copies it, and "Open the video". That button opens a new tab first, so the browser does not block it, then fetches `GET /api/renders/<file>` with the header and shows the file from a blob URL. If `Content-Length` is more than 512 MB, the editor does not load the file and asks the person to copy the path.
-5. A failed render shows the message of the tool. The hint of the tool is for an agent, so the sheet does not show it. A render failure about a scene has `scene_id` and `frame` in its data. Then the sheet says "Ask your agent to correct the scene <title>, or change it in the Scene panel." and shows "Open this scene". That button closes the sheet, picks the clip of the scene in that output, moves the playhead to the failed frame, and opens the Scene tab.
-6. The render tests start the engine with `withChromium`, because a render needs the renderer.
-
 ### Agent setup
 
-The owner asked for this on 2026-11-21. The person must not copy a configuration block by hand. yumekit connects the agent, and the manual blocks stay as a second choice.
+The person never copies a configuration block by hand. yumekit connects the agent, and the manual blocks stay as a second choice.
 
 | Decision | What                                                                                       | Why                                                                         |
 | -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
@@ -334,7 +295,6 @@ Where each agent keeps the entry:
 | Cursor      | `<project>/.cursor/mcp.json`   | `cursor-agent`              | [cursor.com/docs/context/mcp](https://cursor.com/docs/context/mcp), [cursor.com/docs/cli/mcp](https://cursor.com/docs/cli/mcp) | `cursor-agent` 2026.09.02-c22c1a3 |
 | Codex       | `<project>/.codex/config.toml` | `codex`                     | [developers.openai.com/codex/mcp](https://developers.openai.com/codex/mcp)                                                     | `codex-cli` 0.163.0               |
 
-- The builder confirms each row with the documents of the agent and with the installed program, and records the source and the version here.
 - For Codex, a configuration file in the project folder is the first choice. If the installed Codex does not read one, the module runs the `codex mcp add` command of Codex. It does not write `~/.codex/config.toml` itself.
 - If a file exists and the module cannot read it as its format, the module changes nothing and gives a failure.
 - The files hold full paths of one computer. `yumekit init` puts them in the `.gitignore` of a new project.
@@ -372,8 +332,6 @@ Connect yourself to my yumekit project.
 
 #### Details of agent setup
 
-These rules came from the build of WP25.
-
 1. The module is in `@yumekit/engine` (`packages/engine/src/agents`). The import table permits `engine` for `apps/cli`, so `yumekit agent connect` and the engine call the same functions.
 2. Claude Code and Cursor read `{ "mcpServers": { "yumekit": { "type": "stdio", "command", "args" } } }`. The module keeps each other key of the file and writes the JSON with 2 spaces and a final newline.
 3. Codex 0.163.0 reads `<project>/.codex/config.toml`, but only in a trusted folder. A check with a temporary `CODEX_HOME` showed this: `codex mcp list` in the project folder listed no server, and listed yumekit after `[projects."<folder>"] trust_level = "trusted"` was in the home file. So the module writes the project file and never runs `codex mcp add`. The entry name is `yumekit` in each project file, so two projects do not collide. The row and the command say that Codex asks once to trust the folder. That Codex asks when it starts in an untrusted folder is an inference from its documents. No check started a Codex session.
@@ -390,16 +348,6 @@ These rules came from the build of WP25.
 14. The state line says "No agent is connected yet." for 0, "An agent is connected." for 1, and "N agents are connected." for more.
 15. A row that is already configured shows the entry and the start line also before a new connect. "Connect" is a primary button for a found agent with no entry.
 16. `yumekit init` puts `.mcp.json`, `.codex/config.toml`, and `.cursor/mcp.json` in the `.gitignore`. It does not ignore all of `.cursor/` or `.codex/`, because a person can keep other files there.
-17. A cheap real check ran each list command under `sandbox-exec` with a profile that permits writes only in a temporary folder, and with a temporary `HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `XDG_CONFIG_HOME`, and `TMPDIR`. After `yumekit agent connect` for each agent: `claude mcp list` showed yumekit as "Pending approval", `codex mcp list` showed yumekit as enabled in a trusted folder, and `cursor-agent mcp list` showed "needs approval". After `cursor-agent mcp enable yumekit`, `cursor-agent mcp list-tools yumekit` listed 30 tools. No check started a model.
-
-#### WP25 checks
-
-1. A connect for each agent, in a temporary project and a temporary home folder, gives a file that the agent format accepts. A second connect changes nothing.
-2. A connect keeps another server in a file that exists. A file that is not valid stays unchanged, and the tab shows the failure.
-3. The entry runs the full paths, and a process started from that entry answers `tools/list`.
-4. The count `connected` goes up when a bridge opens and down when it closes, and the tab follows without a reload.
-5. A cheap real check: after a connect in a temporary project, the list command of each installed agent shows yumekit. No check starts a model.
-6. Screenshots of the tab in dark and in light: before a connect, after a connect, with an agent connected, and with "Set up by hand" open.
 
 ## The command
 
@@ -409,63 +357,3 @@ These rules came from the build of WP25.
 
 - If an engine already runs for the folder, the command prints its URL, opens it, and exits.
 - The command runs until the person stops it. It closes the engine and removes `engine.json`.
-
-## Work packages
-
-| Id   | Scope                                                                                                                                              | Needs      |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| WP18 | `createHarness` in `@yumekit/harness-mcp`, with `createHarnessServer` as a layer over it                                                           | WP15       |
-| WP19 | `startPreviewServer` and the preview page messages in `@yumekit/render`                                                                            |            |
-| WP20 | `@yumekit/engine`: the server, the token and header checks, the interface, the events, `engine.json`, `yumekit open`, and the `yumekit mcp` bridge | WP18, WP19 |
-| WP21 | `apps/editor` base: tokens, fonts, layout, the Editor screen with preview, play and sound, the scenes row, the Timeline, and the Agent panel       | WP20       |
-| WP22 | The Scene panel, with the form from a kit scene schema, and undo                                                                                   | WP21       |
-| WP23 | Tools and keys, and Make a clip                                                                                                                    | WP21       |
-| WP24 | Render                                                                                                                                             | WP21       |
-| WP25 | Agent setup: the module, the two agent requests, the count of bridges, `yumekit agent connect`, and the Agent tab                                  | WP21       |
-
-WP18 and WP19 start together. WP22, WP23, and WP24 start together after WP21.
-
-### WP18 checks
-
-1. Each harness tool gives the same result through `createHarness().call` and through the MCP server. One test runs the full tool list both ways.
-2. `onProgress` reports the frames of `render_video`.
-3. Each existing harness test passes with no change to what it checks.
-
-### WP19 checks
-
-1. The preview page draws the same pixels as `renderFrame` for the same frame, for a kit scene, a custom scene, and a `video-clip` scene.
-2. A `seek` message gets one `sought` message with the same `requestId`.
-3. After an edit and `refresh`, the page draws the new project at the same frame.
-4. A scene that throws gives a `failed` message with the scene id, and the next `seek` still works.
-5. The page ignores a message from another origin.
-
-### WP20 checks
-
-1. A request with no token, a wrong token, a wrong `Host`, or another `Origin` is rejected, for HTTP and for the WebSocket. Each case has a test.
-2. `POST /api/tools/put_scene` changes the project, and the WebSocket sends `project-changed` with the new revision.
-3. A second `startEngine` on the same folder returns `engine-already-running`. A stale `engine.json` is replaced.
-4. `yumekit mcp` with a running engine sends its calls to that engine: an edit over MCP gives a `project-changed` event on the WebSocket of the engine.
-5. A saved key reaches a fake media server, and no response, event, or log line holds the value.
-6. `GET /api/assets/<assetId>/file` serves a range request.
-7. The preview page cannot read the interface: a request from its origin is rejected.
-8. The engine closes the preview server, the media servers, and the browser of the renderer when it closes. A test finds no child process after `close`.
-
-### WP21 to WP24 checks
-
-Each editor work package has browser tests that drive the real app against a real engine with the sample media server.
-
-1. WP21: the preview shows the frame of the scrubber; play moves the frame and stops at the end; the output switch changes the shape; a click on a scene moves the playhead; an edit by another client (a tool call in the test) updates the screen with no reload; Space and the arrow keys work.
-2. WP22: a change in the form of a kit scene changes the preview; a value that the schema rejects shows the failure next to its field; `Cmd+Z` restores the old value.
-3. WP23: a server with no key shows its steps; a saved key changes the state to ready and the value is in no request to the page; "Make a clip" with the sample server makes a clip, places it, and shows it in the preview; a request past the limit shows the limit message; the price follows the settings.
-4. WP24: a render shows progress and ends with a file that `ffprobe` can read.
-5. Each work package shows screenshots of its screens in the pull request, in dark and in light. The lead compares them with the prototype.
-
-## Not in this version
-
-- The agent panel with a chat and approvals (document 12, the brain runner).
-- The first run screen, and the creation or the choice of a project in the editor.
-- Change of the timeline by drag, cut, and trim (milestone 3).
-- An editor for custom scene code.
-- A way to play a large asset file without loading all of it.
-- A desktop shell with Tauri.
-- An engine that serves more than one project, or that a person reaches from another machine.
