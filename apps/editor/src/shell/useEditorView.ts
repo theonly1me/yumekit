@@ -4,7 +4,7 @@ import type { SceneClip, Snapshot } from "../engine/snapshot.js";
 import { sceneNameById } from "../names/index.js";
 import type { SceneToShow } from "../export/useExportSheet.js";
 import { usePlayback } from "../preview/usePlayback.js";
-import { useSound } from "../preview/useSound.js";
+import { useSound, useSoundOutput } from "../preview/useSound.js";
 import type { PickedCard } from "../scenes/SceneActions.js";
 import { stillFrameOf } from "../scenes/useSceneStills.js";
 import type { SideTab } from "../side/SidePanel.js";
@@ -41,11 +41,13 @@ export function useEditorView(options: {
   const [focusRequest, setFocusRequest] = useState(0);
   const facts = useEditorFacts({ snapshot, tabKey, wantedFrame, pickedClipId });
   const { frame, lengthFrames } = facts;
+  const wakeSound = useSoundOutput();
   const playback = usePlayback({
     frame,
     frameCount: lengthFrames,
     framesPerSecond,
     setFrame,
+    wakeSound,
   });
   useSound({
     client,

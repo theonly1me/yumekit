@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  frameOfRun,
+  heardSecondsOf,
+  isClockRunning,
+  pageClock,
+  runFrom,
+  type PlaybackClock,
+  type PlaybackRun,
+} from "./playbackClock.js";
 
-export interface PlaybackRun {
-  startFrame: number;
-  startedAt: number;
-}
+const stalledClockMilliseconds = 1_000;
 
 export function usePlayback(options: {
   frame: number;
   frameCount: number;
   framesPerSecond: number;
   setFrame: (frame: number) => void;
+  wakeSound: () => PlaybackClock;
 }) {
-  const { frame, frameCount, framesPerSecond, setFrame } = options;
+  const { frame, frameCount, framesPerSecond, setFrame, wakeSound } = options;
   const [run, setRun] = useState<PlaybackRun>();
   const liveRun = useRef<PlaybackRun | undefined>(undefined);
   const changeRun = useCallback((next: PlaybackRun | undefined) => {
@@ -23,16 +30,34 @@ export function usePlayback(options: {
   useEffect(() => {
     if (run === undefined) return;
     let animation = 0;
+    let shownFrame = run.startFrame;
+    let stalledSince: number | undefined;
     const tick = (now: number) => {
       if (liveRun.current !== run) return;
-      const elapsedSeconds = (now - run.startedAt) / 1000;
-      const next =
-        run.startFrame + Math.floor(elapsedSeconds * framesPerSecond);
+      stalledSince = isClockRunning(run.clock)
+        ? undefined
+        : (stalledSince ?? now);
+      if (
+        stalledSince !== undefined &&
+        now - stalledSince > stalledClockMilliseconds
+      ) {
+        changeRun(runFrom({ startFrame: shownFrame, clock: pageClock }));
+        return;
+      }
+      const next = Math.max(
+        shownFrame,
+        frameOfRun({
+          run,
+          heardSeconds: heardSecondsOf(run.clock),
+          framesPerSecond,
+        }),
+      );
       if (next >= lastFrame) {
         setFrame(lastFrame);
         changeRun(undefined);
         return;
       }
+      shownFrame = next;
       setFrame(next);
       animation = window.requestAnimationFrame(tick);
     };
@@ -52,11 +77,13 @@ export function usePlayback(options: {
       return;
     }
     if (frameCount === 0) return;
-    changeRun({
-      startFrame: frame >= lastFrame ? 0 : frame,
-      startedAt: performance.now(),
-    });
-  }, [run, frame, frameCount, lastFrame, changeRun]);
+    changeRun(
+      runFrom({
+        startFrame: frame >= lastFrame ? 0 : frame,
+        clock: wakeSound(),
+      }),
+    );
+  }, [run, frame, frameCount, lastFrame, changeRun, wakeSound]);
 
   return { run, isPlaying: run !== undefined, toggle, pause };
 }

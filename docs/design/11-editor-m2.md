@@ -205,10 +205,12 @@ type PreviewServer = {
 
 ### Play
 
-1. Play steps the frame from a clock in the editor: frame = start frame + elapsed seconds times the frame rate.
+1. Play steps the frame from the clock of the sound: frame = start frame + (heard time - start time) times the frame rate. The heard time is the time of the sample that the person hears now (`AudioContext.getOutputTimestamp`). So the picture waits for the delay of the sound device, also for a Bluetooth headset.
 2. The editor asks for a frame only after the page answered the last one. So a slow scene drops frames and never queues them.
-3. Sound in the preview: the editor plays each audio clip of the output with one `audio` element for each clip, started at the right offset with its gain. The sound of a video asset plays in the same way from the video file.
-4. The preview sound is a guide. It can be late by a few frames. The render is exact.
+3. Sound in the preview: the editor decodes each audio asset of the output once with `decodeAudioData` and plays each clip through one `AudioContext`. Each clip starts at its exact time on the sound clock, at its offset, with its gain up to 0 dB. The sound of a video asset plays in the same way from the video file.
+4. A play starts 0.08 seconds ahead, so each clip at the playhead is on the clock before it plays. A clip that decodes during a play joins at once, part way into the clip. A file that does not decode plays no sound.
+5. If the sound clock does not run for 1 second, for example with no sound device, the playhead moves on the clock of the page with no sound.
+6. A decoded sound keeps its samples in memory, about 23 MB for each minute of stereo sound. The render stays the reference for the level of the mix: the preview has no loudness gain and no limiter (document 04).
 
 ## The editor app
 
