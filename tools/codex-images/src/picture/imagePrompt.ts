@@ -15,7 +15,7 @@ export function imagePromptOf(options: {
   const { asked } = options;
   return [
     "Make exactly one picture with your image generation tool, then stop.",
-    "Run no other tool. Write no file yourself. Answer with one short sentence.",
+    "Run no other tool. Write no file yourself. Then answer with only the full path of the saved picture.",
     ...(asked === undefined
       ? []
       : [

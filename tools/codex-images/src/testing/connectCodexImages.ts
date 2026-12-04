@@ -24,6 +24,9 @@ export interface FakeCodexScenario {
   hasFeature: boolean;
   turn:
     | "picture"
+    | "picture-in-another-folder"
+    | "picture-outside-codex-home"
+    | "picture-from-before"
     | "no-file"
     | "not-a-picture"
     | "usage-limit"

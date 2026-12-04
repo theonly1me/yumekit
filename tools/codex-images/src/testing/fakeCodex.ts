@@ -3,9 +3,10 @@ import {
   appendFileSync,
   mkdirSync,
   readFileSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { z } from "zod";
 
 const scenarioSchema = z.object({
@@ -13,6 +14,9 @@ const scenarioSchema = z.object({
   hasFeature: z.boolean(),
   turn: z.enum([
     "picture",
+    "picture-in-another-folder",
+    "picture-outside-codex-home",
+    "picture-from-before",
     "no-file",
     "not-a-picture",
     "usage-limit",
@@ -68,6 +72,27 @@ const refusals = {
   }),
 };
 
+const answerFolders = {
+  "picture-in-another-folder": join(codexHome, "pictures", "another-layout"),
+  "picture-outside-codex-home": `${codexHome}/../outside`,
+  "picture-from-before": join(codexHome, "pictures", "before"),
+};
+
+function isAnswerTurn(turn: string): turn is keyof typeof answerFolders {
+  return Object.hasOwn(answerFolders, turn);
+}
+
+function writePictureNamedInAnswer(turn: keyof typeof answerFolders): string {
+  const path = `${answerFolders[turn]}/call-${randomUUID()}.png`;
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, pngBytes());
+  if (turn === "picture-from-before") {
+    const anHourAgo = new Date(Date.now() - 3_600_000);
+    utimesSync(path, anHourAgo, anHourAgo);
+  }
+  return `Saved the picture to \`${path}\`.`;
+}
+
 function makeTurn(threadId: string): void {
   const folder = join(codexHome, "generated_images", threadId);
   if (scenario.turn === "picture" || scenario.turn === "not-a-picture") {
@@ -77,6 +102,9 @@ function makeTurn(threadId: string): void {
       scenario.turn === "picture" ? pngBytes() : "not a picture",
     );
   }
+  const answer = isAnswerTurn(scenario.turn)
+    ? writePictureNamedInAnswer(scenario.turn)
+    : "I made the picture.";
   if (scenario.turn === "model-refused" || scenario.turn === "effort-refused") {
     const message = refusals[scenario.turn];
     printLine({ type: "error", message });
@@ -93,7 +121,7 @@ function makeTurn(threadId: string): void {
   }
   printLine({
     type: "item.completed",
-    item: { id: "item_0", type: "agent_message", text: "I made the picture." },
+    item: { id: "item_0", type: "agent_message", text: answer },
   });
   printLine({ type: "turn.completed", usage: {} });
 }

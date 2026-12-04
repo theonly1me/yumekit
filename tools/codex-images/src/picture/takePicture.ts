@@ -1,6 +1,7 @@
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { errorMessage, type Outcome } from "../toolResults.ts";
+import { answerPictureOf } from "./answerPicture.ts";
 import { readPngSize, type PictureSize } from "./pictureShape.ts";
 
 const plainThreadId = /^[A-Za-z0-9-]+$/;
@@ -43,9 +44,12 @@ export async function takePicture(options: {
   codexHome: string;
   threadId: string | undefined;
   answer: string;
+  turnStartedAt: number;
 }): Promise<Outcome<MadePicture, string>> {
   const folder = pictureFolderOf(options);
-  const path = folder === undefined ? undefined : await newestPicture(folder);
+  const path =
+    (folder === undefined ? undefined : await newestPicture(folder)) ??
+    (await answerPictureOf(options));
   if (path === undefined) {
     const said = options.answer.trim();
     return {

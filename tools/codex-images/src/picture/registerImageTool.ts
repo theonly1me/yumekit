@@ -73,6 +73,7 @@ async function makePicture(options: {
   });
   if (!ready.ok) return errorResult(ready.failure);
   const workingFolder = await mkdtemp(join(tmpdir(), "yumekit-codex-image-"));
+  const turnStartedAt = Date.now();
   const turn = await runImageTurn({
     programPath: ready.value,
     prompt: imagePromptOf({
@@ -102,6 +103,7 @@ async function makePicture(options: {
       codexHome: settings.codexHome,
       threadId: turn.threadId,
       answer: turn.answer,
+      turnStartedAt,
     });
     if (!picture.ok) return errorResult(picture.failure);
     const shape = checkShape({ asked: asked.value, made: picture.value.size });

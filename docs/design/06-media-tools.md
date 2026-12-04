@@ -267,7 +267,7 @@ OpenAI retires models often. The table gives the default models. Each model name
 
 The server makes a picture with the Codex program of the person and their ChatGPT plan. It needs no key. Document 15 ("Codex as a picture service") has the details.
 
-- `generate_image` runs one short `codex exec` turn in a new temporary folder, takes the PNG that Codex wrote in `$CODEX_HOME/generated_images/<thread id>/`, checks it, and writes it to `output_directory`. Then it removes that folder and the temporary folder.
+- `generate_image` runs one short `codex exec` turn in a new temporary folder and takes the PNG that Codex wrote in `$CODEX_HOME/generated_images/<thread id>/`. If that folder has no PNG, it takes the PNG at the path that Codex names in its answer (document 15, "Codex as a picture service", item 13). It checks the picture and writes it to `output_directory`. Then it removes the folder of the thread and the temporary folder.
 - Codex picks the exact size. `width_pixels` and `height_pixels` set only the shape: landscape, portrait, or square. A picture of another shape is a failure, and the server keeps no file.
 - `reference_image_paths` takes up to 5 absolute paths. Codex gets them with `--image`.
 - `check_key` is the free check of readiness: the program is there, `codex login status` says ChatGPT, and `codex features list` has `image_generation`. It makes no picture.
