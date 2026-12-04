@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.3](https://github.com/theonly1me/yumekit/compare/v0.4.2...v0.4.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **editor:** play the preview sound and move the playhead on one sound clock ([#197](https://github.com/theonly1me/yumekit/issues/197)) ([7c538b4](https://github.com/theonly1me/yumekit/commit/7c538b45c85e86eaf829c594273afb2ba2992f96))
+* **tools:** take the Codex picture at the path that Codex names when the thread folder has none ([#195](https://github.com/theonly1me/yumekit/issues/195)) ([77de1f9](https://github.com/theonly1me/yumekit/commit/77de1f97010aef9770d9220c69aaaa6e1e1d11e6))
+
+
+### Performance Improvements
+
+* **render:** draw a video on up to 4 pages at once and remove unused frame caches ([#198](https://github.com/theonly1me/yumekit/issues/198)) ([8d12913](https://github.com/theonly1me/yumekit/commit/8d129134fac7f2a469d9534a9d6fed3490b64293))
+
 ## [0.4.2](https://github.com/theonly1me/yumekit/compare/v0.4.1...v0.4.2) (2026-12-02)
 
 
