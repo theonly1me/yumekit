@@ -6,10 +6,16 @@ import type { RenderFailure, RenderScale } from "../renderFailure.js";
 import { loadStagePage } from "./loadStagePage.js";
 import { startStageHost } from "./stageHost.js";
 
-export async function withStagePage<Value>(options: {
+export interface StagePages {
+  first: StagePage;
+  all: StagePage[];
+}
+
+export async function withStagePages<Value>(options: {
   loaded: LoadedOutput;
   scale: RenderScale;
-  use: (stagePage: StagePage) => Promise<Outcome<Value, RenderFailure>>;
+  pageCount: number;
+  use: (stagePages: StagePages) => Promise<Outcome<Value, RenderFailure>>;
 }): Promise<Outcome<Value, RenderFailure>> {
   const { loaded, scale } = options;
   const sceneFailure = checkModuleScenes(loaded);
@@ -22,9 +28,30 @@ export async function withStagePage<Value>(options: {
   }
   const host = started.value;
   try {
-    const page = await host.openPage({ output: loaded.output, scale });
-    return await options.use(await loadStagePage({ host, page, loaded }));
+    const openOne = async () =>
+      loadStagePage({
+        host,
+        page: await host.openPage({ output: loaded.output, scale }),
+        loaded,
+      });
+    const first = await openOne();
+    const others = await Promise.all(
+      Array.from({ length: Math.max(0, options.pageCount - 1) }, openOne),
+    );
+    return await options.use({ first, all: [first, ...others] });
   } finally {
     await host.close();
   }
+}
+
+export function withStagePage<Value>(options: {
+  loaded: LoadedOutput;
+  scale: RenderScale;
+  use: (stagePage: StagePage) => Promise<Outcome<Value, RenderFailure>>;
+}): Promise<Outcome<Value, RenderFailure>> {
+  return withStagePages({
+    ...options,
+    pageCount: 1,
+    use: (stagePages) => options.use(stagePages.first),
+  });
 }

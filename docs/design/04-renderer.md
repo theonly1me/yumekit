@@ -126,12 +126,13 @@ function checkSceneCode(options: {
 2. Start a Vite server on a free localhost port. It serves the stage page, the kit scenes, each `scene.tsx`, and the asset files. It rejects an import that document 02 does not permit.
 3. Start headless Chromium. Set the viewport to the output size and the device scale factor to `scale`. Block each request that does not go to the Vite server.
 4. Run the repeat check (below).
-5. For each frame in order: call `seek`, take a PNG screenshot of the stage element, and write it to the standard input of FFmpeg.
-6. Close the input. Wait for FFmpeg to exit. Stop the browser and the server, also after a failure.
+5. Split the range into parts that follow each other, one for each page (R6). Each page draws the frames of its part in order: call `seek`, take a PNG screenshot of the stage element, and write it to the standard input of the FFmpeg of the part. That FFmpeg writes the picture of the part as MPEG-TS.
+6. When each part is done, one more FFmpeg joins the parts in order with the concat demuxer and `-c:v copy`, and adds the audio mix. Then the renderer removes the parts. Stop the browser and the server, also after a failure.
+7. A part that fails stops the other parts, and the render returns its failure.
 
 ## Encoding
 
-Video: H.264, `yuv420p`, constant rate factor 18, with `-movflags +faststart`. The frame rate is the frame rate of the project. The container is MP4.
+Video: H.264, `yuv420p`, constant rate factor 18, with `-movflags +faststart`. The frame rate is the frame rate of the project. The container is MP4. Each part starts with a key frame.
 
 A smaller file (`smallerFile`, document 21, T15 and "Details of limits and smaller files"): the renderer makes the best file in a temporary folder, then two passes of H.264 from it at a bitrate from the size and the length, with AAC at 128 kbps and `-movflags +faststart`. It keeps the picture size, or makes the short side `shortSidePixels`.
 
@@ -186,18 +187,20 @@ CI installs Chromium with Playwright and installs FFmpeg.
 
 A browser start costs more than one picture, and the PNG encoding of each frame is most of the time of a render. These rules keep pictures and renders fast.
 
-| Id  | Decision                                                                                                              | Why                                                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| R1  | An engine keeps one browser for its pictures: `preview_frame`, `preview_frames`, `preview_scenes`, and `render_still` | The start of a browser costs more than the picture                                     |
-| R2  | One call draws each of its frames on one page                                                                         | A page load for each frame repeats the same work                                       |
-| R3  | A video render takes its frames in the fastest form that loses no pixel                                               | The encoder makes the file. The PNG of a frame is thrown away                          |
-| R4  | The editor asks again only for the picture of a scene that changed                                                    | A change of one scene must not draw six scenes                                         |
-| R5  | An engine and a home server stop each process that they started, for each way that they end                           | A browser or a media server that stays alive is a defect on the computer of the person |
+| Id  | Decision                                                                                                              | Why                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| R1  | An engine keeps one browser for its pictures: `preview_frame`, `preview_frames`, `preview_scenes`, and `render_still` | The start of a browser costs more than the picture                                             |
+| R2  | One call draws each of its frames on one page. A video render uses its own pages (R6)                                 | A page load for each frame repeats the same work                                               |
+| R3  | A video render takes its frames in the fastest form that loses no pixel                                               | The encoder makes the file. The PNG of a frame is thrown away                                  |
+| R4  | The editor asks again only for the picture of a scene that changed                                                    | A change of one scene must not draw six scenes                                                 |
+| R5  | An engine and a home server stop each process that they started, for each way that they end                           | A browser or a media server that stays alive is a defect on the computer of the person         |
+| R6  | A video render draws its frames on up to 4 pages at once, and each page has its own FFmpeg                            | One page draws slower than one FFmpeg encodes, and one FFmpeg changes the colors on one thread |
 
 - R1: the browser starts with the first picture. It closes after 60 seconds with no picture, and when the engine closes. A project change needs no new browser: the page loads the project again. A command with no engine, such as `yumekit frame`, starts its own browser as before.
 - R1: a picture that fails because the browser ended gets one new browser and one more try.
 - R2 and R1 keep the repeat check of this document: a frame of a kept page equals the same frame of a new page. A test proves it for a kit scene and for a custom scene.
 - R3 applies to `render_video` only. A still and a preview stay PNG.
+- R6: the page count is the smallest of 4, the cores of the computer divided by 3, and the frames of the range divided by 90 (rounded up), and at least 1. All pages are in one browser. A frame does not depend on an earlier seek (document 02), so a page can start at any frame.
 - R4: the editor keeps each scene picture with a key of the scene content (its code or component, its props, the look, and the output size). It asks only for keys that it does not have.
 - R5: the ways to end are the end of the command, `SIGINT`, `SIGTERM`, `SIGHUP`, and a failure that is not handled. The processes are the media servers, the browsers, the engines of a home server, and an agent program that runs. A test starts a home server with an open project, sends `SIGTERM`, and finds no process of it after 5 seconds.
 
