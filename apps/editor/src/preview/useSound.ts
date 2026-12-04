@@ -1,48 +1,42 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { AudioClip } from "../engine/snapshot.js";
-import type { PlaybackRun } from "./usePlayback.js";
+import {
+  pageClock,
+  type PlaybackClock,
+  type PlaybackRun,
+} from "./playbackClock.js";
+import { soundStartsOf } from "./soundStarts.js";
+import { useSoundBuffers } from "./useSoundBuffers.js";
 
 const loudestVolume = 1;
+const scheduleGuardSeconds = 0.02;
 
 function volumeOf(gainDecibels: number): number {
   return Math.min(loudestVolume, 10 ** (gainDecibels / 20));
 }
 
-function useAssetUrls(options: { client: EngineClient; assetIds: string[] }) {
-  const { client } = options;
-  const [urls, setUrls] = useState<ReadonlyMap<string, string>>(new Map());
-  const assetKey = [...new Set(options.assetIds)].sort().join(" ");
-
-  useEffect(() => {
-    let isCurrent = true;
-    const made: string[] = [];
-    const assetIds = assetKey === "" ? [] : assetKey.split(" ");
-    Promise.all(
-      assetIds.map(async (assetId) => {
-        const file = await client.assetFile(assetId);
-        if (!file.ok) return undefined;
-        const url = URL.createObjectURL(file.value);
-        made.push(url);
-        return [assetId, url] as const;
-      }),
-    )
-      .then((entries) => {
-        if (!isCurrent) return;
-        setUrls(new Map(entries.filter((entry) => entry !== undefined)));
-      })
-      .catch(() => {
-        setUrls(new Map());
-      });
-    return () => {
-      isCurrent = false;
-      made.forEach((url) => {
-        URL.revokeObjectURL(url);
-      });
-    };
-  }, [client, assetKey]);
-
-  return urls;
+export function useSoundOutput(): () => PlaybackClock {
+  const output = useRef<AudioContext>(undefined);
+  useEffect(
+    () => () => {
+      output.current?.close().catch(() => undefined);
+      output.current = undefined;
+    },
+    [],
+  );
+  return useCallback(() => {
+    try {
+      if (output.current === undefined || output.current.state === "closed") {
+        output.current = new AudioContext();
+      }
+    } catch {
+      return pageClock;
+    }
+    const context = output.current;
+    if (context.state !== "running") context.resume().catch(() => undefined);
+    return { kind: "sound", context };
+  }, []);
 }
 
 export function useSound(options: {
@@ -52,60 +46,40 @@ export function useSound(options: {
   run: PlaybackRun | undefined;
 }) {
   const { client, clips, framesPerSecond, run } = options;
-  const urls = useAssetUrls({
+  const buffers = useSoundBuffers({
     client,
     assetIds: clips.map((clip) => clip.assetId),
   });
 
   useEffect(() => {
-    if (run === undefined) return;
-    const players: HTMLAudioElement[] = [];
-    const timers: number[] = [];
-    const nowFrame = () =>
-      run.startFrame +
-      ((performance.now() - run.startedAt) / 1000) * framesPerSecond;
-    const start = (options: { clip: AudioClip; player: HTMLAudioElement }) => {
-      const { clip, player } = options;
-      const intoClip = Math.max(0, nowFrame() - clip.startFrame);
-      const remaining = clip.durationFrames - intoClip;
-      if (remaining <= 0) return;
-      player.currentTime = (clip.assetStartFrame + intoClip) / framesPerSecond;
-      player.play().catch(() => {
-        player.pause();
+    if (run?.clock.kind !== "sound") return;
+    const { context } = run.clock;
+    const playing = soundStartsOf({
+      clips: clips.filter((clip) => buffers.has(clip.assetId)),
+      run,
+      framesPerSecond,
+      earliestSeconds: context.currentTime + scheduleGuardSeconds,
+    }).flatMap((start) => {
+      const buffer = buffers.get(start.clip.assetId);
+      if (buffer === undefined) return [];
+      const source = new AudioBufferSourceNode(context, { buffer });
+      const volume = new GainNode(context, {
+        gain: volumeOf(start.clip.gainDecibels),
       });
-      timers.push(
-        window.setTimeout(
-          () => {
-            player.pause();
-          },
-          (remaining / framesPerSecond) * 1000,
-        ),
+      source.connect(volume).connect(context.destination);
+      source.start(
+        start.whenSeconds,
+        start.offsetSeconds,
+        start.durationSeconds,
       );
-    };
-    for (const clip of clips) {
-      const url = urls.get(clip.assetId);
-      if (url === undefined) continue;
-      const player = new Audio(url);
-      player.volume = volumeOf(clip.gainDecibels);
-      players.push(player);
-      const wait = ((clip.startFrame - nowFrame()) / framesPerSecond) * 1000;
-      if (wait > 0) {
-        timers.push(
-          window.setTimeout(() => {
-            start({ clip, player });
-          }, wait),
-        );
-      } else {
-        start({ clip, player });
-      }
-    }
+      return [{ source, volume }];
+    });
     return () => {
-      timers.forEach((timer) => {
-        window.clearTimeout(timer);
-      });
-      players.forEach((player) => {
-        player.pause();
-      });
+      for (const { source, volume } of playing) {
+        source.stop();
+        source.disconnect();
+        volume.disconnect();
+      }
     };
-  }, [run, clips, urls, framesPerSecond]);
+  }, [run, clips, buffers, framesPerSecond]);
 }
