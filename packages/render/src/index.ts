@@ -30,6 +30,7 @@ export {
 } from "./preview/startPreviewServer.js";
 export type { RenderFailure, RenderScale } from "./renderFailure.js";
 export { renderFrame, type RenderedFrame } from "./renderFrame.js";
+export { removeUnusedFramePictures } from "./videoFrames/removeUnusedFramePictures.js";
 export { renderSceneFrame } from "./renderSceneFrame.js";
 export {
   renderVideo,

@@ -26,6 +26,7 @@ ffmpeg -i <asset file> -vf fps=<framesPerSecond> -q:v 2 <cache folder>/%06d.jpg
 ```
 
 - The cache folder is `<project>/.cache/video-frames/<contentHash>-<framesPerSecond>/`. The folder name replaces each character of the content hash outside `[a-z0-9-]` with `-`, so `sha256:abc` becomes `sha256-abc`. `openProject` ignores `.cache`. A person can delete it at any time.
+- When the engine starts, it calls `removeUnusedFramePictures({ projectFolder, snapshot })` of `@yumekit/render`. That function removes each cache folder that belongs to no video asset of the project at the frame rate of the project. It keeps a folder that FFmpeg still writes. So the pictures of a removed or changed video, and of an old frame rate, do not stay on the disk.
 - `createProject` writes `.cache/` to the `.gitignore` of the project.
 - A file `complete.json` in the folder holds `{ "pictureCount": number }`. The renderer writes it last. A folder without it is not complete, and the renderer makes it again.
 - FFmpeg writes to a temporary folder next to the cache folder. The renderer then renames it into place, so two renders never write the same folder.

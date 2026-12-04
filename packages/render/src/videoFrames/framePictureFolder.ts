@@ -16,6 +16,10 @@ const completeSchema = z.object({ pictureCount: z.int().min(1) });
 
 export const completeFileName = "complete.json";
 
+export function framePicturesRootOf(projectFolder: string): string {
+  return join(projectFolder, ".cache", "video-frames");
+}
+
 export function framePictureFolderOf(options: {
   projectFolder: string;
   asset: Asset;
@@ -23,9 +27,7 @@ export function framePictureFolderOf(options: {
 }): string {
   const portableHash = options.asset.contentHash.replace(/[^a-z0-9-]/g, "-");
   return join(
-    options.projectFolder,
-    ".cache",
-    "video-frames",
+    framePicturesRootOf(options.projectFolder),
     `${portableHash}-${String(options.framesPerSecond)}`,
   );
 }
