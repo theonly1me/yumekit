@@ -789,7 +789,7 @@ The principle: trust the lead, give it full information and good guidance, and c
 
 ### Other text that yumekit adds to a media prompt
 
-12. The Codex picture tool: "Make exactly one picture with your image generation tool, then stop.", "Run no other tool. Write no file yourself. Answer with one short sentence.", the shape from the size of the call, "Give the picture a transparent background." when the call asks for it, the use of the attached pictures, and "Picture: <prompt>". Each says how to run the tool or use a file. They stay.
+12. The Codex picture tool: "Make exactly one picture with your image generation tool, then stop.", "Run no other tool. Write no file yourself. Then answer with only the full path of the saved picture.", the shape from the size of the call, "Give the picture a transparent background." when the call asks for it, the use of the attached pictures, and "Picture: <prompt>". Each says how to run the tool or use a file. They stay.
 13. The Gemini music tool: "Make it N seconds long." for a model that takes the length only in the prompt, and "Instrumental only, no vocals." unless the call sets `instrumental: false`. Each comes from a setting of the call, not from yumekit. They stay.
 14. No other server in `tools/` adds words to a prompt. The sample server writes the prompt on its test picture, which is not a prompt.
 
