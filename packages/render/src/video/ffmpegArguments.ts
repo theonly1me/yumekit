@@ -2,6 +2,8 @@ import type { PictureSize } from "../png.js";
 import type { AudioMix } from "./audioMix.js";
 import { audioSampleRate } from "./audioMix.js";
 
+const quiet = ["-hide_banner", "-loglevel", "error", "-y"];
+
 const audioEncoding = [
   ["-c:a", "aac"],
   ["-b:a", "192k"],
@@ -15,29 +17,34 @@ const videoEncoding = [
   ["-crf", "18"],
 ].flat();
 
-export function ffmpegArgumentsOf(options: {
+export function partArgumentsOf(options: {
   framesPerSecond: number;
-  audioMix: AudioMix | undefined;
   destination: string;
   videoSize: PictureSize;
 }): string[] {
-  const { audioMix } = options;
   const frameRate = String(options.framesPerSecond);
-  const videoInput = [
+  return [
+    quiet,
     ["-f", "image2pipe"],
     ["-framerate", frameRate],
     ["-c:v", "png"],
     ["-i", "pipe:0"],
-  ].flat();
-  const video = [
-    ["-map", "0:v"],
     [
       "-vf",
       `crop=${String(options.videoSize.widthPixels)}:${String(options.videoSize.heightPixels)}:0:0`,
     ],
     videoEncoding,
     ["-r", frameRate],
+    ["-f", "mpegts", options.destination],
   ].flat();
+}
+
+export function joinArgumentsOf(options: {
+  partList: string;
+  audioMix: AudioMix | undefined;
+  destination: string;
+}): string[] {
+  const { audioMix } = options;
   const audioInputs =
     audioMix?.inputFiles.flatMap((file) => ["-i", file]) ?? [];
   const audio =
@@ -49,10 +56,10 @@ export function ffmpegArgumentsOf(options: {
           audioEncoding,
         ].flat();
   return [
-    ["-hide_banner", "-loglevel", "error", "-y"],
-    videoInput,
+    quiet,
+    ["-f", "concat", "-safe", "0", "-i", options.partList],
     audioInputs,
-    video,
+    ["-map", "0:v", "-c:v", "copy"],
     audio,
     ["-movflags", "+faststart", options.destination],
   ].flat();

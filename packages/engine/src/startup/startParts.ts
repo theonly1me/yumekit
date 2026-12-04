@@ -1,7 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { createHarness, type Harness } from "@yumekit/harness-mcp";
 import type { ProjectStore } from "@yumekit/project";
-import { startPreviewServer, type PreviewServer } from "@yumekit/render";
+import {
+  removeUnusedFramePictures,
+  startPreviewServer,
+  type PreviewServer,
+} from "@yumekit/render";
 import {
   connectMediaTools,
   findBundledServers,
@@ -41,6 +45,7 @@ export async function startParts(options: {
   hooks: ChatHooks;
 }): Promise<Outcome<EngineParts, EngineFailure>> {
   const { projectFolder, store } = options;
+  await removeUnusedFramePictures({ projectFolder, snapshot: store.read() });
   const connected = await connectMediaTools({
     projectFolder,
     bundledServers: await findBundledServers(),

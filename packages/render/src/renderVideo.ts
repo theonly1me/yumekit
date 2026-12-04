@@ -8,7 +8,8 @@ import { loadOutput, type LoadedOutput } from "./project/loadOutput.js";
 import type { RenderFailure, RenderScale } from "./renderFailure.js";
 import { checkRepeatable } from "./session/checkRepeatable.js";
 import { encodeRange } from "./session/encodeRange.js";
-import { withStagePage } from "./session/withStagePage.js";
+import { withStagePages } from "./session/withStagePage.js";
+import { videoPageCountOf } from "./session/videoPageCount.js";
 import { findFfmpeg } from "./video/findFfmpeg.js";
 import {
   renderSmallerVideo,
@@ -55,12 +56,13 @@ async function renderLoadedVideo(options: {
   }
   const destination = resolve(request.destination);
   await mkdir(dirname(destination), { recursive: true });
-  return withStagePage({
+  return withStagePages({
     loaded,
     scale: request.scale ?? 1,
-    use: async (stagePage) => {
+    pageCount: videoPageCountOf(range.frameCount),
+    use: async (stagePages) => {
       const pictureSize = await checkRepeatable({
-        stagePage,
+        stagePage: stagePages.first,
         range,
         timeline: loaded.timeline,
       });
@@ -69,7 +71,7 @@ async function renderLoadedVideo(options: {
       }
       const videoSize = evenSizeOf(pictureSize.value);
       const encoded = await encodeRange({
-        stagePage,
+        stagePages: stagePages.all,
         loaded,
         range,
         destination,
