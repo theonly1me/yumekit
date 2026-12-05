@@ -39,6 +39,7 @@ These documents are the design of yumekit. Code follows them. If code and a docu
 | [20-story-craft.md](20-story-craft.md)                             | The story, the story plan, the sheets of the cast, the art direction, continuity, and the review of a clip                       |
 | [21-simple-studio-and-takes.md](21-simple-studio-and-takes.md)     | Questions in rounds, files in the chat, chapters, takes, exports, and limits for every project                                   |
 | [22-board-and-cut.md](22-board-and-cut.md)                         | The Board of chapters and shots, the review of each version, the shot lock, the Cut, History, and draft clips                    |
+| [23-media-from-connectors.md](23-media-from-connectors.md)         | Music and sounds that the lead gets from a connector of the person, such as Epidemic Sound, and the record of their origin       |
 
 The prototype in [apps/prototype/studio](../../apps/prototype/studio) shows the same screens as the editor. A change to the screens of one is a change to the other.
 

@@ -1,6 +1,7 @@
 import {
   assetLabelOf,
   type Asset,
+  type ImportOrigin,
   type ProjectSnapshot,
 } from "@yumekit/project";
 
@@ -18,10 +19,26 @@ function sizeText(asset: Asset): string {
   return parts.length === 0 ? "" : `, ${parts.join(", ")}`;
 }
 
+function originText(origin: ImportOrigin): string {
+  const parts = [
+    `${origin.service} item ${origin.itemId}`,
+    ...(origin.title === undefined ? [] : [`"${origin.title}"`]),
+    ...(origin.creators === undefined
+      ? []
+      : [`by ${origin.creators.join(", ")}`]),
+    ...(origin.part === undefined ? [] : [origin.part]),
+    ...(origin.license === undefined ? [] : [`license: ${origin.license}`]),
+  ];
+  return `from ${parts.join(", ")}`;
+}
+
 function sourceText(asset: Asset): string {
-  return asset.source.kind === "import"
+  if (asset.source.kind === "tool") {
+    return `made by ${asset.source.server}${asset.source.model === undefined ? "" : ` ${asset.source.model}`}`;
+  }
+  return asset.source.origin === undefined
     ? "a file of the person"
-    : `made by ${asset.source.server}${asset.source.model === undefined ? "" : ` ${asset.source.model}`}`;
+    : originText(asset.source.origin);
 }
 
 function marksText(asset: Asset): string {

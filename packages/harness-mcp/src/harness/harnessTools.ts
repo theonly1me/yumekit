@@ -4,7 +4,7 @@ import type { PictureRenderer } from "@yumekit/render";
 import type { ConfirmGatewayRequest, MediaTools } from "@yumekit/tools";
 import { registerCastTools } from "../cast/registerCastTools.js";
 import { registerAlignWords } from "../media/registerAlignWords.js";
-import { registerImportAsset } from "../media/registerAssetFileTools.js";
+import { registerImportAsset } from "../media/importAsset/index.js";
 import { registerGenerateAsset } from "../media/registerGenerateAsset.js";
 import { registerGenerateAssets } from "../media/registerGenerateAssets.js";
 import { registerMarkAsset } from "../media/registerMarkAsset.js";

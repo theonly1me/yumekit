@@ -2,6 +2,7 @@
   "lead": [
     "references/lead.md",
     "references/beatapi.md",
+    "references/music-services.md",
     "references/output-shape.md"
   ],
   "helper": ["references/helper.md", "references/output-shape.md"],
@@ -9,6 +10,7 @@
   "mcp": [
     "references/mcp.md",
     "references/beatapi.md",
+    "references/music-services.md",
     "references/output-shape.md"
   ],
   "guide": [

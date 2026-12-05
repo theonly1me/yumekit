@@ -164,6 +164,7 @@ export type {
   AssetSource,
   WordTimings,
 } from "./format/asset.js";
+export type { ImportOrigin } from "./format/importOrigin.js";
 export {
   assetMarkSchema,
   assetMarksSchema,

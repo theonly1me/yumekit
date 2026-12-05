@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { z } from "zod";
 import { assetMarksSchema } from "./assetMarks.js";
+import { importOriginSchema } from "./importOrigin.js";
 import { frameCountSchema, idSchema, jsonObjectSchema } from "./values.js";
 
 const assetFilesFolder = "assets/files/";
@@ -15,7 +16,11 @@ function isPathInsideAssetFiles(file: string): boolean {
 }
 
 export const assetSourceSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("import"), originalName: z.string() }),
+  z.strictObject({
+    kind: z.literal("import"),
+    originalName: z.string(),
+    origin: importOriginSchema.exactOptional(),
+  }),
   z.strictObject({
     kind: z.literal("tool"),
     server: z.string(),
