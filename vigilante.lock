@@ -28,6 +28,9 @@ powers = [
     "network",
 ]
 
+[code."packages/harness-mcp"]
+powers = ["network"]
+
 [code."packages/render"]
 powers = [
     "exec",
