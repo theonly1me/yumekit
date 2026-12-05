@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.4](https://github.com/theonly1me/yumekit/compare/v0.4.3...v0.4.4) (2026-12-05)
+
+
+### Features
+
+* **media:** make narration in the ElevenLabs voice of the person through their connector or a key ([#200](https://github.com/theonly1me/yumekit/issues/200)) ([879fb24](https://github.com/theonly1me/yumekit/commit/879fb2428e8c92d088cc5ad0eb52c47969f9e330))
+* **media:** record the origin of music that the lead downloads from a connector of the person ([#199](https://github.com/theonly1me/yumekit/issues/199)) ([8890d98](https://github.com/theonly1me/yumekit/commit/8890d985f453911f62a765f4420e271cdc6136fc))
+
 ## [0.4.3](https://github.com/theonly1me/yumekit/compare/v0.4.2...v0.4.3) (2026-12-04)
 
 
