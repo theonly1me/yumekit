@@ -12,7 +12,7 @@ export type {
 } from "./contract.js";
 export {
   wordCues,
-  type CueOptions,
+  type CueRequest,
   type WordCue,
   type WordCues,
 } from "./cues/wordCues.js";

@@ -22,11 +22,11 @@ describe("wordCues", () => {
 
   it("finds a phrase of several words and its end", () => {
     expect(cues.at("it down")).toBe(0.3);
-    expect(cues.at("write it down", { edge: "end" })).toBe(1);
+    expect(cues.at({ phrase: "write it down", edge: "end" })).toBe(1);
   });
 
   it("finds a later occurrence of the same phrase", () => {
-    expect(cues.at("write it down", { occurrence: 2 })).toBe(2.4);
+    expect(cues.at({ phrase: "write it down", occurrence: 2 })).toBe(2.4);
   });
 
   it("adds the offset of the narration in the scene", () => {
@@ -39,6 +39,6 @@ describe("wordCues", () => {
     expect(() => cues.at("recipe box")).toThrow(
       'The narration does not say "recipe box". It starts: "Write it down, once.',
     );
-    expect(() => cues.at("once", { occurrence: 2 })).toThrow("2 times");
+    expect(() => cues.at({ phrase: "once", occurrence: 2 })).toThrow("2 times");
   });
 });

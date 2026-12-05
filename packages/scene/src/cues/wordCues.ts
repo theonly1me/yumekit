@@ -6,14 +6,15 @@ export interface WordCue {
   endSeconds: number;
 }
 
-export interface CueOptions {
+export interface CueRequest {
+  phrase: string;
   occurrence?: number;
   edge?: "start" | "end";
 }
 
 export interface WordCues {
   words: WordCue[];
-  at: (phrase: string, options?: CueOptions) => number;
+  at: (request: string | CueRequest) => number;
 }
 
 function plainWord(text: string): string {
@@ -39,7 +40,7 @@ function startsOfPhrase(options: {
     startIndex += 1
   ) {
     const matches = wanted.every(
-      (word, offset) => spoken[startIndex + offset] === word,
+      (...[word, offset]) => spoken[startIndex + offset] === word,
     );
     if (matches) starts.push(startIndex);
   }
@@ -74,12 +75,15 @@ export function wordCues(options: {
   const spoken = words.map((word) => plainWord(word.text));
   return {
     words,
-    at: (phrase, cueOptions) => {
+    at: (request) => {
+      const cueOptions: CueRequest =
+        typeof request === "string" ? { phrase: request } : request;
+      const { phrase } = cueOptions;
       const wanted = phraseWords(phrase);
       if (wanted.length === 0) {
         throw new Error(`A cue needs at least one word, and got "${phrase}"`);
       }
-      const occurrence = cueOptions?.occurrence ?? 1;
+      const occurrence = cueOptions.occurrence ?? 1;
       const startIndex = startsOfPhrase({ spoken, wanted })[occurrence - 1];
       const first = startIndex === undefined ? undefined : words[startIndex];
       const last =
@@ -93,7 +97,7 @@ export function wordCues(options: {
           detail: occurrence === 1 ? "" : ` ${String(occurrence)} times`,
         });
       }
-      return cueOptions?.edge === "end" ? last.endSeconds : first.startSeconds;
+      return cueOptions.edge === "end" ? last.endSeconds : first.startSeconds;
     },
   };
 }
