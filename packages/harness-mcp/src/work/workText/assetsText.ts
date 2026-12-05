@@ -33,6 +33,7 @@ function originText(origin: ImportOrigin): string {
     ...(origin.credits === undefined
       ? []
       : [`${String(origin.credits)} credits`]),
+    ...(origin.sourceUrl === undefined ? [] : [`page ${origin.sourceUrl}`]),
   ];
   return `from ${parts.join(", ")}`;
 }

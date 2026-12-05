@@ -120,3 +120,28 @@ export const gatewayCall = {
     body: { model: "test" },
   },
 };
+
+export const realMaterialCalls: ScriptedCall[] = [
+  {
+    name: "capture_page",
+    input: { url: "ftp://example.com", asset_id: "page" },
+  },
+  { name: "find_public_media", input: { query: "a" } },
+  {
+    name: "import_public_media",
+    input: { file_title: "Kitebird.jpg", asset_id: "kite" },
+  },
+  {
+    name: "cut_out_subject",
+    input: { asset_id: "no-such-asset", new_asset_id: "cut" },
+  },
+  {
+    name: "set_ducking",
+    input: { track_id: "music", under_track_id: "narration" },
+  },
+];
+
+export const closingCalls: ScriptedCall[] = [
+  ...askPersonCalls,
+  ...realMaterialCalls,
+];

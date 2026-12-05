@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { everyToolCall } from "../testing/everyToolCall.js";
 import { startFunctionHarness } from "../testing/functionHarness.js";
 import { startHarness, type ToolCall } from "../testing/harnessFixture.js";
@@ -62,6 +62,15 @@ describe("createHarness and createHarnessServer", () => {
   });
 
   it("give the same result for each tool of the full tool list", async () => {
+    const realFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", (...[address, init]: Parameters<typeof fetch>) =>
+      new Request(address).url.startsWith("https://commons.wikimedia.org/")
+        ? Promise.resolve(Response.json({}))
+        : realFetch(address, init),
+    );
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     const overMcp = await startHarness({ approvePicturesFirst: false });
     const direct = await startFunctionHarness({ approvePicturesFirst: false });
     const calls = everyToolCall(await sourceImage());

@@ -43,6 +43,13 @@ const originInput = z
       .min(0)
       .optional()
       .describe("The credits that the service reported for the file."),
+    source_url: z
+      .url({ protocol: /^https?$/ })
+      .max(2000)
+      .optional()
+      .describe(
+        "The web page of the item and its license, so the person can credit it. credits.md of an export lists it.",
+      ),
   })
   .optional()
   .describe(
@@ -119,5 +126,8 @@ export function importOriginOf(origin: OriginInput): ImportOrigin {
     ...(origin.model === undefined ? {} : { model: origin.model }),
     ...(origin.voice === undefined ? {} : { voice: origin.voice }),
     ...(origin.credits === undefined ? {} : { credits: origin.credits }),
+    ...(origin.source_url === undefined
+      ? {}
+      : { sourceUrl: origin.source_url }),
   };
 }
