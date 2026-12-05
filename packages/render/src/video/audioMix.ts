@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { Asset, AudioClip, Timeline } from "@yumekit/project";
 import type { FrameRange } from "../project/frameRange.js";
+import { duckingGraphOf } from "./duckingGraph.js";
 
 export const audioSampleRate = 48_000;
 
@@ -11,6 +12,7 @@ export interface AudioMix {
 }
 
 interface PlacedClip {
+  trackId: string;
   file: string;
   assetStartSample: number;
   sampleCount: number;
@@ -19,6 +21,7 @@ interface PlacedClip {
 }
 
 function placeClip(options: {
+  trackId: string;
   clip: AudioClip;
   range: FrameRange;
   file: string;
@@ -34,6 +37,7 @@ function placeClip(options: {
     return undefined;
   }
   return {
+    trackId: options.trackId,
     file: options.file,
     assetStartSample:
       (clip.assetStartFrame + visibleStart - clip.startFrame) * samplesPerFrame,
@@ -76,13 +80,17 @@ export function audioMixOf(options: {
     options.assets.map((asset) => [asset.id, join(options.folder, asset.file)]),
   );
   const placedClips = options.timeline.tracks
-    .flatMap((track) => (track.kind === "audio" ? track.clips : []))
-    .flatMap((clip) => {
+    .flatMap((track) =>
+      track.kind === "audio"
+        ? track.clips.map((clip) => ({ trackId: track.id, clip }))
+        : [],
+    )
+    .flatMap(({ trackId, clip }) => {
       const file = fileOfAsset.get(clip.assetId);
       const placed =
         file === undefined
           ? undefined
-          : placeClip({ clip, range, file, samplesPerFrame });
+          : placeClip({ trackId, clip, range, file, samplesPerFrame });
       return placed === undefined ? [] : [placed];
     });
   if (placedClips.length === 0) {
@@ -96,14 +104,18 @@ export function audioMixOf(options: {
       isMono: options.monoFiles.has(placed.file),
     }),
   );
-  const labels = indexedClips
-    .map(({ inputIndex }) => `[clip${String(inputIndex)}]`)
-    .join("");
+  const ducking = duckingGraphOf({
+    tracks: options.timeline.tracks,
+    clips: indexedClips.map(({ placed, inputIndex }) => ({
+      trackId: placed.trackId,
+      label: `[clip${String(inputIndex)}]`,
+    })),
+  });
   const filters = indexedClips.map(clipFilter);
-  const mix = `${labels}amix=inputs=${String(placedClips.length)}:normalize=0:duration=longest,apad=whole_len=${String(totalSamples)},atrim=end_sample=${String(totalSamples)}[audio]`;
+  const mix = `${ducking.mixLabels.join("")}amix=inputs=${String(ducking.mixLabels.length)}:normalize=0:duration=longest,apad=whole_len=${String(totalSamples)},atrim=end_sample=${String(totalSamples)}[audio]`;
   return {
     inputFiles: placedClips.map((placed) => placed.file),
-    filterGraph: [...filters, mix].join(";"),
+    filterGraph: [...filters, ...ducking.filters, mix].join(";"),
     outputLabel: "[audio]",
   };
 }

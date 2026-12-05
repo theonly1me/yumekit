@@ -77,6 +77,7 @@ export const documentedToolNames = [
   "check_design",
   "check_music",
   "align_words",
+  "set_ducking",
   "preview_frame",
   "preview_frames",
   "preview_scenes",

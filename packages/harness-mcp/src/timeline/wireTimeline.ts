@@ -73,6 +73,9 @@ export const wireTrack = z.discriminatedUnion("kind", [
       .describe(
         "true switches the track off: the preview and the render skip it. Default false.",
       ),
+    duck_under: idInput(
+      "The id of the voice track. The music of this track gets quieter while that track speaks. See set_ducking.",
+    ).optional(),
   }),
 ]);
 
@@ -130,6 +133,9 @@ export function trackOf(options: {
         kind: "audio",
         clips: track.clips.map(audioClipOf),
         ...switched,
+        ...(track.duck_under === undefined
+          ? {}
+          : { duckUnder: track.duck_under }),
       };
 }
 
@@ -162,6 +168,9 @@ function wireTrackOf(track: Track) {
         id: track.id,
         kind: track.kind,
         off: track.off === true,
+        ...(track.duckUnder === undefined
+          ? {}
+          : { duck_under: track.duckUnder }),
         clips: track.clips.map((clip) => ({
           id: clip.id,
           asset_id: clip.assetId,
