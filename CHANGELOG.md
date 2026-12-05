@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.4](https://github.com/theonly1me/yumekit/compare/v0.4.3...v0.4.4) (2026-12-05)
+
+
+### Features
+
+* **harness-mcp:** capture pages, cut out subjects, import public domain pictures, duck music, and write credits ([#205](https://github.com/theonly1me/yumekit/issues/205)) ([8bb3de8](https://github.com/theonly1me/yumekit/commit/8bb3de8622ab6ae2a7b3959698d431c0f51ce073))
+* **media:** make narration in the ElevenLabs voice of the person through their connector or a key ([#200](https://github.com/theonly1me/yumekit/issues/200)) ([879fb24](https://github.com/theonly1me/yumekit/commit/879fb2428e8c92d088cc5ad0eb52c47969f9e330))
+* **media:** record the origin of music that the lead downloads from a connector of the person ([#199](https://github.com/theonly1me/yumekit/issues/199)) ([8890d98](https://github.com/theonly1me/yumekit/commit/8890d985f453911f62a765f4420e271cdc6136fc))
+* **scene-kit:** time code scenes to the narration words and add overlay parts ([#204](https://github.com/theonly1me/yumekit/issues/204)) ([b423d2a](https://github.com/theonly1me/yumekit/commit/b423d2ac11a91e422c2d550c8a014822a1226663))
+
 ## [0.4.3](https://github.com/theonly1me/yumekit/compare/v0.4.2...v0.4.3) (2026-12-04)
 
 
