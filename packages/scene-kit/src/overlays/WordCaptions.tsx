@@ -12,6 +12,7 @@ export function WordCaptions(props: {
   color?: string;
   accent?: string;
   uppercase?: boolean;
+  backing?: string;
 }): ReactNode {
   const { seconds, unit } = useOverlayTime();
   const cues = useWordCues({
@@ -44,23 +45,36 @@ export function WordCaptions(props: {
         textShadow: `0 ${String(size * 0.08)}px 0 #000000, 0 0 ${String(size * 0.3)}px #000000`,
       }}
     >
-      {page.words.map((...[word, index]) => {
-        const spoken = seconds >= word.startSeconds;
-        const current =
-          spoken && (page.words[index + 1]?.startSeconds ?? Infinity) > seconds;
-        return (
-          <span
-            key={`${String(index)}-${word.text}`}
-            style={{
-              color: current ? (props.accent ?? "#ffd400") : undefined,
-              opacity: spoken ? 1 : 0.35,
-            }}
-          >
-            {index === 0 ? "" : " "}
-            {word.text}
-          </span>
-        );
-      })}
+      <span
+        style={{
+          display: "inline",
+          boxDecorationBreak: "clone",
+          WebkitBoxDecorationBreak: "clone",
+          background: props.backing ?? "transparent",
+          borderRadius: size * 0.18,
+          padding: `${String(size * 0.06)}px ${String(size * 0.22)}px`,
+          lineHeight: 1.3,
+        }}
+      >
+        {page.words.map((...[word, index]) => {
+          const spoken = seconds >= word.startSeconds;
+          const current =
+            spoken &&
+            (page.words[index + 1]?.startSeconds ?? Infinity) > seconds;
+          return (
+            <span
+              key={`${String(index)}-${word.text}`}
+              style={{
+                color: current ? (props.accent ?? "#ffd400") : undefined,
+                opacity: spoken ? 1 : 0.35,
+              }}
+            >
+              {index === 0 ? "" : " "}
+              {word.text}
+            </span>
+          );
+        })}
+      </span>
     </div>
   );
 }

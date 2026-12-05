@@ -16,17 +16,26 @@ const directions = {
 
 export type PointerFrom = keyof typeof directions;
 
-function Arrow(props: { size: number }): ReactNode {
+const arrowPath = "M0.8 5 H8.2 M5.2 2 L8.4 5 L5.2 8";
+
+function Arrow(props: { size: number; color: string }): ReactNode {
   return (
     <svg width={props.size} height={props.size} viewBox="0 0 10 10">
       <path
-        d="M0.8 5 H8.2 M5.2 2 L8.4 5 L5.2 8"
+        d={arrowPath}
         fill="none"
-        stroke="#ffffff"
+        stroke="#000000"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={arrowPath}
+        fill="none"
+        stroke={props.color}
         strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ filter: "drop-shadow(0.4px 0.4px 0 #000000)" }}
       />
     </svg>
   );
@@ -40,6 +49,7 @@ export function Pointer(props: {
   from?: PointerFrom;
   symbol?: "hand" | "arrow";
   size?: number;
+  color?: string;
 }): ReactNode {
   const { seconds, unit } = useOverlayTime();
   if (!isShown({ seconds, at: props.at, until: props.until })) return null;
@@ -74,7 +84,11 @@ export function Pointer(props: {
       }}
     >
       <div style={{ transform: direction.turn }}>
-        {props.symbol === "hand" ? "\u{1F449}" : <Arrow size={size} />}
+        {props.symbol === "hand" ? (
+          "\u{1F449}"
+        ) : (
+          <Arrow size={size} color={props.color ?? "#ffffff"} />
+        )}
       </div>
     </div>
   );
