@@ -37,6 +37,9 @@ function wireOriginOf(origin: ImportOrigin) {
     ...(origin.creators === undefined ? {} : { creators: origin.creators }),
     ...(origin.part === undefined ? {} : { part: origin.part }),
     ...(origin.license === undefined ? {} : { license: origin.license }),
+    ...(origin.model === undefined ? {} : { model: origin.model }),
+    ...(origin.voice === undefined ? {} : { voice: origin.voice }),
+    ...(origin.credits === undefined ? {} : { credits: origin.credits }),
   };
 }
 
@@ -48,6 +51,9 @@ function wireSourceOf(source: Asset["source"]) {
       ...(source.origin === undefined
         ? {}
         : { origin: wireOriginOf(source.origin) }),
+      ...(source.spokenText === undefined
+        ? {}
+        : { spoken_text: source.spokenText }),
     };
   }
   return {

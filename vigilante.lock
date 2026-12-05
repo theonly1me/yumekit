@@ -43,6 +43,9 @@ powers = ["network"]
 [code."tools/codex-images"]
 powers = ["exec"]
 
+[code."tools/elevenlabs-media"]
+powers = ["network"]
+
 [code."tools/fal-media"]
 powers = ["network"]
 

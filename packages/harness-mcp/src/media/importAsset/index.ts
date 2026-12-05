@@ -7,6 +7,7 @@ import { failureResult } from "../../results.js";
 import { assetFilesFolder, projectFileOf } from "../assetFiles.js";
 import { extensionsByKind, importedMediaOf } from "../importedMedia.js";
 import { assetMarkOf } from "../markInputs.js";
+import { importedSpeechOf, speechLineOf } from "./speechWords.js";
 import {
   importAssetInput,
   importOriginOf,
@@ -29,6 +30,13 @@ async function importAsset(options: {
       kind: "file-type-not-supported",
       message: `A ${request.kind} asset cannot have the extension "${extension}".`,
       hint: `Give a file with one of these extensions: ${permitted.join(", ")}.`,
+    });
+  }
+  if (request.speech !== undefined && request.kind !== "audio") {
+    return failureResult({
+      kind: "speech-not-audio",
+      message: `Only audio has speech, and this file is of kind ${request.kind}.`,
+      hint: 'Give speech only with kind "audio".',
     });
   }
   if (!isAbsolute(request.source_path)) {
@@ -72,6 +80,19 @@ async function importAsset(options: {
     await rm(destination, { force: true });
     return failureResult(imported.failure);
   }
+  const speech =
+    request.speech === undefined
+      ? undefined
+      : await importedSpeechOf({
+          speech: request.speech,
+          path: destination,
+          durationFrames: imported.value.durationFrames,
+          framesPerSecond: context.store.read().project.framesPerSecond,
+        });
+  if (speech?.ok === false) {
+    await rm(destination, { force: true });
+    return failureResult(speech.failure);
+  }
   return applyEditsResult({
     store: context.store,
     edits: [
@@ -95,17 +116,27 @@ async function importAsset(options: {
             ...(request.origin === undefined
               ? {}
               : { origin: importOriginOf(request.origin) }),
+            ...(speech === undefined
+              ? {}
+              : { spokenText: speech.value.spokenText }),
           },
         },
+        ...(speech === undefined ? {} : { words: speech.value.words }),
       },
     ],
-    line: `File "${originalName}" imported as asset "${request.asset_id}".`,
+    line: `File "${originalName}" imported as asset "${request.asset_id}".${speech === undefined ? "" : ` ${speechLineOf(speech.value)}`}`,
     data: {
       asset_id: request.asset_id,
       kind: request.kind,
       ...(imported.value.durationFrames === undefined
         ? {}
         : { duration_frames: imported.value.durationFrames }),
+      ...(speech === undefined
+        ? {}
+        : {
+            word_count: speech.value.words.words.length,
+            words_are_estimated: speech.value.estimated,
+          }),
     },
   });
 }
@@ -114,7 +145,7 @@ export function registerImportAsset(context: HarnessContext): void {
   context.tools.add({
     name: "import_asset",
     description:
-      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video. For a track or a sound effect that you downloaded from a service of the person, give origin with the service and its id.",
+      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video. For a track or a sound effect that you downloaded from a service of the person, give origin with the service and its id. For a voice that a service made, also give speech with its words, so yumekit stores word timings for captions.",
     inputSchema: importAssetInput,
     run: ({ input: request }) => importAsset({ context, request }),
   });

@@ -1,4 +1,4 @@
-import { voiceMatchesScript, type Asset } from "@yumekit/project";
+import { voiceMatchesScript } from "@yumekit/project";
 import type { HarnessFailure } from "../results.js";
 
 export function scriptLinesOf(script: string): string[] {
@@ -6,13 +6,6 @@ export function scriptLinesOf(script: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
-}
-
-export function spokenTextOf(asset: Asset): string | undefined {
-  if (asset.source.kind !== "tool") return undefined;
-  if (asset.source.tool !== "generate_speech") return undefined;
-  const { text } = asset.source.input;
-  return typeof text === "string" ? text : undefined;
 }
 
 export function notInScriptFailureOf(options: {

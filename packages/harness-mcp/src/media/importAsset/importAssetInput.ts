@@ -34,6 +34,15 @@ const originInput = z
       .describe(
         "What the service says about the license of the download, in its words.",
       ),
+    model: shortText.optional().describe("The model that made the file."),
+    voice: shortText
+      .optional()
+      .describe("The id of the voice that spoke the file."),
+    credits: z
+      .number()
+      .min(0)
+      .optional()
+      .describe("The credits that the service reported for the file."),
   })
   .optional()
   .describe(
@@ -68,6 +77,31 @@ export const importAssetInput = {
       "Optional named regions and moments of a video or an image, for example the prompt box of a screen recording. The footage kit scene takes a mark name in place of a region. Add one later with mark_asset.",
     ),
   origin: originInput,
+  speech: z
+    .strictObject({
+      text: z
+        .string()
+        .trim()
+        .min(1)
+        .describe("The exact words that the audio speaks."),
+      words: z
+        .array(
+          z.strictObject({
+            text: z.string().min(1),
+            start_seconds: z.number().min(0),
+            end_seconds: z.number().min(0),
+          }),
+        )
+        .min(1)
+        .optional()
+        .describe(
+          "Word timings of this audio in seconds, when the service gave them. Leave it out and yumekit estimates them from the sound.",
+        ),
+    })
+    .optional()
+    .describe(
+      "For a voice that a service of the person made: the words, so yumekit stores word timings for captions and checks the script.",
+    ),
 };
 
 export type ImportAssetInput = z.infer<z.ZodObject<typeof importAssetInput>>;
@@ -82,5 +116,8 @@ export function importOriginOf(origin: OriginInput): ImportOrigin {
     ...(origin.creators === undefined ? {} : { creators: origin.creators }),
     ...(origin.part === undefined ? {} : { part: origin.part }),
     ...(origin.license === undefined ? {} : { license: origin.license }),
+    ...(origin.model === undefined ? {} : { model: origin.model }),
+    ...(origin.voice === undefined ? {} : { voice: origin.voice }),
+    ...(origin.credits === undefined ? {} : { credits: origin.credits }),
   };
 }

@@ -11,6 +11,15 @@ describe("the instructions for the agent", () => {
     );
   });
 
+  it("routes a voice from a service of the person into the project with import_asset and speech", () => {
+    expect(brainInstructions).toMatch(
+      /Make one take with `creative_generate_speech`.*`generations_count: 1`/,
+    );
+    expect(brainInstructions).toMatch(
+      /Call import_asset with kind "audio", the path, speech with the text, and origin/,
+    );
+  });
+
   it("leave the export to the person, render only the cut of a chapter for its take, and check the work with preview pictures", () => {
     expect(brainInstructions).toContain(
       "7. Do not call render_video for the whole video unless the person asks for the video file.",

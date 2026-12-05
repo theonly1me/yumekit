@@ -50,6 +50,10 @@ const bundledServersByName: Record<string, BundledServer> = {
   beatapi: { folder: "beatapi-media", passEnvironment: ["BEATAPI_API_KEY"] },
   xai: { folder: "xai-media", passEnvironment: ["XAI_API_KEY"] },
   sarvam: { folder: "sarvam-media", passEnvironment: ["SARVAM_API_KEY"] },
+  elevenlabs: {
+    folder: "elevenlabs-media",
+    passEnvironment: ["ELEVENLABS_API_KEY"],
+  },
   "local-voice": {
     folder: "local-voice",
     passEnvironment: ["YUMEKIT_CONFIG_DIRECTORY"],

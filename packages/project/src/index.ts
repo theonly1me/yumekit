@@ -194,3 +194,4 @@ export {
   type UsesProject,
 } from "./assetUses/index.js";
 export { voiceMatchesScript } from "./voiceScript/index.js";
+export { spokenTextOf } from "./voiceScript/spokenText.js";

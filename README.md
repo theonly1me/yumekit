@@ -107,19 +107,21 @@ The file tells the agent how to install yumekit, how to check the computer, and 
 - **A voice and music from your computer need no key.** The voice downloads once (148 MB).
 - **Pictures need no key with Codex.** Each picture uses your ChatGPT plan.
 - **To classify review pictures**, open Settings, then Services, then Critic picture review. Select OpenAI Decisions, TypeSafe Jev, or Cloudflare Clef. The critic sends that service the review picture, relevant cast facts and an available reference. It uses the finding to choose a closer look. Turn off picture classification in the same setting.
+- **A service that you connect to Claude Code needs no key in yumekit.** For ElevenLabs voices, also your cloned voice, run `claude mcp add --transport http elevenlabs https://api.elevenlabs.io/v1/mcp`, then sign in with `/mcp` in Claude Code. The lead uses your sign-in and asks before each call.
 - **Every other service needs its own key.** Add it in Settings, or run `yumekit keys set <VARIABLE>`.
 - **Your keys stay on your computer.** yumekit sends each key only to its own service.
 - **New models are marked.** A model that nobody has run with yumekit yet shows "Not tested with yumekit yet".
 
-| Service       | Key               | Get it at                            | What it makes                                                                                 |
-| ------------- | ----------------- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| fal           | `FAL_KEY`         | https://fal.ai/dashboard/keys        | Video clips (Seedance, Kling, Veo, Wan, MiniMax, LTX, PixVerse, FLUX, Grok), pictures, sounds |
-| Google Gemini | `GEMINI_API_KEY`  | https://aistudio.google.com/apikey   | Video clips (Gemini Omni Flash), pictures (Nano Banana), music (Lyria), voices                |
-| Sarvam AI     | `SARVAM_API_KEY`  | https://indus.sarvam.ai/             | Voices (Bulbul v4 Flash and v3 in 11 languages)                                               |
-| BeatAPI       | `BEATAPI_API_KEY` | https://beatapi.io/dashboard/apikeys | Video clips (Wan, Seedance, MAGI-2, Kling, and more)                                          |
-| xAI           | `XAI_API_KEY`     | https://console.x.ai/                | Video clips (Grok Imagine Video 1.5 and Lite)                                                 |
-| Sand AI       | `SAND_API_KEY`    | https://platform.sand.ai/app/keys/   | Video clips (MAGI-2)                                                                          |
-| OpenAI        | `OPENAI_API_KEY`  | https://platform.openai.com/api-keys | Pictures (GPT Image), voices                                                                  |
+| Service       | Key                  | Get it at                                   | What it makes                                                                                 |
+| ------------- | -------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| fal           | `FAL_KEY`            | https://fal.ai/dashboard/keys               | Video clips (Seedance, Kling, Veo, Wan, MiniMax, LTX, PixVerse, FLUX, Grok), pictures, sounds |
+| Google Gemini | `GEMINI_API_KEY`     | https://aistudio.google.com/apikey          | Video clips (Gemini Omni Flash), pictures (Nano Banana), music (Lyria), voices                |
+| Sarvam AI     | `SARVAM_API_KEY`     | https://indus.sarvam.ai/                    | Voices (Bulbul v4 Flash and v3 in 11 languages)                                               |
+| ElevenLabs    | `ELEVENLABS_API_KEY` | https://elevenlabs.io/app/settings/api-keys | Voices with word timings, also your cloned voice                                              |
+| BeatAPI       | `BEATAPI_API_KEY`    | https://beatapi.io/dashboard/apikeys        | Video clips (Wan, Seedance, MAGI-2, Kling, and more)                                          |
+| xAI           | `XAI_API_KEY`        | https://console.x.ai/                       | Video clips (Grok Imagine Video 1.5 and Lite)                                                 |
+| Sand AI       | `SAND_API_KEY`       | https://platform.sand.ai/app/keys/          | Video clips (MAGI-2)                                                                          |
+| OpenAI        | `OPENAI_API_KEY`     | https://platform.openai.com/api-keys        | Pictures (GPT Image), voices                                                                  |
 
 To pick a model and add its key:
 

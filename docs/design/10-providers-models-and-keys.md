@@ -100,7 +100,7 @@ Rules:
 4. `prices` is a list, because a price can depend on a setting. `when` gives the setting values that the price is for, for example `{ "resolution": "720p" }`. An empty `when` applies to each case. A free model has one price with `usd` 0.
 5. `read_on` is the date when a person read the model facts and the prices in the documents of the provider. The editor shows a price as "about", with that date.
 6. `steps` are short sentences that a person follows to get the key. `get_key_url` is the page where the person makes it.
-7. `describe_media_server` works with no key, and makes no network request.
+7. `describe_media_server` works with no key, and makes no network request. One exception: a server whose voices belong to the account of the person, such as ElevenLabs, lists them with one free request when it has a key, with a limit of 3 seconds.
 8. The harness validates the result against the schema. A result that does not match is `media-tool-invalid-result`, and the server stays usable without a description.
 9. `accepts` and `tested` are optional, so an older description stays valid. Document 16 gives their meaning.
 10. `download` is optional. A model that runs on this computer and needs one download gives its size in bytes and whether its files are there. Such a server has the tool `prepare_model`. Document 18, "Details of voices, the download, and step reasons", gives the rules.
@@ -154,6 +154,8 @@ OpenAI Decisions shares the OpenAI connection. BeatAPI and Sarvam use these cust
 | `custom-beat-api`        | `https://api.beatapi.io` | `GET /v1/usage?period=24h` |
 | `custom-sarvam-api`      | `https://api.sarvam.ai`  | `GET /v2/models`           |
 
+ElevenLabs uses the native route `elevenlabs` of Cloudflare, with the free key check `GET /v1/models`.
+
 For another native or custom provider, the lead calls `request_gateway` with its slug, relative API path, and optional key alias.
 For example, Claude Messages uses provider `anthropic` and path `v1/messages`. The request body supplies the model, messages, and token limit.
 The editor asks for one approval before sending an unpriced request. A standalone MCP client can collect this approval using form elicitation.
@@ -169,7 +171,7 @@ The gateway setting pairs its destination and token in the user key file. It tak
 A failed gateway call stays on that route. Disconnecting restores direct key selection.
 To remove a saved provider key after switching, select **Test the key** for that service.
 After a successful check, run `yumekit keys remove <VARIABLE>`.
-The variable names are `OPENAI_API_KEY`, `BEATAPI_API_KEY`, and `SARVAM_API_KEY`.
+The variable names are `OPENAI_API_KEY`, `BEATAPI_API_KEY`, `SARVAM_API_KEY`, and `ELEVENLABS_API_KEY`.
 To use a vault for a direct key, paste an `op://vault/item/field` reference in the usual key field.
 Install and sign in to the 1Password CLI. Yumekit resolves a saved reference for a key check or media call.
 Key listings show the source. Resolution failures keep secret values and CLI output private.
@@ -305,6 +307,30 @@ The endpoints that the server uses, from `fal.ai/docs/api-reference/inference-ap
 - The prices use the Sarvam AI pay-as-you-go rates of ₹1 and ₹3 for 1,000 characters The USD estimates use the FBIL rate of ₹93.9234 per USD.
 
 Sources are the [REST reference](https://docs.sarvam.ai/api-reference/text-to-speech/convert), [model list reference](https://docs.sarvam.ai/api-reference/chat/models-v2), [pricing page](https://docs.sarvam.ai/api/getting-started/pricing), and [FBIL](https://www.fbil.org.in/).
+
+## ElevenLabs speech
+
+The lead can use the ElevenLabs connector of the person with no key (document 23, "Speech from a connector"). The server `elevenlabs` is the second path: it needs a key, and it gives exact word timings in one call.
+
+- The server reads `ELEVENLABS_API_KEY`, or uses the media gateway. It sends the key in the header `xi-api-key`.
+- `generate_speech` sends `POST /v1/text-to-speech/{voice_id}/with-timestamps?output_format=pcm_24000`. The answer has `audio_base64` and `alignment`: the characters of the text with the start and the end of each one, in seconds.
+- The server writes the 16-bit mono PCM at 24 kHz as a WAV file, and reads its length from the number of bytes. A 44.1 kHz format needs the Pro plan, so the server asks for 24 kHz on every plan.
+- It joins the characters between two spaces into one word. With `pronunciations`, it sends the spelling of each word and gives the time of the spelling to the word of the script. When the count of the words differs, or the answer has no `alignment`, the result has no `words`, and the harness spreads the words over the speech.
+- `voice` is a voice id. `describe_media_server` lists the voices of the account with `GET /v2/voices?page_size=100`, cloned, professional, and designed voices first. The first one is the default. With no voice in the call, the server uses that default.
+- `speed`, `stability`, `similarity_boost`, and `style` go into `voice_settings`. The server refuses `instructions`. Eleven v3 and v4 read audio tags such as `[whispers]` in the text.
+- `language_code` is an ISO 639-1 code. Eleven Multilingual v2 takes none, so the server refuses it for that model.
+- The key check is `GET /v1/models`. Used up credits are a usage limit (document 06, rule 2).
+
+| Model                    | Default | Characters in one request | Price for 1,000 characters |
+| ------------------------ | ------- | ------------------------- | -------------------------- |
+| `eleven_multilingual_v2` | Yes     | 10,000                    | 0.08 US dollars            |
+| `eleven_v4`              | No      | 100,000                   | 0.08 US dollars            |
+| `eleven_v3`              | No      | 5,000                     | 0.08 US dollars            |
+| `eleven_flash_v2_5`      | No      | 40,000                    | 0.04 US dollars            |
+
+Multilingual v2 is the default, because the reference of the timestamps endpoint names it as its default model. The cost is an estimate from the API prices, which are the same on every plan.
+
+Sources are the [timestamps reference](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps), [voice list reference](https://elevenlabs.io/docs/api-reference/voices/search), [models page](https://elevenlabs.io/docs/overview/models), [API prices](https://elevenlabs.io/pricing/api), [authentication](https://elevenlabs.io/docs/api-reference/authentication), and the [Cloudflare provider page](https://developers.cloudflare.com/ai-gateway/usage/providers/elevenlabs/).
 
 ## BeatAPI video
 

@@ -20,6 +20,7 @@ export const assetSourceSchema = z.discriminatedUnion("kind", [
     kind: z.literal("import"),
     originalName: z.string(),
     origin: importOriginSchema.exactOptional(),
+    spokenText: z.string().trim().min(1).exactOptional(),
   }),
   z.strictObject({
     kind: z.literal("tool"),
