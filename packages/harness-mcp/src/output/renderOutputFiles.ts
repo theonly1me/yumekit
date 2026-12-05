@@ -13,10 +13,12 @@ import {
   smallerFileSuffixOf,
   type PlatformFile,
 } from "./platformFiles.js";
+import { writeCredits } from "./credits.js";
 
 export interface RenderedOutputFiles {
   video: RenderedVideo;
   files: [PlatformFile, ...PlatformFile[]];
+  creditsFile: string | undefined;
 }
 
 export type RenderOutputFilesOptions = Omit<
@@ -42,8 +44,13 @@ export async function renderOutputFiles(
   for (const other of others) {
     await linkOrCopy({ from: video.file, to: other.file });
   }
+  const creditsFile = await writeCredits({ snapshot, videoFile: video.file });
   return {
     ok: true,
-    value: { video, files: [{ ...first, file: video.file }, ...others] },
+    value: {
+      video,
+      files: [{ ...first, file: video.file }, ...others],
+      creditsFile,
+    },
   };
 }
