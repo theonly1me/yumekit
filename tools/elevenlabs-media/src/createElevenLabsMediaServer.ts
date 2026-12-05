@@ -8,6 +8,7 @@ import {
   type SendRequest,
 } from "./elevenLabsApi.ts";
 import { errorResult, missingKeyMessage, successResult } from "./results.ts";
+import { registerAlignTool } from "./align/registerAlignTool.ts";
 import { registerSpeechTool } from "./speech/registerSpeechTool.ts";
 import { listVoices, type Voice } from "./voices.ts";
 
@@ -84,5 +85,6 @@ export function createElevenLabsMediaServer(options: {
     },
   );
   registerSpeechTool({ server, access, sendRequest, voices });
+  registerAlignTool({ server, access, sendRequest });
   return server;
 }

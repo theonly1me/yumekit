@@ -15,6 +15,7 @@ it("lists the speech models with no key, sends no request, and refuses to make a
       { id: "eleven_v4", is_default: false },
       { id: "eleven_v3", is_default: false },
       { id: "eleven_flash_v2_5", is_default: false },
+      { id: "scribe_v2", capability: "align", is_default: true },
     ],
   });
   const result = await media.speak();

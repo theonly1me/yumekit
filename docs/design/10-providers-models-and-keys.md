@@ -328,9 +328,11 @@ The lead can use the ElevenLabs connector of the person with no key (document 23
 | `eleven_v3`              | No      | 5,000                     | 0.08 US dollars            |
 | `eleven_flash_v2_5`      | No      | 40,000                    | 0.04 US dollars            |
 
+The server also has the capability `align` with the model `scribe_v2` (document 25). `align_words` sends the audio in a multipart form to `POST /v1/speech-to-text` with `timestamps_granularity` `word`, and keeps the items of the type `word` with their `start` and `end`. The price is 0.20 US dollars for one hour of audio, about 0.0033 for one minute. The cost is an estimate from the end of the last word.
+
 Multilingual v2 is the default, because the reference of the timestamps endpoint names it as its default model. The cost is an estimate from the API prices, which are the same on every plan.
 
-Sources are the [timestamps reference](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps), [voice list reference](https://elevenlabs.io/docs/api-reference/voices/search), [models page](https://elevenlabs.io/docs/overview/models), [API prices](https://elevenlabs.io/pricing/api), [authentication](https://elevenlabs.io/docs/api-reference/authentication), and the [Cloudflare provider page](https://developers.cloudflare.com/ai-gateway/usage/providers/elevenlabs/).
+Sources are the [timestamps reference](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps), [voice list reference](https://elevenlabs.io/docs/api-reference/voices/search), [models page](https://elevenlabs.io/docs/overview/models), [speech to text reference](https://elevenlabs.io/docs/api-reference/speech-to-text/convert), [API prices](https://elevenlabs.io/pricing/api), [authentication](https://elevenlabs.io/docs/api-reference/authentication), and the [Cloudflare provider page](https://developers.cloudflare.com/ai-gateway/usage/providers/elevenlabs/).
 
 ## BeatAPI video
 

@@ -24,9 +24,9 @@ async function detailOf(response: Response): Promise<string> {
 }
 
 export async function sendToElevenLabs(
-  options: ApiOptions & { path: string; body?: object },
+  options: ApiOptions & { path: string; body?: object; form?: FormData },
 ): Promise<Outcome<Response, ApiFailure>> {
-  const { access, body } = options;
+  const { access, body, form } = options;
   try {
     const response = await options.sendRequest(
       new Request(`${access.base}${options.path}`, {
@@ -37,6 +37,7 @@ export async function sendToElevenLabs(
         ...(body === undefined
           ? {}
           : { method: "POST", body: JSON.stringify(body) }),
+        ...(form === undefined ? {} : { method: "POST", body: form }),
         redirect: "error",
         signal: options.signal,
       }),

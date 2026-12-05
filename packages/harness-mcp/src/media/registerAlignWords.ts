@@ -14,6 +14,7 @@ async function alignWords(options: {
   context: HarnessContext;
   assetId: string;
   text: string;
+  replaceEstimate: boolean;
   onProgress: ProgressListener | undefined;
 }): Promise<CallToolResult> {
   const { context, assetId, text, onProgress } = options;
@@ -28,11 +29,15 @@ async function alignWords(options: {
       hint: "Call list_assets with kind audio and use one of those ids.",
     });
   }
-  if (asset.hasWords) {
+  const mayReplace = options.replaceEstimate && asset.source.kind === "import";
+  if (asset.hasWords && !mayReplace) {
     return failureResult({
       kind: "asset-has-words",
       message: `The asset "${assetId}" already has word timings.`,
-      hint: `Read them with get_asset_words. Make the speech again with generate_asset if the words changed.`,
+      hint:
+        asset.source.kind === "import"
+          ? "Give replace_estimate true to replace the timings that the import estimated."
+          : "Read them with get_asset_words. Make the speech again with generate_asset if the words changed.",
     });
   }
   const ran = await context.mediaTools.run({
@@ -72,15 +77,27 @@ export function registerAlignWords(context: HarnessContext): void {
   context.tools.add({
     name: "align_words",
     description:
-      "Make word timings for a speech asset that has none, from the text that it speaks, and store them. Captions and get_asset_words need them.",
+      "Make exact word timings for a speech asset from the text that it speaks, and store them. Captions, WordCaptions, useWordCues, and get_asset_words read them. For a voice that you imported, give replace_estimate true to replace the timings that the import estimated. A server with the align capability does the work, for example elevenlabs or openai.",
     inputSchema: {
       asset_id: idInput("The id of the speech asset."),
       text: z
         .string()
         .min(1)
         .describe("The exact words that the audio speaks."),
+      replace_estimate: z
+        .boolean()
+        .optional()
+        .describe(
+          "Replace the word timings of an imported voice. Timings that a speech server made stay.",
+        ),
     },
-    run: ({ input: { asset_id, text }, onProgress }) =>
-      alignWords({ context, assetId: asset_id, text, onProgress }),
+    run: ({ input: { asset_id, text, replace_estimate }, onProgress }) =>
+      alignWords({
+        context,
+        assetId: asset_id,
+        text,
+        replaceEstimate: replace_estimate ?? false,
+        onProgress,
+      }),
   });
 }
