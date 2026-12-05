@@ -103,4 +103,21 @@ describe("contact_sheet", () => {
       Array.isArray(sheet.data["frames"]) && sheet.data["frames"].length,
     ).toBe(60);
   });
+
+  it("shows the exact times of at_seconds in the given order, and the last frame for a time past the end", async () => {
+    const harness = await thirtySecondVideo();
+
+    const sheet = await harness.call({
+      name: "contact_sheet",
+      arguments: { output_id: "wide", at_seconds: [12.5, 1, 99] },
+    });
+
+    expect(sheet.data["frames"]).toEqual([
+      { frame: 375, seconds: 12.5, beat: 25 },
+      { frame: 30, seconds: 1, beat: 2 },
+      { frame: 899, seconds: 29.97, beat: 59.93 },
+    ]);
+    expect(sheet.data).not.toHaveProperty("every_seconds");
+    expect(sheet.text).toContain("3 frames, at the times you gave");
+  });
 });

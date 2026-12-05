@@ -10,6 +10,13 @@ export type {
   SceneRegion,
   SceneWord,
 } from "./contract.js";
+export {
+  wordCues,
+  type CueRequest,
+  type WordCue,
+  type WordCues,
+} from "./cues/wordCues.js";
+export { useSeconds, useWordCues } from "./cues/useWordCues.js";
 export { easings, type Easing } from "./animation/easings.js";
 export { seededRandom } from "./animation/seededRandom.js";
 export { spring } from "./animation/spring.js";

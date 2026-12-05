@@ -7,6 +7,7 @@ The scene kit gives an agent ready scenes, so most content needs no custom code.
 - `kitScenes` from the main entry: one `SceneModule` for each component name. The stage page loads it in the browser.
 - `paper` from the main entry: the tokens of the default style pack (colors and font family names), for custom scene code.
 - `loadStylePackFonts` from the main entry: loads the fonts of a style pack. The stage page calls it before the first frame, so each scene, kit or custom, can use the fonts by name.
+- The overlay parts from the main entry, such as `Sticker`, `PageScroll`, and `WordCaptions`, for a code scene (document 25).
 - `kitSceneSchemas` from the entry `@yumekit/scene-kit/schemas`: for each component name, a `purpose` text and a `zod` schema of its props. This entry has no browser code, so the harness can load it in Node.
 
 ## Rules for each kit scene
