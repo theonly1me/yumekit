@@ -1,45 +1,17 @@
 import { copyFile, rm } from "node:fs/promises";
 import { basename, extname, isAbsolute, join } from "node:path";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
-import { applyEditsResult } from "../applyEditsResult.js";
-import type { HarnessContext } from "../context.js";
-import { idInput } from "../inputs.js";
-import { failureResult } from "../results.js";
-import { assetFilesFolder, projectFileOf } from "./assetFiles.js";
-import { extensionsByKind, importedMediaOf } from "./importedMedia.js";
-import { assetMarkOf, markInput } from "./markInputs.js";
-
-const importAssetInput = {
-  asset_id: idInput("The id of the new asset."),
-  kind: z
-    .enum(["image", "font", "audio", "video"])
-    .describe(
-      "The kind of the file. The harness reads the size of an image and the length of audio and video.",
-    ),
-  source_path: z
-    .string()
-    .describe(
-      "The absolute path of a file on this machine that the user gave you.",
-    ),
-  original_name: z
-    .string()
-    .min(1)
-    .max(200)
-    .optional()
-    .describe(
-      "The name of the file that the person knows, to show and to download under. By default the last part of source_path.",
-    ),
-  marks: z
-    .array(markInput)
-    .max(32)
-    .optional()
-    .describe(
-      "Optional named regions and moments of a video or an image, for example the prompt box of a screen recording. The footage kit scene takes a mark name in place of a region. Add one later with mark_asset.",
-    ),
-};
-
-type ImportAssetInput = z.infer<z.ZodObject<typeof importAssetInput>>;
+import { applyEditsResult } from "../../applyEditsResult.js";
+import type { HarnessContext } from "../../context.js";
+import { failureResult } from "../../results.js";
+import { assetFilesFolder, projectFileOf } from "../assetFiles.js";
+import { extensionsByKind, importedMediaOf } from "../importedMedia.js";
+import { assetMarkOf } from "../markInputs.js";
+import {
+  importAssetInput,
+  importOriginOf,
+  type ImportAssetInput,
+} from "./importAssetInput.js";
 
 function isMissingFile(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -120,6 +92,9 @@ async function importAsset(options: {
           source: {
             kind: "import",
             originalName,
+            ...(request.origin === undefined
+              ? {}
+              : { origin: importOriginOf(request.origin) }),
           },
         },
       },
@@ -139,7 +114,7 @@ export function registerImportAsset(context: HarnessContext): void {
   context.tools.add({
     name: "import_asset",
     description:
-      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video.",
+      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video. For a track or a sound effect that you downloaded from a service of the person, give origin with the service and its id.",
     inputSchema: importAssetInput,
     run: ({ input: request }) => importAsset({ context, request }),
   });

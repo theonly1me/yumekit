@@ -1,6 +1,7 @@
 import {
   assetLabelOf,
   type Asset,
+  type ImportOrigin,
   type ProjectSnapshot,
   type Scene,
 } from "@yumekit/project";
@@ -28,9 +29,26 @@ export function wireSceneOf(options: {
   };
 }
 
+function wireOriginOf(origin: ImportOrigin) {
+  return {
+    service: origin.service,
+    item_id: origin.itemId,
+    ...(origin.title === undefined ? {} : { title: origin.title }),
+    ...(origin.creators === undefined ? {} : { creators: origin.creators }),
+    ...(origin.part === undefined ? {} : { part: origin.part }),
+    ...(origin.license === undefined ? {} : { license: origin.license }),
+  };
+}
+
 function wireSourceOf(source: Asset["source"]) {
   if (source.kind === "import") {
-    return { kind: source.kind, original_name: source.originalName };
+    return {
+      kind: source.kind,
+      original_name: source.originalName,
+      ...(source.origin === undefined
+        ? {}
+        : { origin: wireOriginOf(source.origin) }),
+    };
   }
   return {
     kind: source.kind,
