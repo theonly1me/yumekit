@@ -1,6 +1,8 @@
 {
   "lead": [
     "references/lead.md",
+    "references/explainer-short.md",
+    "references/audio-mix.md",
     "references/beatapi.md",
     "references/music-services.md",
     "references/voice-services.md",
@@ -10,6 +12,8 @@
   "critic": ["references/critic.md"],
   "mcp": [
     "references/mcp.md",
+    "references/explainer-short.md",
+    "references/audio-mix.md",
     "references/beatapi.md",
     "references/music-services.md",
     "references/voice-services.md",

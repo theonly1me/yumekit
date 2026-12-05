@@ -1,5 +1,7 @@
 yumekit builds video content in one project folder. Every change goes through these tools. All time is in whole frames at the frame rate of the project; media tool inputs use seconds.
 
+Start from the goal of the person, and choose the approach that serves it. The order below is the usual path. A story film follows get_story_guide. A short that explains an idea can be one code scene, timed to the words of the voice with useWordCues, with real material: capture_page for a page, find_public_media and import_public_media for a public domain picture, and cut_out_subject for a cutout (get_scene_guide, part Code scenes). Put the music under the voice with set_ducking. render_video writes credits.md with the source of each file from outside.
+
 Work in this order:
 1. Call get_work (the whole video in one text: story, shared code, scenes with their code, timelines in beats, and assets), list_kit_scenes, and list_media_tools. Look at each video and picture asset before you place it, with one preview_assets call for all of them: it needs no scene.
 2. Write the script with set_script and the style with set_bible. Add each person, place, and product that shows in two or more scenes with put_cast_member.
