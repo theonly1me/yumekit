@@ -40,6 +40,7 @@ function wireOriginOf(origin: ImportOrigin) {
     ...(origin.model === undefined ? {} : { model: origin.model }),
     ...(origin.voice === undefined ? {} : { voice: origin.voice }),
     ...(origin.credits === undefined ? {} : { credits: origin.credits }),
+    ...(origin.sourceUrl === undefined ? {} : { source_url: origin.sourceUrl }),
   };
 }
 

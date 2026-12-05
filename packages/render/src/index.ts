@@ -54,3 +54,11 @@ export type {
   ContactSheetRequest,
   SheetFrame,
 } from "./contactSheet/drawContactSheet.js";
+export {
+  capturePage,
+  type CapturedPage,
+  type CapturePageRequest,
+} from "./realMaterial/capturePage.js";
+export { cutOutSubject } from "./realMaterial/cutOutSubject.js";
+export type { MaterialFailure } from "./realMaterial/materialFailure.js";
+export type { PageBox } from "./realMaterial/pageFacts.js";

@@ -105,8 +105,10 @@ export function ChatScreen(props: {
   title?: string;
   messages: ChatMessage[];
   theme?: ChatTheme;
+  size?: number;
 }): ReactNode {
-  const { seconds, unit } = useOverlayTime();
+  const { seconds, unit: baseUnit } = useOverlayTime();
+  const unit = baseUnit * (props.size ?? 1);
   const theme = themes[props.theme ?? "light"];
   const shown = props.messages.filter((message) => seconds >= message.at);
   return (

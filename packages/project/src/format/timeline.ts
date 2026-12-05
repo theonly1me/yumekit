@@ -58,6 +58,7 @@ export const trackSchema = z.discriminatedUnion("kind", [
     kind: z.literal("audio"),
     clips: z.array(audioClipSchema),
     off: z.boolean().exactOptional(),
+    duckUnder: idSchema.exactOptional(),
     madeBy: madeBySchema.exactOptional(),
   }),
 ]);

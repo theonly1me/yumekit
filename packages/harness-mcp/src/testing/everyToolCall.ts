@@ -195,6 +195,6 @@ export function everyToolCall(importSourcePath: string): ScriptedCall[] {
     ...newKind.sharperCopyCalls,
     { name: "put_work", input: { scenes: [] } },
     { name: "ask_helper", input: { brief: "Draw it.", scene_ids: ["intro"] } },
-    ...newKind.askPersonCalls,
+    ...newKind.closingCalls,
   ];
 }

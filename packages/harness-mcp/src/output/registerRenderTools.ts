@@ -104,10 +104,10 @@ function registerRenderVideo(context: HarnessContext): void {
         },
       });
       if (!rendered.ok) return failureResult(renderFailureOf(rendered.failure));
-      const { video, files } = rendered.value;
+      const { video, files, creditsFile } = rendered.value;
       const bytes = (await stat(video.file)).size;
       return successResult({
-        line: `Rendered ${String(video.frameCount)} frames (${video.durationSeconds.toFixed(2)} seconds) to ${files.map((entry) => entry.file).join(", ")}.`,
+        line: `Rendered ${String(video.frameCount)} frames (${video.durationSeconds.toFixed(2)} seconds) to ${files.map((entry) => entry.file).join(", ")}.${creditsFile === undefined ? "" : ` The credits of the material are in ${creditsFile}.`}`,
         data: {
           file: video.file,
           files: files.map((entry) => ({
@@ -121,6 +121,7 @@ function registerRenderVideo(context: HarnessContext): void {
           duration_seconds: video.durationSeconds,
           width_pixels: video.widthPixels,
           height_pixels: video.heightPixels,
+          ...(creditsFile === undefined ? {} : { credits_file: creditsFile }),
         },
       });
     },

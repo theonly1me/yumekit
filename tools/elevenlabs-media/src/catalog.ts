@@ -36,6 +36,12 @@ export const speechModels = [
   },
 ];
 
+export const alignModel = {
+  id: "scribe_v2",
+  label: "Scribe v2",
+  usdPerMinute: 0.0033,
+};
+
 export type SpeechModel = (typeof speechModels)[number];
 
 export function speechModelOf(model: string | undefined) {
@@ -86,21 +92,33 @@ export function catalogOf(voices: Voice[]) {
         ],
       },
     ],
-    models: speechModels.map((model) => ({
-      id: model.id,
-      label: model.label,
-      capability: "speech",
-      is_default: model.id === defaultModel,
-      settings: voiceSettingOf(voices),
-      prices: [
-        {
-          usd: model.usdPerThousandCharacters,
-          unit: "thousand-characters",
-          when: {},
-        },
-      ],
-      read_on: "2026-12-05",
-      tested: false,
-    })),
+    models: [
+      ...speechModels.map((model) => ({
+        id: model.id,
+        label: model.label,
+        capability: "speech",
+        is_default: model.id === defaultModel,
+        settings: voiceSettingOf(voices),
+        prices: [
+          {
+            usd: model.usdPerThousandCharacters,
+            unit: "thousand-characters",
+            when: {},
+          },
+        ],
+        read_on: "2026-12-05",
+        tested: false,
+      })),
+      {
+        id: alignModel.id,
+        label: alignModel.label,
+        capability: "align",
+        is_default: true,
+        settings: [],
+        prices: [{ usd: alignModel.usdPerMinute, unit: "minute", when: {} }],
+        read_on: "2026-12-06",
+        tested: false,
+      },
+    ],
   };
 }

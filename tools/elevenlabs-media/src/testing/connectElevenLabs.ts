@@ -71,6 +71,10 @@ export async function connect(options: {
       CallToolResultSchema.parse(
         await client.callTool({ name, arguments: {} }),
       ),
+    align: async (input: Record<string, unknown>) =>
+      CallToolResultSchema.parse(
+        await client.callTool({ name: "align_words", arguments: input }),
+      ),
     speak: async (input: Record<string, unknown> = {}) =>
       CallToolResultSchema.parse(
         await client.callTool({

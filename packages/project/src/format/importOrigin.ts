@@ -12,6 +12,10 @@ export const importOriginSchema = z.strictObject({
   model: shortText.exactOptional(),
   voice: shortText.exactOptional(),
   credits: z.number().min(0).exactOptional(),
+  sourceUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(2000)
+    .exactOptional(),
 });
 
 export type ImportOrigin = z.infer<typeof importOriginSchema>;

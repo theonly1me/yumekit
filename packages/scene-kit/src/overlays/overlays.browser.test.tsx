@@ -90,7 +90,7 @@ describe("overlay parts", () => {
     await mounted.seek(16);
     const spans = [
       ...element.querySelectorAll<HTMLElement>(
-        "[data-overlay=word-captions] span",
+        "[data-overlay=word-captions] span span",
       ),
     ];
     expect(spans.map((span) => span.textContent)).toEqual([
