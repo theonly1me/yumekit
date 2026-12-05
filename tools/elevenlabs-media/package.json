@@ -1,0 +1,22 @@
+{
+  "name": "@yumekit/elevenlabs-media",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A media tool server that makes speech with word timings with ElevenLabs.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "yumekit-elevenlabs-media": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7",
+    "@yumekit/media-access": "workspace:*"
+  },
+  "bundledDependencies": [
+    "@yumekit/media-access"
+  ]
+}

@@ -26,6 +26,7 @@ export const permittedImports: Record<string, Permission[]> = {
   "media-access": [],
   "tools/beatapi-media": [mediaAccess],
   "tools/sarvam-media": [mediaAccess],
+  "tools/elevenlabs-media": [mediaAccess],
   "tools/openai-media": [mediaAccess],
   brain: [],
   "harness-mcp": [project, render, tools, sceneKitSchemas],

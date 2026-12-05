@@ -44,6 +44,11 @@ const providers = {
     route: "custom-sarvam-api",
     header: "api-subscription-key",
   },
+  ELEVENLABS_API_KEY: {
+    base: "https://api.elevenlabs.io",
+    route: "elevenlabs",
+    header: "xi-api-key",
+  },
 } as const;
 
 type Variable = keyof typeof providers;
