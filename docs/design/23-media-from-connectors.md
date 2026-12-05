@@ -12,6 +12,8 @@ A person can connect a media service to their own agent program, for example the
 | N4  | `import_asset` takes an optional `origin`: the service, the id of the item, its title, its creators, the part, and the license words of the service           | The person can find the track and its license again, for example to answer a copyright claim on a video site              |
 | N5  | Music from a service goes into the film with the same tools as other music: `check_music`, `replace_music`, `set_tempo`, and `place_sound` for a sound effect | One way to place music. The checks of document 20 apply to it                                                             |
 | N6  | For Epidemic Sound, yumekit uses the MCP server of the person, and not the Epidemic Sound API                                                                 | The MCP server is for agents on the machine of a subscriber. The API is a separate product with its own license and plans |
+| N7  | A voice from a service enters with `import_asset`, `speech` (its words), and `origin` (the service, the generation, the model, the voice, and the credits)    | Captions, the script check, and `replace_narration` need the words. The person can find the take again                    |
+| N8  | The bundled server `elevenlabs` stays as a second path with a key                                                                                             | It gives exact word timings in one call, and a Codex or Cursor lead, which loads no connector, can use it                 |
 
 ## Which runs see a connector
 
@@ -33,9 +35,13 @@ type ImportOrigin = {
   creators?: string[];
   part?: string;
   license?: string;
+  model?: string;
+  voice?: string;
+  credits?: number;
 };
 ```
 
+- `model`, `voice`, and `credits` record a voice that a service made. `credits` is the number that the service reported.
 - `origin` is an optional field of the source `import` of an asset (document 03). A project with no origin loads as before.
 - Each text is 1 to 200 characters after a trim, and `license` is up to 500. `creators` has 1 to 20 names. The store refuses another value, and `import_asset` then adds no asset.
 - `part` says which part of the item the file is, for example "full mix", "drums stem", or "60 second edit". Each stem is its own asset.
@@ -52,3 +58,20 @@ From the [MCP server documents](https://developers.epidemicsound.com/docs/mcp/) 
 - Music: `SearchRecordings` (filters include genre, mood, BPM, and key), `SearchSimilarToRecording`, and `DownloadRecording`, which also gives the stems of a track. Sound effects: `SearchSoundEffects`, `SearchSimilarToSoundEffect`, and `DownloadSoundEffect`.
 - `EditRecording` makes an edit of a track to a length of up to 5 minutes. `PollEditRecordingJob` gives `COMPLETED` or `FAILED` and the edit id, and `DownloadRecordingEdit` takes the job id and the edit id. An edit is one full mix. The documents say that `PollEditRecordingJob` can be missing on some connections, OAuth included.
 - The server is in beta. The documents give no rate limits and no schema of the download result.
+
+## Speech from a connector
+
+The lead and the MCP reader get [voice-services.md](../../skills/yumekit/references/voice-services.md). A person adds the hosted ElevenLabs server to Claude Code with `claude mcp add --transport http elevenlabs https://api.elevenlabs.io/v1/mcp`, and signs in with OAuth in `/mcp`. The steps of the lead:
+
+1. `creative_list_voices` finds the voice, also a cloned voice of the person.
+2. `creative_generate_speech` takes the text, `voice_id`, `model_id`, and `generations_count: 1`. It returns `flow_id` and `session_ids` at once. It spends credits, and a second call starts a second charge.
+3. `creative_get_flow_run_status` waits until `all_completed` or `has_failures`.
+4. `creative_get_generations` gives a signed `full_res_url` for each generation, and spends no credits.
+5. The lead downloads the file with its own tools, and calls `import_asset` with `speech` and `origin` (document 05).
+
+Rules:
+
+1. The descriptions of the connector tools give no word timings for speech. `import_asset` then spreads the words over the speech in the file. For exact timings, the lead can give `words` from a transcription of the connector, which costs credits, or use the server `elevenlabs` (document 10, "ElevenLabs speech").
+2. The spending limit of document 15 counts only calls of media servers. The service bills a connector call to the plan of the person, and the asset keeps `credits`.
+
+Sources are the [hosted MCP server page](https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp) and the tool descriptions of the server.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Edit } from "@yumekit/project";
+import { spokenTextOf, type Edit } from "@yumekit/project";
 import { applyEditsResult } from "../applyEditsResult.js";
 import type { HarnessContext } from "../context.js";
 import { idInput } from "../inputs.js";
@@ -8,7 +8,7 @@ import { tooShortFailureOf } from "../timeline/narrationChecks.js";
 import { recordVoices } from "./recordVoice.js";
 import { captionSceneOf } from "./captionScene.js";
 import { narrationSwapOf } from "./narrationSwap.js";
-import { notInScriptFailureOf, spokenTextOf } from "./scriptText.js";
+import { notInScriptFailureOf } from "./scriptText.js";
 import { lengthWithout, outputIdsOf } from "./soundRoles.js";
 
 const replaceNarrationInput = {

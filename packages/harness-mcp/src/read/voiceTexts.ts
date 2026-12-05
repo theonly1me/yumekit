@@ -1,4 +1,4 @@
-import type { ProjectSnapshot } from "@yumekit/project";
+import { spokenTextOf, type ProjectSnapshot } from "@yumekit/project";
 import { isSoundsTrack } from "../timeline/soundsTrack.js";
 import { videoSoundTrackId } from "../timeline/narrationPlan.js";
 
@@ -16,9 +16,7 @@ export function voiceTextsOf(snapshot: ProjectSnapshot): string[] {
   );
   return snapshot.assets.flatMap((asset) => {
     if (!placedAssetIds.has(asset.id)) return [];
-    if (asset.source.kind !== "tool") return [];
-    if (asset.source.tool !== "generate_speech") return [];
-    const { text } = asset.source.input;
-    return typeof text === "string" ? [text] : [];
+    const text = spokenTextOf(asset);
+    return text === undefined ? [] : [text];
   });
 }

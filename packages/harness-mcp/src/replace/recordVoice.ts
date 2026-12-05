@@ -1,13 +1,9 @@
-import type { ProjectSnapshot } from "@yumekit/project";
+import { spokenTextOf, type ProjectSnapshot } from "@yumekit/project";
 import type { HarnessContext } from "../context.js";
 import type { ProgressListener } from "../harness/toolTable.js";
 import { failureResult } from "../results.js";
 import { assetOf, makeAsset, type MadeAsset } from "./makeAsset.js";
-import {
-  notInScriptFailureOf,
-  scriptLinesOf,
-  spokenTextOf,
-} from "./scriptText.js";
+import { notInScriptFailureOf, scriptLinesOf } from "./scriptText.js";
 import { voiceTrackOf } from "./soundRoles.js";
 import { voiceRequestOf, type VoiceChoice } from "./voiceRequest.js";
 

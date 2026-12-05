@@ -9,6 +9,9 @@ export const importOriginSchema = z.strictObject({
   creators: z.array(shortText).min(1).max(20).exactOptional(),
   part: shortText.exactOptional(),
   license: z.string().trim().min(1).max(500).exactOptional(),
+  model: shortText.exactOptional(),
+  voice: shortText.exactOptional(),
+  credits: z.number().min(0).exactOptional(),
 });
 
 export type ImportOrigin = z.infer<typeof importOriginSchema>;

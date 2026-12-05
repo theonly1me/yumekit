@@ -28,6 +28,11 @@ function originText(origin: ImportOrigin): string {
       : [`by ${origin.creators.join(", ")}`]),
     ...(origin.part === undefined ? [] : [origin.part]),
     ...(origin.license === undefined ? [] : [`license: ${origin.license}`]),
+    ...(origin.model === undefined ? [] : [`model ${origin.model}`]),
+    ...(origin.voice === undefined ? [] : [`voice ${origin.voice}`]),
+    ...(origin.credits === undefined
+      ? []
+      : [`${String(origin.credits)} credits`]),
   ];
   return `from ${parts.join(", ")}`;
 }

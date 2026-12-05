@@ -192,7 +192,12 @@ type Asset = {
   source: AssetSource;
 };
 type AssetSource =
-  | { kind: "import"; originalName: string; origin?: ImportOrigin }
+  | {
+      kind: "import";
+      originalName: string;
+      origin?: ImportOrigin;
+      spokenText?: string;
+    }
   | {
       kind: "tool";
       server: string;
@@ -211,6 +216,9 @@ type ImportOrigin = {
   creators?: string[];
   part?: string;
   license?: string;
+  model?: string;
+  voice?: string;
+  credits?: number;
 };
 
 type WordTimings = {
@@ -218,7 +226,7 @@ type WordTimings = {
 };
 ```
 
-`origin` of an imported asset records the service, the item, and its license for a file that the lead downloaded with a connector of the person (document 23).
+`origin` of an imported asset records the service, the item, and its license for a file that the lead downloaded with a connector of the person (document 23). `spokenText` holds the words of an imported voice. The script check, the voice track, and `replace_narration` read it as they read the text of `generate_speech`.
 
 Document 20 (C50 to C55) adds `looks` to a cast member: `facts` are then the base facts of the person, which no look changes, and each look is a named set of clothes and props with its own sheets. The look `default` is the design: its turnaround and its hands stay in `referenceAssetIds`, so an older project loads and works as before, and `looks` of `default` holds only its other sheets. A shot gets `castLooks` (a cast id to a look id, `default` when it names none) and `designChecks` (one `DesignCheck` for each checked picture or clip: `assetId`, `by` (`critic`, `lead`, or `person`), `frames` with an answer `yes`, `no`, or `cannot-see` for each question, `breaks`, `cleanUntilSeconds` of a clip, `endPictureAssetId` of a clip, and `personKept`). A check `by` `person` has no frames: it holds the words of the person who chose a picture or a clip with no other check. A start review gets `endPictureAssetId`. Rule 7 counts each sheet of a look as a use of its asset.
 

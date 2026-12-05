@@ -2,6 +2,7 @@ import { assetLabelOf } from "../assetLabels/index.js";
 import type { ProjectState } from "../format/state.js";
 import type { AudioClip, SceneClip, Timeline } from "../format/timeline.js";
 import { isCaptionScene, scenesRowOf } from "../scenesRow/index.js";
+import { spokenTextOf } from "../voiceScript/spokenText.js";
 import { clipsOf, sceneClipsOf, workKeyOf, type Clip } from "./clipFacts.js";
 
 const videoClipComponent = "video-clip";
@@ -60,7 +61,7 @@ function audioClipName(options: {
   if (trackId === "video-sound") return `the sound of the video clip ${label}`;
   const isVoice =
     voiceTrackPattern.test(trackId) ||
-    (asset?.source.kind === "tool" && asset.source.tool === "generate_speech");
+    (asset !== undefined && spokenTextOf(asset) !== undefined);
   return isVoice ? `the voice ${label}` : `the music ${label}`;
 }
 
