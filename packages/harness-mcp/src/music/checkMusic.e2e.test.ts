@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { startHarness, type Harness } from "../testing/harnessFixture.js";
 import { setPlan } from "../testing/storyFixture.js";
-import { track } from "./musicTrackFixture.js";
+import { track } from "../testing/musicTrack.js";
 
 async function risingPlan(harness: Harness): Promise<void> {
   await setPlan({

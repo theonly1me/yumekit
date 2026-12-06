@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { Harness } from "../testing/harnessFixture.js";
+import type { Harness } from "./harnessFixture.js";
 
 const runFile = promisify(execFile);
 
