@@ -68,6 +68,7 @@ const toolsThatChangeTheProject = [
   "review_several",
   "check_design",
   "check_music",
+  "set_asset_origin",
   "align_words",
   "render_video",
   "make_sharper_copy",

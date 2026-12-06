@@ -16,6 +16,10 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F8  | The mix can lower the music under the voice. The loudness of the whole mix stays at -14 LUFS                                                                                 | A voice over music that does not move reads as amateur. Ducking keeps the music loud between the lines                          |
 | F9  | `edit_scenes` changes part of the code or the props of scenes and shared modules, as text replacements, in one checked change                                                | A one line fix that sends a whole scene again costs time and tokens, and a fix in nine scenes costs nine calls                  |
 | F10 | `preview_scenes` and `preview_frames` take any time or range of a scene or of the video, up to 16 pictures in one call                                                       | A code scene can run for 60 seconds. A check of its last seconds must not need a timeline and three calls                       |
+| F11 | `import_asset` and `align_words` take `words_file`: word timings that exist in a file, in the common formats of transcription services, at no cost                           | The timings often exist already. A paid alignment or 230 words pasted by hand wastes money or time                              |
+| F12 | An audio clip has `fadeInFrames` and `fadeOutFrames`. The render and the preview of the editor apply them                                                                    | A fade built from many short clips with stepped gains takes many calls and can click                                            |
+| F13 | `render_video` reports the measured integrated loudness and the true peak of the file                                                                                        | The agent cannot hear. A number it can read replaces a separate measure with FFmpeg                                             |
+| F14 | Any imported file can carry an origin. `set_asset_origin` adds it later, and `render_video` names each used imported file with no origin                                     | Music that the person gives is often the one item that needs a credit, and an agent forgets what nobody asks for                |
 
 ## The lead (F1, F2, F3)
 
@@ -181,6 +185,24 @@ The bundled server `elevenlabs` gets the capability `align` with the model `scri
 - The price is an estimate from the length of the audio, and the result says so.
 - A lead with the ElevenLabs connector can also transcribe with the connector and give `words` to `import_asset` (document 23).
 
+### Word timings from a file (F11)
+
+`words_file` is the absolute path of a JSON file. `import_asset` takes it in `speech`, and `align_words` takes it in place of `text`. Neither calls a server, so it costs nothing.
+
+- The reader finds the list of words in one of these shapes: a list at the top; `words` (ElevenLabs Scribe, AssemblyAI, a plain object); `segments[].words` (OpenAI Whisper `verbose_json`); `transcripts[].words` (Scribe with several channels); or `results.channels[0].alternatives[0].words` (Deepgram).
+- Each entry gives its text in `punctuated_word`, `text`, or `word`, and its times in `start` and `end`, or `start_seconds` and `end_seconds`. An entry of `type` `spacing` or `audio_event` is not a word. An entry with no text or no time is left out.
+- Times are in seconds. When the last end does not fit in the audio in seconds but fits in milliseconds, the reader divides each time by 1000 (AssemblyAI gives milliseconds).
+- The words then get the same check as `words`: each end at or after its start, and no end past the audio. A file that is not JSON, or that has no list of words, is a failure, and nothing changes.
+- With no `text`, `import_asset` joins the words as the text of the voice.
+
+## The sound of a clip (F12, F13)
+
+- An audio clip has optional `fadeInFrames` and `fadeOutFrames` (`fade_in_frames` and `fade_out_frames` on the wire, in `set_timeline`, `put_work`, `update_clip`, and `get_timeline`). A fade in rises from silence over the first frames of the clip, and a fade out falls to silence over its last frames. 0 or no value is no fade. A fade longer than the clip is cut to the clip.
+- The renderer adds `afade` to the filter of the clip after the trim and before the delay, in samples, with a linear curve. A render of a part (a chapter) that starts inside a fade starts that fade at the first frame of the part.
+- `split_clip` keeps the fade in on the first part and the fade out on the second part.
+- The preview of the editor applies the same fades with ramps of the gain of the clip.
+- After the render, `render_video` measures the file with the `loudnorm` filter of FFmpeg and gives `loudness`: `integrated_lufs` and `true_peak_dbtp`. A video with no sound has no `loudness`. Ducking has no number of its own: the agent tells the person to listen to it.
+
 ## Credits (F7)
 
 - The origin record of document 23 gets `sourceUrl` (on the wire `source_url`): the page where a person finds the item and its license.
@@ -188,6 +210,8 @@ The bundled server `elevenlabs` gets the capability `align` with the model `scri
 - An asset with no license, such as a captured page, gets the line "License: not known. Check the terms of the source before you publish."
 - The result of `render_video` gives the path of `credits.md` as `credits_file`.
 - A video from a model or a voice from a model is not in the credits, because no person made it.
+- Any imported file can carry an origin (F14): the service, the site, or the author, with an optional title, creators, license, and page. `item_id` is optional, and the default is the name of the file. `set_asset_origin` adds or replaces the origin of an imported asset with the edit `setAssetOrigin`. Its clips and the file stay as they are.
+- The result of `render_video` gives `assets_without_origin`: each imported file that the export uses, apart from a font, with no origin. The line asks the agent to ask the person and to call `set_asset_origin`. A recording that the person made needs no origin, so the list is a question, not a failure.
 
 ## Ducking (F8)
 

@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import type { ProjectSnapshot } from "@yumekit/project";
 import {
+  measureFileLoudness,
   renderVideo,
+  type MixLoudness,
   type Outcome,
   type RenderedVideo,
   type RenderFailure,
@@ -13,12 +15,14 @@ import {
   smallerFileSuffixOf,
   type PlatformFile,
 } from "./platformFiles.js";
-import { writeCredits } from "./credits.js";
+import { uncreditedAssetIdsOf, writeCredits } from "./credits.js";
 
 export interface RenderedOutputFiles {
   video: RenderedVideo;
   files: [PlatformFile, ...PlatformFile[]];
   creditsFile: string | undefined;
+  uncreditedAssetIds: string[];
+  loudness: MixLoudness | undefined;
 }
 
 export type RenderOutputFilesOptions = Omit<
@@ -51,6 +55,8 @@ export async function renderOutputFiles(
       video,
       files: [{ ...first, file: video.file }, ...others],
       creditsFile,
+      uncreditedAssetIds: uncreditedAssetIdsOf(snapshot),
+      loudness: await measureFileLoudness(video.file),
     },
   };
 }

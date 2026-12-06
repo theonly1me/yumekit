@@ -50,6 +50,20 @@ function creditLine(origin: ImportOrigin): string {
   ].join("");
 }
 
+export function uncreditedAssetIdsOf(snapshot: ProjectSnapshot): string[] {
+  const text = usedText(snapshot);
+  return snapshot.assets
+    .filter(
+      (asset) =>
+        asset.source.kind === "import" &&
+        asset.source.origin === undefined &&
+        asset.discarded !== true &&
+        asset.kind !== "font" &&
+        isUsed({ asset, snapshot, text }),
+    )
+    .map((asset) => asset.id);
+}
+
 export function creditsOf(snapshot: ProjectSnapshot): string | undefined {
   const text = usedText(snapshot);
   const seen = new Set<string>();
