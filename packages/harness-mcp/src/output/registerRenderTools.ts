@@ -7,6 +7,7 @@ import { failureResult, successResult } from "../results.js";
 import { renderChapter } from "./chapterRender.js";
 import { renderFailureOf } from "./renderFailures.js";
 import { renderOutputFiles } from "./renderOutputFiles.js";
+import { soundReportOf } from "./soundReport.js";
 
 function rendersFolder(context: HarnessContext): string {
   return join(context.store.folder, "renders");
@@ -16,7 +17,7 @@ function registerRenderVideo(context: HarnessContext): void {
   context.tools.add({
     name: "render_video",
     description:
-      "Render an output to an MP4 file with sound in the renders folder of the project, and return its path, frame count, and length in seconds. An output with platforms renders once and gets one file for each platform, renders/<project name>-<platform id>.mp4; files lists each file with its platform. With chapter_id, it renders only the time of that chapter to renders/chapters/<chapter id>-<output id>.mp4: the cut of the chapter, which joins an open take of the cut of that chapter. It can take minutes; it sends progress notifications. Check the whole video with contact_sheet first. Default scale 1; use 0.25 with frame_count for a fast test.",
+      "Render an output to an MP4 file with sound in the renders folder of the project, and return its path, frame count, and length in seconds. An output with platforms renders once and gets one file for each platform, renders/<project name>-<platform id>.mp4; files lists each file with its platform. With chapter_id, it renders only the time of that chapter to renders/chapters/<chapter id>-<output id>.mp4: the cut of the chapter, which joins an open take of the cut of that chapter. It can take minutes; it sends progress notifications. Check the whole video with contact_sheet first. Default scale 1; use 0.25 with frame_count for a fast test. The result measures the sound of the whole output: loudness of the file, and tracks with alone_lufs (each audio track alone, at the level of the final mix) and, for a ducked track, duck.dip_db (how far it goes down while the voice speaks).",
     inputSchema: {
       output_id: idInput("The id of the output."),
       first_frame: frameInput(
@@ -104,8 +105,15 @@ function registerRenderVideo(context: HarnessContext): void {
         },
       });
       if (!rendered.ok) return failureResult(renderFailureOf(rendered.failure));
-      const { video, files, creditsFile, uncreditedAssetIds, loudness } =
-        rendered.value;
+      const {
+        video,
+        files,
+        creditsFile,
+        uncreditedAssetIds,
+        loudness,
+        tracks,
+      } = rendered.value;
+      const sound = soundReportOf({ loudness, tracks });
       const bytes = (await stat(video.file)).size;
       return successResult({
         line: [
@@ -113,11 +121,7 @@ function registerRenderVideo(context: HarnessContext): void {
           ...(creditsFile === undefined
             ? []
             : [`The credits of the material are in ${creditsFile}.`]),
-          ...(loudness === undefined
-            ? []
-            : [
-                `Measured sound: ${loudness.integratedLufs.toFixed(1)} LUFS integrated, true peak ${loudness.truePeakDecibels.toFixed(1)} dBTP.`,
-              ]),
+          ...sound.lines,
           ...(uncreditedAssetIds.length === 0
             ? []
             : [
@@ -138,14 +142,7 @@ function registerRenderVideo(context: HarnessContext): void {
           width_pixels: video.widthPixels,
           height_pixels: video.heightPixels,
           ...(creditsFile === undefined ? {} : { credits_file: creditsFile }),
-          ...(loudness === undefined
-            ? {}
-            : {
-                loudness: {
-                  integrated_lufs: loudness.integratedLufs,
-                  true_peak_dbtp: loudness.truePeakDecibels,
-                },
-              }),
+          ...sound.data,
           assets_without_origin: uncreditedAssetIds,
         },
       });

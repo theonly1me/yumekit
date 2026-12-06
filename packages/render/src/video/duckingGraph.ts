@@ -1,7 +1,10 @@
-import type { Track } from "@yumekit/project";
+import {
+  duckingSettingsOf,
+  type DuckingSettings,
+  type Track,
+} from "@yumekit/project";
 
-export const sidechainSettings =
-  "sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300";
+const duckingRatio = 20;
 
 export interface LabeledClip {
   trackId: string;
@@ -10,12 +13,32 @@ export interface LabeledClip {
 
 export interface DuckingGraph {
   filters: string[];
-  mixLabels: string[];
+  mixLabels: LabeledClip[];
 }
 
-interface DuckPair {
+export interface DuckPair {
   trackId: string;
   keyTrackId: string;
+  settings: DuckingSettings;
+}
+
+function amplitudeOf(decibels: number): number {
+  return 10 ** (decibels / 20);
+}
+
+function rounded(value: number): string {
+  return String(Math.round(value * 1_000_000) / 1_000_000);
+}
+
+export function sidechainFilterOf(settings: DuckingSettings): string {
+  const wetShare = 1 - amplitudeOf(-settings.depthDecibels);
+  return [
+    `sidechaincompress=threshold=${rounded(amplitudeOf(settings.thresholdDecibels))}`,
+    `ratio=${String(duckingRatio)}`,
+    `attack=${rounded(settings.attackMilliseconds)}`,
+    `release=${rounded(settings.releaseMilliseconds)}`,
+    `mix=${rounded(wetShare)}`,
+  ].join(":");
 }
 
 function labelsOf(options: {
@@ -33,19 +56,24 @@ function joined(labels: string[]): string {
     : `${labels.join("")}amix=inputs=${String(labels.length)}:normalize=0:duration=longest,`;
 }
 
-function pairsOf(options: {
+export function duckPairsOf(options: {
   tracks: Track[];
-  clips: LabeledClip[];
+  trackIdsWithClips: Set<string>;
 }): DuckPair[] {
-  const hasClips = (trackId: string) =>
-    options.clips.some((clip) => clip.trackId === trackId);
+  const { trackIdsWithClips } = options;
   const candidates = options.tracks.flatMap((track) =>
     track.kind === "audio" &&
     track.duckUnder !== undefined &&
     track.duckUnder !== track.id &&
-    hasClips(track.id) &&
-    hasClips(track.duckUnder)
-      ? [{ trackId: track.id, keyTrackId: track.duckUnder }]
+    trackIdsWithClips.has(track.id) &&
+    trackIdsWithClips.has(track.duckUnder)
+      ? [
+          {
+            trackId: track.id,
+            keyTrackId: track.duckUnder,
+            settings: duckingSettingsOf(track.ducking),
+          },
+        ]
       : [],
   );
   const keyIds = new Set(candidates.map((pair) => pair.keyTrackId));
@@ -57,16 +85,17 @@ export function duckingGraphOf(options: {
   clips: LabeledClip[];
 }): DuckingGraph {
   const { clips } = options;
-  const pairs = pairsOf(options);
+  const pairs = duckPairsOf({
+    tracks: options.tracks,
+    trackIdsWithClips: new Set(clips.map((clip) => clip.trackId)),
+  });
   const keyIds = [...new Set(pairs.map((pair) => pair.keyTrackId))];
   const busTrackIds = new Set([
     ...keyIds,
     ...pairs.map((pair) => pair.trackId),
   ]);
   const filters: string[] = [];
-  const mixLabels = clips
-    .filter((clip) => !busTrackIds.has(clip.trackId))
-    .map((clip) => clip.label);
+  const mixLabels = clips.filter((clip) => !busTrackIds.has(clip.trackId));
   for (const [keyIndex, keyId] of keyIds.entries()) {
     const users = pairs.filter((pair) => pair.keyTrackId === keyId);
     const keyLabels = users.map(
@@ -77,7 +106,7 @@ export function duckingGraphOf(options: {
     filters.push(
       `${joined(keyInputs)}asplit=${String(users.length + 1)}${mainLabel}${keyLabels.join("")}`,
     );
-    mixLabels.push(mainLabel);
+    mixLabels.push({ trackId: keyId, label: mainLabel });
     for (const [userIndex, user] of users.entries()) {
       const busInputs = labelsOf({ clips, trackId: user.trackId });
       const busLabel = `[bus${String(keyIndex)}u${String(userIndex)}]`;
@@ -86,9 +115,9 @@ export function duckingGraphOf(options: {
       filters.push(
         `${joined(busInputs)}anull${busLabel}`,
         `${keyLabels[userIndex] ?? ""}apad${paddedLabel}`,
-        `${busLabel}${paddedLabel}${sidechainSettings}${duckedLabel}`,
+        `${busLabel}${paddedLabel}${sidechainFilterOf(user.settings)}${duckedLabel}`,
       );
-      mixLabels.push(duckedLabel);
+      mixLabels.push({ trackId: user.trackId, label: duckedLabel });
     }
   }
   return { filters, mixLabels };

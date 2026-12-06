@@ -100,6 +100,7 @@ export function audioMixOf(options: {
   framesPerSecond: number;
   firstInputIndex: number;
   monoFiles: Set<string>;
+  soloTrackId?: string;
 }): AudioMix | undefined {
   const { range, firstInputIndex } = options;
   const samplesPerFrame = audioSampleRate / options.framesPerSecond;
@@ -138,11 +139,21 @@ export function audioMixOf(options: {
       label: `[clip${String(inputIndex)}]`,
     })),
   });
+  const heard = ducking.mixLabels.filter(
+    (clip) =>
+      options.soloTrackId === undefined || clip.trackId === options.soloTrackId,
+  );
+  if (heard.length === 0) {
+    return undefined;
+  }
+  const unheard = ducking.mixLabels
+    .filter((clip) => !heard.includes(clip))
+    .map((clip) => `${clip.label}anullsink`);
   const filters = indexedClips.map(clipFilter);
-  const mix = `${ducking.mixLabels.join("")}amix=inputs=${String(ducking.mixLabels.length)}:normalize=0:duration=longest,apad=whole_len=${String(totalSamples)},atrim=end_sample=${String(totalSamples)}[audio]`;
+  const mix = `${heard.map((clip) => clip.label).join("")}amix=inputs=${String(heard.length)}:normalize=0:duration=longest,apad=whole_len=${String(totalSamples)},atrim=end_sample=${String(totalSamples)}[audio]`;
   return {
     inputFiles: placedClips.map((placed) => placed.file),
-    filterGraph: [...filters, ...ducking.filters, mix].join(";"),
+    filterGraph: [...filters, ...ducking.filters, ...unheard, mix].join(";"),
     outputLabel: "[audio]",
   };
 }

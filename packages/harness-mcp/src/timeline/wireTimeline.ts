@@ -12,6 +12,7 @@ import {
   wireTransition,
   wireTransitionOf,
 } from "../transitions/wireTransition.js";
+import { duckingOfWire, wireDucking, wireDuckingOf } from "./wireDucking.js";
 
 const clipIdInput = idInput(
   "The id of the clip, unique in the timeline. Optional: a random id is made when it is missing.",
@@ -63,6 +64,11 @@ export const wireTrack = z.discriminatedUnion("kind", [
     duck_under: idInput(
       "The id of the voice track. The music of this track gets quieter while that track speaks. See set_ducking.",
     ).optional(),
+    ducking: wireDucking
+      .optional()
+      .describe(
+        "Only with duck_under: the depth, threshold, attack, and release of the ducking. See set_ducking.",
+      ),
   }),
 ]);
 
@@ -111,6 +117,9 @@ export function trackOf(options: {
         ...(track.duck_under === undefined
           ? {}
           : { duckUnder: track.duck_under }),
+        ...(track.duck_under === undefined || track.ducking === undefined
+          ? {}
+          : { ducking: duckingOfWire(track.ducking) }),
       };
 }
 
@@ -146,6 +155,9 @@ function wireTrackOf(track: Track) {
         ...(track.duckUnder === undefined
           ? {}
           : { duck_under: track.duckUnder }),
+        ...(track.ducking === undefined
+          ? {}
+          : { ducking: wireDuckingOf(track.ducking) }),
         clips: track.clips.map(wireAudioClipOf),
       };
 }

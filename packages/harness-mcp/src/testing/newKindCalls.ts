@@ -139,6 +139,7 @@ export const realMaterialCalls: ScriptedCall[] = [
     name: "set_ducking",
     input: { track_id: "music", under_track_id: "narration" },
   },
+  { name: "tighten_voice", input: { asset_id: "no-such-asset" } },
 ];
 
 export const closingCalls: ScriptedCall[] = [

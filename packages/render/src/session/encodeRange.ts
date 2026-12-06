@@ -1,16 +1,15 @@
 import { rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { StagePage } from "../browser/openStagePage.js";
 import { fail, type Outcome } from "../outcome.js";
 import type { PictureSize } from "../png.js";
 import type { FrameRange } from "../project/frameRange.js";
 import type { LoadedOutput } from "../project/loadOutput.js";
 import type { RenderFailure } from "../renderFailure.js";
-import { monoFilesOf } from "../video/audioChannels.js";
-import { audioMixOf, type AudioMix } from "../video/audioMix.js";
+import type { AudioMix } from "../video/audioMix.js";
 import { startEncoder } from "../video/encodeFrames.js";
 import { joinArgumentsOf, partArgumentsOf } from "../video/ffmpegArguments.js";
 import { leveledMix, measureMix } from "../video/loudness.js";
+import { outputMixerOf } from "../video/outputMix.js";
 import { encodePart, videoPartsOf, type VideoPart } from "./encodePart.js";
 
 async function soundOf(options: {
@@ -18,25 +17,7 @@ async function soundOf(options: {
   range: FrameRange;
 }): Promise<AudioMix | undefined> {
   const { loaded } = options;
-  const audioAssetIds = new Set(
-    loaded.timeline.tracks.flatMap((track) =>
-      track.kind === "audio" ? track.clips.map((clip) => clip.assetId) : [],
-    ),
-  );
-  const monoFiles = await monoFilesOf(
-    loaded.snapshot.assets
-      .filter((asset) => audioAssetIds.has(asset.id))
-      .map((asset) => join(loaded.folder, asset.file)),
-  );
-  const mixOf = (mixOptions: { range: FrameRange; firstInputIndex: number }) =>
-    audioMixOf({
-      folder: loaded.folder,
-      timeline: loaded.timeline,
-      assets: loaded.snapshot.assets,
-      framesPerSecond: loaded.snapshot.project.framesPerSecond,
-      monoFiles,
-      ...mixOptions,
-    });
+  const mixOf = await outputMixerOf(loaded);
   const mix = mixOf({ range: options.range, firstInputIndex: 1 });
   const wholeMix = mixOf({
     range: { firstFrame: 0, frameCount: loaded.frameCount },

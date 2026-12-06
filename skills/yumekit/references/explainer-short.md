@@ -6,7 +6,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
 
 1. Find the one idea, and the one thing that the viewer must remember. Write it in one sentence before the script.
 2. Write the words of the voice with `set_script`. Write for the ear: short sentences, common words, one idea in each sentence. The first sentence makes the viewer want the next one.
-3. Make the voice with `generate_asset` (capability `speech`). The natural voice of this computer is free and gives word timings. For a voice that you import, give its word timings: `words_file` with a file of timings that exists (free), or `align_words` with `replace_estimate: true` on a server with the capability `align`, so that each word has its real time.
+3. Make the voice with `generate_asset` (capability `speech`). The natural voice of this computer is free and gives word timings. For a voice that you import, give its word timings: `words_file` with a file of timings that exists (free), or `align_words` with `replace_estimate: true` on a server with the capability `align`, so that each word has its real time. When the voice waits long between sentences, call `tighten_voice`, then `replace_narration` with the new `asset_id`.
 4. Collect the material, and look at each file before you use it:
    - `capture_page` captures a whole page as one tall picture, at the width of a phone by default. Give `find_texts` to get the box of each text. It hides a cookie or consent banner first. When `banner_may_show` is true, look at the picture before you use it. A page can change between two captures (a banner, a new ad), so take each box from the capture that you use.
    - `find_public_media` searches public domain and CC0 pictures. Look at each `preview_url`, then call `import_public_media` for the one that you choose.
@@ -18,7 +18,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
    - The overlay parts of `@yumekit/scene-kit` give the usual moves: `Sticker`, `DrawnBox`, `Pointer`, `Highlight`, `Flash`, `Shake`, `SlowZoom`, `Picture`, `PageScroll`, `WordCaptions`, and `ChatScreen`.
 6. Make or import the music, with its `origin` when the person did not make it. Place the scene, the voice, and the music with `set_timeline`, with `fade_out_frames` on the last music clip. Call `set_ducking` so the music gets quieter while the voice speaks.
 7. Call `contact_sheet` with `at_seconds` at the words that matter, and read every still. For a close look at any part of a scene, call `preview_scenes` with `at_seconds` or `range`. Read the code of the scenes that you change with `get_work`, part `"code"`, and `scene_ids`. Correct each fault with `edit_scenes`, which changes only the lines that you name, also in many scenes at once. Then look again.
-8. When the person asks, call `render_video`. It writes the video at the exact size of the output, at -14 LUFS, and `credits.md` next to it.
+8. When the person asks, call `render_video`. It writes the video at the exact size of the output, at -14 LUFS, and `credits.md` next to it. Check the sound in its `tracks`: the music alone about -29 LUFS, and a dip of 6 to 10 dB under the voice (audio-mix.md).
 
 ## What to look for in the stills
 

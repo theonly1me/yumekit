@@ -61,7 +61,7 @@ async function serverWordsOf(options: {
     : { ok: true, value: words };
 }
 
-async function fileWordsOf(options: {
+export async function fileWordsOf(options: {
   path: string;
   durationSeconds: number;
 }): Promise<TimedWords> {
