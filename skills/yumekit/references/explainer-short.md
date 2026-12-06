@@ -14,6 +14,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
    - Each of these keeps the source of the file, and the export lists it in `credits.md`.
 5. Write the scene with `put_scene` and `code`. One scene can carry the whole short. Read `get_scene_guide`, part Code scenes:
    - `useWordCues` gives the time of each phrase of the voice: `at("twenty miles")`. Time each change to a word, never to a guessed second.
+   - A word that the voice says twice matches its first place, which can be in another scene. Pick the place with `at({ phrase: "card", after: 0 })` (the first place in this scene), `occurrence`, or a longer phrase.
    - The overlay parts of `@yumekit/scene-kit` give the usual moves: `Sticker`, `DrawnBox`, `Pointer`, `Highlight`, `Flash`, `Shake`, `SlowZoom`, `Picture`, `PageScroll`, `WordCaptions`, and `ChatScreen`.
 6. Make or import the music. Place the scene, the voice, and the music with `set_timeline`. Call `set_ducking` so the music gets quieter while the voice speaks.
 7. Call `contact_sheet` with `at_seconds` at the words that matter, and read every still. Correct each fault, then look again.

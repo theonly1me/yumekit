@@ -41,4 +41,26 @@ describe("wordCues", () => {
     );
     expect(() => cues.at({ phrase: "once", occurrence: 2 })).toThrow("2 times");
   });
+
+  it("finds the first place at or after a time of the scene", () => {
+    expect(cues.at({ phrase: "it", after: 1 })).toBe(2.7);
+    expect(cues.at({ phrase: "down", after: 0.5 })).toBe(0.5);
+    expect(() => cues.at({ phrase: "once", after: 1.5 })).toThrow(
+      "at or after 1.5 seconds",
+    );
+  });
+
+  it("matches a word with an apostrophe written with or without it", () => {
+    const spoken = wordCues({
+      words: [
+        { text: "You're", startFrame: 0, endFrame: 6 },
+        { text: "wrong.", startFrame: 6, endFrame: 15 },
+        { text: "It\u2019s", startFrame: 15, endFrame: 21 },
+      ],
+      framesPerSecond: 30,
+    });
+    expect(spoken.at("youre wrong")).toBe(0);
+    expect(spoken.at("you're")).toBe(0);
+    expect(spoken.at("it's")).toBe(0.5);
+  });
 });

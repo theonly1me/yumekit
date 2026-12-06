@@ -55,8 +55,14 @@ function wordCues(options: {
 }): {
   words: WordCue[];
   at: (
-    phrase: string,
-    options?: { occurrence?: number; edge?: "start" | "end" },
+    request:
+      | string
+      | {
+          phrase: string;
+          after?: number;
+          occurrence?: number;
+          edge?: "start" | "end";
+        },
   ) => number;
 };
 
@@ -67,8 +73,9 @@ function useWordCues(options: {
 ```
 
 - `useSeconds` is `useFrame() / framesPerSecond`.
-- `at("recipe box")` gives the start of the first place where the narration says these words, in seconds of the scene. A phrase can have several words. The match ignores case and the marks around a word. `at({ phrase, occurrence: 2 })` gives the second place, and `at({ phrase, edge: "end" })` gives the end of the last word.
-- `offsetSeconds` is the time of the scene when the narration starts. With the narration and the scene clip both at frame 0, it is 0.
+- `at("recipe box")` gives the start of the first place where the narration says these words, in seconds of the scene. A phrase can have several words. The match ignores case, the marks around a word, and the apostrophes in a word, so "youre" matches "you're".
+- A narration says common words more than once, and the first place is often in another scene. Three picks choose a place. `after` takes the first place that starts at or after a time of the scene, so `at({ phrase, after: 0 })` stays inside the scene. `occurrence: 2` takes the second place (after `after`, when both are given). A longer phrase is unique sooner. `edge: "end"` gives the end of the last word.
+- `offsetSeconds` is the time of the scene when the narration starts. With the narration and the scene clip both at frame 0, it is 0. With the narration at frame 0 of the video and a scene clip that starts at 12.4 seconds, it is -12.4.
 - A phrase that the narration does not say throws an `Error` with the phrase and the first words of the narration. It is a defect of the code, and `preview_scenes` shows it as `scene-error`.
 - A scene can cover the whole video. A scene of 60 seconds with one function of time is permitted. The kit rule of one idea in each scene applies to kit scenes, not to code scenes.
 
