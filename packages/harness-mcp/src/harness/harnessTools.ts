@@ -45,6 +45,7 @@ import { registerReplaceMusic } from "../replace/registerReplaceMusic.js";
 import { registerReplaceNarration } from "../replace/registerReplaceNarration.js";
 import { registerSetTransitions } from "../transitions/registerSetTransitions.js";
 import { registerGetWork } from "../work/registerGetWork.js";
+import { registerEditScenes } from "../work/editScenes/index.js";
 import { registerPutWork } from "../work/registerPutWork.js";
 import type { AskCritic } from "../critic/criticTypes.js";
 import { registerReviewWork } from "./registerReviewWork.js";
@@ -128,6 +129,7 @@ export function harnessToolsOf(
   registerPutScene(context);
   registerPutSharedCode(context);
   registerPutWork(context);
+  registerEditScenes(context);
   registerSetFonts(context);
   registerTimelineTools(context);
   registerNarrationAndHistoryTools(context);

@@ -145,3 +145,13 @@ export const closingCalls: ScriptedCall[] = [
   ...askPersonCalls,
   ...realMaterialCalls,
 ];
+
+export const sceneEditCalls: ScriptedCall[] = [
+  { name: "get_scene", input: { scene_id: "intro" } },
+  {
+    name: "edit_scenes",
+    input: {
+      prop_changes: [{ scene_id: "intro", set: { heading: "The cold lake" } }],
+    },
+  },
+];

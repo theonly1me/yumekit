@@ -14,6 +14,8 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F6  | The harness has tools for real material: `capture_page`, `cut_out_subject`, `find_public_media`, and `import_public_media`. `align_words` takes the ElevenLabs transcription | Real pages and real pictures cost nothing and read as true. A model picture costs money and can look generic                    |
 | F7  | Each asset from outside keeps its source and license. The export writes `credits.md` next to the video                                                                       | The person must credit an author and answer a claim. The record exists from the moment of the download                          |
 | F8  | The mix can lower the music under the voice. The loudness of the whole mix stays at -14 LUFS                                                                                 | A voice over music that does not move reads as amateur. Ducking keeps the music loud between the lines                          |
+| F9  | `edit_scenes` changes part of the code or the props of scenes and shared modules, as text replacements, in one checked change                                                | A one line fix that sends a whole scene again costs time and tokens, and a fix in nine scenes costs nine calls                  |
+| F10 | `preview_scenes` and `preview_frames` take any time or range of a scene or of the video, up to 16 pictures in one call                                                       | A code scene can run for 60 seconds. A check of its last seconds must not need a timeline and three calls                       |
 
 ## The lead (F1, F2, F3)
 
@@ -82,6 +84,24 @@ function useWordCues(options: {
 ### Stills at chosen times
 
 `contact_sheet` takes `at_seconds`: a list of 1 to 60 times of the output in seconds. The sheet then shows those frames, in the given order, in place of an even step. The agent checks a cue, a flash, or the end of a scroll without a render of the video.
+
+### Small changes (F9)
+
+`edit_scenes` takes `code_edits` and `prop_changes`, and makes one change of the store.
+
+- A code edit names one custom scene (`scene_id`) or one shared module (`shared_name`), an `old_text`, and a `new_text`. The edits apply in order, so a second edit sees the first one.
+- `old_text` must occur once in the code, or the edit gives `replace_all: true`. A text that does not occur is `edit-text-not-found`, and a text that occurs more than once is `edit-text-not-unique`. Either failure changes nothing of the call.
+- A prop change names one scene, kit or custom, with `set` (props to add or replace) and `remove` (prop names).
+- The harness then checks the changed scenes and shared modules as `put_work` does: each changed scene, each changed module, and each scene that imports a changed module. A failure is `work-not-valid` with each part that failed, and nothing changes. One undo removes the whole call.
+- One call can make the same fix in many scenes. The agent reads the code first with `get_scene` or `get_work`.
+
+Shared code is the other way to keep a fix small: code that two scenes need goes in `put_shared_code` once, and each scene imports it.
+
+### Any time of a scene (F10)
+
+- `preview_scenes` takes `at_seconds` (times of each scene) or `range` (`from_seconds`, `to_seconds`, `count`, default 8 evenly spaced times). The scene is then drawn alone as a clip as long as its longest clip on the output, at least 3 seconds, and at least long enough for the latest time. With no time, the scene is a clip of 3 seconds at the frame 75% into it, as before, so a kit scene shows its settled picture.
+- `preview_frames` takes `frames`, `at_seconds`, or `range` of the output.
+- One call returns up to 16 pictures: scenes times times for `preview_scenes`. At the default scale of 0.25, one picture of a tall output is 270 by 480 pixels, so 16 pictures stay small enough for one answer of a tool. `preview_assets` has the same limit. For more times, `contact_sheet` puts up to 60 on one picture.
 
 ### Size and speed
 

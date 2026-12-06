@@ -140,7 +140,11 @@ export async function checkWork(options: {
   };
 }
 
-export function workFailureOf(failures: PlacedFailure[]): HarnessFailure {
+export function workFailureOf(options: {
+  failures: PlacedFailure[];
+  toolName: string;
+}): HarnessFailure {
+  const { failures } = options;
   const [first] = failures;
   const issues: FailureIssue[] = failures.map(({ path, place, failure }) => ({
     path,
@@ -148,7 +152,7 @@ export function workFailureOf(failures: PlacedFailure[]): HarnessFailure {
   }));
   return {
     kind: "work-not-valid",
-    message: `put_work changed nothing. ${String(failures.length)} parts failed their check. The first: ${first?.place ?? ""}: ${first?.failure.message ?? ""}`,
+    message: `${options.toolName} changed nothing. ${String(failures.length)} parts failed their check. The first: ${first?.place ?? ""}: ${first?.failure.message ?? ""}`,
     hint: "Correct each part that issues names, then send the whole call again. Nothing of this call is saved.",
     issues,
   };

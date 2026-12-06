@@ -15,7 +15,7 @@ import {
   type WorkScene,
 } from "./putWorkInput.js";
 
-function sceneEditOf(scene: WorkScene): Edit {
+export function sceneEditOf(scene: WorkScene): Edit {
   const common = {
     id: scene.scene_id,
     title: scene.title,
@@ -75,7 +75,9 @@ async function putWork(options: {
   const snapshot = context.store.read();
   const checked = await checkWork({ input, snapshot });
   if (checked.failures.length > 0) {
-    return failureResult(workFailureOf(checked.failures));
+    return failureResult(
+      workFailureOf({ failures: checked.failures, toolName: "put_work" }),
+    );
   }
   const assetInUse = removedAssetInUse({ input, snapshot });
   if (assetInUse !== undefined) return failureResult(assetInUse);

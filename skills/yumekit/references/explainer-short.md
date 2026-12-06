@@ -17,7 +17,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
    - A word that the voice says twice matches its first place, which can be in another scene. Pick the place with `at({ phrase: "card", after: 0 })` (the first place in this scene), `occurrence`, or a longer phrase.
    - The overlay parts of `@yumekit/scene-kit` give the usual moves: `Sticker`, `DrawnBox`, `Pointer`, `Highlight`, `Flash`, `Shake`, `SlowZoom`, `Picture`, `PageScroll`, `WordCaptions`, and `ChatScreen`.
 6. Make or import the music. Place the scene, the voice, and the music with `set_timeline`. Call `set_ducking` so the music gets quieter while the voice speaks.
-7. Call `contact_sheet` with `at_seconds` at the words that matter, and read every still. Correct each fault, then look again.
+7. Call `contact_sheet` with `at_seconds` at the words that matter, and read every still. For a close look at any part of a scene, call `preview_scenes` with `at_seconds` or `range`. Correct each fault with `edit_scenes`, which changes only the lines that you name, also in many scenes at once. Then look again.
 8. When the person asks, call `render_video`. It writes the video at the exact size of the output, at -14 LUFS, and `credits.md` next to it.
 
 ## What to look for in the stills
