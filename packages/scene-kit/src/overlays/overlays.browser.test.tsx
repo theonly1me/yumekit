@@ -1,7 +1,7 @@
 import { defineReactScene, type SceneAsset } from "@yumekit/scene";
 import type { ReactNode } from "react";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { PageScroll, Sticker, WordCaptions } from "../index.js";
+import { Flash, PageScroll, Sticker, WordCaptions } from "../index.js";
 import { tallOutput } from "../testing/mountKitScene.js";
 
 async function mountOverlay(options: {
@@ -103,5 +103,19 @@ describe("overlay parts", () => {
       "rgb(255, 0, 0)",
       "",
     ]);
+  });
+
+  it("opens a flash between two frames on full white", async () => {
+    const { element, mounted } = await mountOverlay({
+      draw: () => <Flash at={1.01} seconds={0.05} />,
+    });
+    const opacityAt = async (frame: number) => {
+      await mounted.seek(frame);
+      return element.querySelector<HTMLElement>("[data-overlay=flash]")?.style
+        .opacity;
+    };
+    expect(await opacityAt(30)).toBeUndefined();
+    expect(await opacityAt(31)).toBe("1");
+    expect(Number(await opacityAt(32))).toBeGreaterThan(0.5);
   });
 });

@@ -55,8 +55,14 @@ function wordCues(options: {
 }): {
   words: WordCue[];
   at: (
-    phrase: string,
-    options?: { occurrence?: number; edge?: "start" | "end" },
+    request:
+      | string
+      | {
+          phrase: string;
+          after?: number;
+          occurrence?: number;
+          edge?: "start" | "end";
+        },
   ) => number;
 };
 
@@ -67,8 +73,9 @@ function useWordCues(options: {
 ```
 
 - `useSeconds` is `useFrame() / framesPerSecond`.
-- `at("recipe box")` gives the start of the first place where the narration says these words, in seconds of the scene. A phrase can have several words. The match ignores case and the marks around a word. `at({ phrase, occurrence: 2 })` gives the second place, and `at({ phrase, edge: "end" })` gives the end of the last word.
-- `offsetSeconds` is the time of the scene when the narration starts. With the narration and the scene clip both at frame 0, it is 0.
+- `at("recipe box")` gives the start of the first place where the narration says these words, in seconds of the scene. A phrase can have several words. The match ignores case, the marks around a word, and the apostrophes in a word, so "youre" matches "you're".
+- A narration says common words more than once, and the first place is often in another scene. Three picks choose a place. `after` takes the first place that starts at or after a time of the scene, so `at({ phrase, after: 0 })` stays inside the scene. `occurrence: 2` takes the second place (after `after`, when both are given). A longer phrase is unique sooner. `edge: "end"` gives the end of the last word.
+- `offsetSeconds` is the time of the scene when the narration starts. With the narration and the scene clip both at frame 0, it is 0. With the narration at frame 0 of the video and a scene clip that starts at 12.4 seconds, it is -12.4.
 - A phrase that the narration does not say throws an `Error` with the phrase and the first words of the narration. It is a defect of the code, and `preview_scenes` shows it as `scene-error`.
 - A scene can cover the whole video. A scene of 60 seconds with one function of time is permitted. The kit rule of one idea in each scene applies to kit scenes, not to code scenes.
 
@@ -99,11 +106,12 @@ The overlay parts are React components and functions in `@yumekit/scene-kit`. A 
 | `ChatScreen`   | A generic chat app: a title bar, bubbles that appear at their times, and a reply that types itself. No logo and no brand | `title`, `messages`, `theme`, `size`                                 |
 | `PageScroll`   | A tall screenshot that fills the width and scrolls between stops with a natural ease. It moves and never zooms           | `assetId`, `stops`, `stickyTopPixels`, `children`                    |
 | `Picture`      | One image asset at a place and a width, with an optional pop in and tilt. It suits a cutout                              | `assetId`, `x`, `y`, `width`, `at`, `tilt`                           |
-| `Flash`        | A white frame that fades in a short time, for a hard cut                                                                 | `at`, `seconds`, `color`                                             |
+| `Flash`        | A white frame that fades in a short time, for a hard cut. It counts in frames, see below                                 | `at`, `seconds`, `color`                                             |
 | `Shake`        | A short shake of its children                                                                                            | `at`, `seconds`, `strength`, `children`                              |
 | `SlowZoom`     | A slow push in or out of its children                                                                                    | `from`, `to`, `startSeconds`, `endSeconds`, `originX`, `originY`     |
 
 - `PageScroll` scales the screenshot to the width of its box, and only translates it. A stop is `{ at, top }`, where `top` is the pixel of the screenshot at the top of the box. The scroll eases between two stops in 0.6 seconds by default. With `stickyTopPixels`, the top band of the screenshot stays fixed, as the header of a phone page does. Its children sit in the coordinates of the whole screenshot, so a `DrawnBox` from a box of `capture_page` moves with the page.
+- `Flash` starts on full white at the first frame at or after `at`, and fades over `seconds` (default 0.15), never fewer than 3 frames. A cue time falls between two frames, and a flash shorter than two frames would show one gray frame and no white one.
 - `boxShareOf({ box, widthPixels, heightPixels })` turns a box in pixels of an image into shares, for a `DrawnBox` on a screenshot.
 - `ChatScreen` draws names and avatars from its props. The kit has no logo, no app name, and no brand color of a real product.
 - `Pointer` uses the emoji of the system for `symbol` "hand". The emoji font differs between systems, so `symbol` "arrow" draws an arrow in SVG with no font. The arrow has a dark edge, so it shows on a light page and on a dark picture.

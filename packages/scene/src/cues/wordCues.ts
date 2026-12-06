@@ -9,6 +9,7 @@ export interface WordCue {
 export interface CueRequest {
   phrase: string;
   occurrence?: number;
+  after?: number;
   edge?: "start" | "end";
 }
 
@@ -18,7 +19,10 @@ export interface WordCues {
 }
 
 function plainWord(text: string): string {
-  return text.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+  return text
+    .toLowerCase()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
+    .replace(/['\u2019]/gu, "");
 }
 
 function phraseWords(phrase: string): string[] {
@@ -45,6 +49,16 @@ function startsOfPhrase(options: {
     if (matches) starts.push(startIndex);
   }
   return starts;
+}
+
+function missingDetailOf(request: CueRequest): string {
+  const occurrence = request.occurrence ?? 1;
+  return [
+    occurrence === 1 ? "" : ` ${String(occurrence)} times`,
+    request.after === undefined
+      ? ""
+      : ` at or after ${String(request.after)} seconds`,
+  ].join("");
 }
 
 function missingPhraseError(options: {
@@ -84,7 +98,10 @@ export function wordCues(options: {
         throw new Error(`A cue needs at least one word, and got "${phrase}"`);
       }
       const occurrence = cueOptions.occurrence ?? 1;
-      const startIndex = startsOfPhrase({ spoken, wanted })[occurrence - 1];
+      const after = cueOptions.after ?? Number.NEGATIVE_INFINITY;
+      const startIndex = startsOfPhrase({ spoken, wanted }).filter(
+        (index) => (words[index]?.startSeconds ?? after) >= after,
+      )[occurrence - 1];
       const first = startIndex === undefined ? undefined : words[startIndex];
       const last =
         startIndex === undefined
@@ -94,7 +111,7 @@ export function wordCues(options: {
         throw missingPhraseError({
           phrase,
           words,
-          detail: occurrence === 1 ? "" : ` ${String(occurrence)} times`,
+          detail: missingDetailOf(cueOptions),
         });
       }
       return cueOptions.edge === "end" ? last.endSeconds : first.startSeconds;

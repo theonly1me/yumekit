@@ -1,15 +1,21 @@
+import { useFrame, useSceneContext } from "@yumekit/scene";
 import type { ReactNode } from "react";
-import { useOverlayTime } from "./overlayTime.js";
+import { flashOpacityOf } from "./flashOpacity.js";
 
 export function Flash(props: {
   at: number;
   seconds?: number;
   color?: string;
 }): ReactNode {
-  const { seconds } = useOverlayTime();
-  const length = props.seconds ?? 0.15;
-  const since = seconds - props.at;
-  if (since < 0 || since >= length) return null;
+  const frame = useFrame();
+  const { framesPerSecond } = useSceneContext();
+  const opacity = flashOpacityOf({
+    frame,
+    framesPerSecond,
+    at: props.at,
+    seconds: props.seconds ?? 0.15,
+  });
+  if (opacity === 0) return null;
   return (
     <div
       data-overlay="flash"
@@ -17,7 +23,7 @@ export function Flash(props: {
         position: "absolute",
         inset: 0,
         background: props.color ?? "#ffffff",
-        opacity: 1 - since / length,
+        opacity,
         pointerEvents: "none",
       }}
     />
