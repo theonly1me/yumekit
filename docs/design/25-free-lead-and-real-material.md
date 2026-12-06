@@ -153,10 +153,17 @@ Each tool writes a file into the project and adds one asset, through the store, 
 Input: `url`, `asset_id`, `width_css_pixels` (default 393, a phone), `width_pixels` (default 1080), `find_texts` (up to 20), `wait_seconds` (default 1.5), and `max_height_pixels` (default 12000).
 
 1. Chromium of the renderer opens the page with a viewport of `width_css_pixels` and a device scale of `width_pixels / width_css_pixels`. At 600 CSS pixels or less, it opens the page as a phone: with touch and a phone user agent, so the site sends its phone layout. Only this page may use the network. The stage of a render stays without network.
-2. It waits for the network to be quiet, then `wait_seconds`, then takes a full page screenshot, cut at `max_height_pixels`.
+2. It waits for the network to be quiet, closes a consent banner (see below), loads each part of the page, waits `wait_seconds`, closes a late banner, then takes a full page screenshot, cut at `max_height_pixels`.
 3. For each text of `find_texts`, it gives the box of the first visible place of the words themselves, in pixels of the screenshot. When the words cross two elements, it gives the box of the smallest visible element that contains them. A text that the page does not show has no box.
 4. A page can change between two captures, for example with a banner. The boxes are true for the capture that gave them.
 5. It measures the height of a fixed or sticky element at the top of the page, as `sticky_top_pixels`.
+
+A cookie or consent banner covers the text of many news pages, and a picture of a banner is of no use in a video. So the capture removes it:
+
+1. It hides each banner layer: an element that is fixed, sticky, a dialog, or a frame, with a mark of a consent tool in its id, class, label, name, or address (such as `onetrust`, `didomi`, `sp_message`, `cookie-banner`, or `consent`), or with consent words in its text ("we use cookies", "your privacy", "manage preferences"). An element in the normal layout of the page is hidden only when it has such a mark. When it hid a banner, it also hides an empty layer that covers the whole window, and removes the scroll lock of the page.
+2. Only when a banner still shows, it clicks a button of the banner: a reject button first ("Reject all", "Only necessary", "Decline"), and an accept button when there is no reject button. It looks in the page and in each frame with a consent mark. It then waits for the page to settle and hides again.
+3. It hides before it clicks, because a click can change the page: on some news pages a reject opens a wall that asks for a subscription. A hide changes only the picture. The browser has no saved state, so a click consents to nothing after the capture.
+4. The result gives `consent_banner`: `hidden`, `rejected`, `accepted`, or `none`, and `banner_may_show`: true when a layer with consent words still shows. The line then tells the agent to look at the picture. A banner inside a closed frame or a shadow root can escape the check, so the agent still looks at the still.
 
 The asset origin is `{ service: "a web page", item_id: <url>, title: <page title>, source_url: <url> }`. A page that does not load is `page-not-loaded`, with the status or the error.
 

@@ -4,6 +4,10 @@ import type { Page } from "playwright-core";
 import { launchBrowser } from "../browser/launchBrowser.js";
 import { fail, succeed, type Outcome } from "../outcome.js";
 import { pngSizeOf } from "../png.js";
+import {
+  dismissConsent,
+  type ConsentOutcome,
+} from "./consent/dismissConsent.js";
 import type { MaterialFailure } from "./materialFailure.js";
 import { readPageFacts, type PageBox } from "./pageFacts.js";
 
@@ -13,6 +17,7 @@ export interface CapturedPage {
   widthPixels: number;
   heightPixels: number;
   stickyTopPixels: number;
+  consent: ConsentOutcome;
   boxes: { text: string; box: PageBox | null }[];
 }
 
@@ -95,8 +100,10 @@ export async function capturePage(
     await page
       .waitForLoadState("networkidle", { timeout: 15_000 })
       .catch(() => undefined);
+    const firstConsent = await dismissConsent(page);
     await loadEveryPart(page);
     await page.waitForTimeout(request.waitSeconds * 1000);
+    const lastConsent = await dismissConsent(page);
     const facts = await page.evaluate(readPageFacts, request.findTexts);
     const heightCss = Math.min(
       facts.heightCssPixels,
@@ -114,6 +121,13 @@ export async function capturePage(
       title: facts.title.trim(),
       ...size,
       stickyTopPixels: Math.round(facts.stickyTopCssPixels * ratio),
+      consent: {
+        action:
+          firstConsent.action === "none"
+            ? lastConsent.action
+            : firstConsent.action,
+        mayStillShow: lastConsent.mayStillShow,
+      },
       boxes: facts.boxes.map((entry) => ({
         text: entry.text,
         box: entry.box === null ? null : scaled({ box: entry.box, ratio }),

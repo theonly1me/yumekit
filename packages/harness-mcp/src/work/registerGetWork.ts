@@ -19,14 +19,27 @@ export function registerGetWork(context: HarnessContext): void {
       scene_ids: z
         .array(idInput("A scene id."))
         .optional()
-        .describe('With part "code": only these scenes, and all shared code.'),
+        .describe(
+          'With part "code": the code of these scenes first, in full, then the shared code. The first scene always comes in full. A scene or a shared module that does not fit is named with the call that reads it.',
+        ),
+      shared_names: z
+        .array(idInput("A shared module name."))
+        .optional()
+        .describe(
+          'With part "code": only these shared modules. Give scene_ids [] to read shared code alone.',
+        ),
     },
     annotations: { readOnlyHint: true },
     run: async ({ input }) => {
       const spending = await spendingOf(context.mediaTools);
       const snapshot = context.store.read();
       const part = input.part ?? "all";
-      const work = workTextOf({ snapshot, part, sceneIds: input.scene_ids });
+      const work = workTextOf({
+        snapshot,
+        part,
+        sceneIds: input.scene_ids,
+        sharedNames: input.shared_names,
+      });
       const clock = await context.clock.read();
       const withClock = part === "all" || part === "story";
       return {
