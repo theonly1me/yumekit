@@ -75,7 +75,7 @@ export function useLeadRequest(client: EngineClient) {
       const waiting = awaited.current;
       if (event.type !== "chat-changed" || waiting === undefined) return;
       const { entry } = event;
-      if (entry.kind !== "answer") return;
+      if (entry.kind !== "answer" || entry.outside === true) return;
       if (waiting.answerId === undefined && entry.state === "running") {
         waiting.answerId = entry.id;
       }

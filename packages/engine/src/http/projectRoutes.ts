@@ -7,6 +7,7 @@ import { callLeadTool, isLeadTool, leadToolListings } from "./leadToolCalls.js";
 import { previewRoute } from "./previewRoute.js";
 import { readJsonBody } from "./readJsonBody.js";
 import { noCallNote } from "../chat/stepNotes.js";
+import { tellPersonTool } from "@yumekit/harness-mcp";
 import { sendJson } from "./responses.js";
 
 const toolCallSchema = z.strictObject({
@@ -69,6 +70,10 @@ async function callTool(exchange: Exchange) {
     return undefined;
   }
   const isLead = isAgent && helper.kind === "lead";
+  const outsideCall =
+    isLead && !context.chat.permissions.isRequestOn() && name !== tellPersonTool
+      ? context.chat.outside.noteCall({ tool: name, input })
+      : undefined;
   const note = isLead ? context.chat.noteAiCall(name) : noCallNote;
   const run = () =>
     context.chat.runToolCall({
@@ -94,6 +99,7 @@ async function callTool(exchange: Exchange) {
             : {}),
           onProgress: (progress) => {
             note.onProgress(progress);
+            outsideCall?.onProgress(progress);
             if (callId === undefined) return;
             context.events.send({ type: "call-progress", callId, ...progress });
           },
@@ -103,6 +109,11 @@ async function callTool(exchange: Exchange) {
     ? await context.chat.leadCall({ tool: name, call: run })
     : await run();
   note.finish(personReasonOf(result));
+  outsideCall?.finish({
+    isError: result.isError,
+    line: result.text,
+    reason: personReasonOf(result),
+  });
   const moneyWarning = moneyWarningOf(result);
   if (moneyWarning !== undefined) context.chat.money.warn(moneyWarning);
   if (helper.kind === "helper" && !result.isError) {

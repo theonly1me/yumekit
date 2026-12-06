@@ -4,6 +4,8 @@ import { lineTextOf } from "./stepLines.js";
 
 import "./answerActivity.css";
 
+const toldTool = "tell_person";
+
 function stateOf(options: { step: AnswerStep; answer: AnswerEntry }): string {
   if (options.step.reason !== undefined) return "Failed";
   switch (options.step.state) {
@@ -27,12 +29,11 @@ export function AnswerActivity(props: {
     answer.state === "running"
       ? answer.steps.findLast((step) => step.state === "running")
       : undefined;
+  const label = answer.outside === true ? "What the agent did" : "Activity";
   const summaries = answer.summaries ?? [];
   return (
-    <details className="answer-activity">
-      <summary>
-        {running === undefined ? "Activity" : lineTextOf(running)}
-      </summary>
+    <details className="answer-activity" open={answer.outside === true}>
+      <summary>{running === undefined ? label : lineTextOf(running)}</summary>
       {props.progressText !== "" ? (
         <section aria-label="Progress updates">
           <strong>Progress updates</strong>
@@ -53,16 +54,28 @@ export function AnswerActivity(props: {
       ) : undefined}
       {answer.steps.length > 0 ? (
         <ol aria-label="Tool calls">
-          {answer.steps.map((step) => (
-            <li key={step.callId}>
-              <code>{step.tool}</code>
-              <span>{stateOf({ step, answer })}</span>
-              {step.reason === undefined ? undefined : <p>{step.reason}</p>}
-              {step.progress?.message === undefined ? undefined : (
-                <p>{step.progress.message}</p>
-              )}
-            </li>
-          ))}
+          {answer.steps.map((step) =>
+            step.tool === toldTool ? (
+              <li key={step.callId} className="step-told">
+                <p>{step.summary}</p>
+              </li>
+            ) : (
+              <li key={step.callId}>
+                <span className="step-what">
+                  {lineTextOf(step)} <code>{step.tool}</code>
+                </span>
+                <span>{stateOf({ step, answer })}</span>
+                {step.reason === undefined ? undefined : <p>{step.reason}</p>}
+                {step.summary === undefined ||
+                step.reason !== undefined ? undefined : (
+                  <p className="step-summary">{step.summary}</p>
+                )}
+                {step.progress?.message === undefined ? undefined : (
+                  <p>{step.progress.message}</p>
+                )}
+              </li>
+            ),
+          )}
         </ol>
       ) : undefined}
     </details>

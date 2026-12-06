@@ -12,6 +12,7 @@ const stepSchema = z.object({
   state: z.enum(["running", "done", "failed"]),
   capability: z.string().optional(),
   reason: z.string().optional(),
+  summary: z.string().optional(),
   progress: z
     .object({
       done: z.number(),
@@ -51,6 +52,7 @@ export const chatEntrySchema = z.discriminatedUnion("kind", [
         effort: z.string().optional(),
       })
       .optional(),
+    outside: z.literal(true).optional(),
   }),
   z.object({
     kind: z.literal("change"),

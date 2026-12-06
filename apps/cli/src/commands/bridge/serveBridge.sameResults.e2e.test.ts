@@ -54,7 +54,7 @@ async function twoProjects() {
 }
 
 describe("yumekit mcp through a running engine and without one", () => {
-  it("give the same tool list, instructions, and result for each tool of the full tool list, a missing tool, and an invalid input", async () => {
+  it("give the same tool list, instructions, and result for each tool of the full tool list, a missing tool, and an invalid input, and show the words of tell_person only through the engine", async () => {
     const { folders, bridged, direct, sourceImage } = await twoProjects();
 
     const bridgedTools = await bridged.client.listTools();
@@ -80,6 +80,13 @@ describe("yumekit mcp through a running engine and without one", () => {
         undefined,
         { timeout: 120_000 },
       );
+      if (name === "tell_person") {
+        expect([actual.structuredContent, expected.structuredContent]).toEqual([
+          expect.objectContaining({ shown: true }),
+          expect.objectContaining({ shown: false }),
+        ]);
+        continue;
+      }
 
       expect({
         name,

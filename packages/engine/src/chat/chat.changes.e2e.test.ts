@@ -138,9 +138,10 @@ describe("the changes in the chat", () => {
     });
 
     expect((await chat.readChat()).entries).toEqual([
+      expect.objectContaining({ kind: "answer", outside: true }),
       expect.objectContaining({
         by: "ai",
-        summary: "The lead changed the script.",
+        summary: "An agent outside the editor is changing the project.",
         undoSteps: 1,
       }),
     ]);

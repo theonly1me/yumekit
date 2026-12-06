@@ -20,6 +20,7 @@ import type { PersonRequestInput } from "./questions/personRequest.js";
 import type { MoneyDesk } from "./money/moneyDesk.js";
 import type { ProgramToolCall } from "./permissions/permissionAsk.js";
 import type { PermissionDesk } from "./permissions/permissionDesk.js";
+import type { OutsideDesk } from "./outside/outsideDesk.js";
 import type { CallNote } from "./stepNotes.js";
 import type { ToolCaller } from "./trackedStore.js";
 
@@ -54,6 +55,7 @@ export interface Chat {
   helperCallOf: (token: string | undefined) => HelperCall;
   money: MoneyDesk;
   permissions: ChatPermissions;
+  outside: OutsideDesk;
   exports: ExportDesk;
   close: () => Promise<void>;
 }

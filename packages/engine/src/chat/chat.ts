@@ -14,6 +14,8 @@ import { loadChat } from "./chatFile.js";
 import { createChatLog } from "./chatLog.js";
 import { createMoneyDesk } from "./money/moneyDesk.js";
 import { createPermissionDesk } from "./permissions/permissionDesk.js";
+import { chatPermissionsOf } from "./permissions/chatPermissions.js";
+import { createOutsideDesk } from "./outside/outsideDesk.js";
 import { permissionWaitMilliseconds } from "./permissions/permissionReplies.js";
 import {
   createQuestionDesk,
@@ -49,6 +51,11 @@ export async function createChat(options: {
     events: options.events,
   });
   const ledger = createChangeLedger(log);
+  const outside = createOutsideDesk({
+    log,
+    ledger,
+    isRequestOn: () => state.phase !== "idle",
+  });
   tracked.onCommit(ledger.onCommit);
   const steering = createSteeringDesk(log);
   const questions = createQuestionDesk(log);
@@ -115,7 +122,10 @@ export async function createChat(options: {
   door.startWaitingMessages().catch(() => undefined);
   return {
     view: () => chatViewOf({ programs, phase: state.phase, log }),
-    startRequest: door.startRequest,
+    startRequest: (request) => {
+      outside.end();
+      return door.startRequest(request);
+    },
     stop,
     undoChange: (changeId) =>
       state.phase === "idle"
@@ -174,19 +184,12 @@ export async function createChat(options: {
       }),
     helperCallOf: (token) => critics.callOf(token) ?? helpers.callOf(token),
     money: createMoneyDesk({ log, startRequest: door.startRequest }),
-    permissions: {
-      ask: ({ call, isLead }) =>
-        permissions.ask({
-          call,
-          isLeadAtWork: isLead && state.phase === "running",
-        }),
-      isRequestOn: () => state.phase !== "idle",
-      checkFile: permissions.checkFile,
-      answer: permissions.answer,
-    },
+    permissions: chatPermissionsOf({ desk: permissions, state }),
+    outside,
     exports,
     close: async () => {
       state.isClosing = true;
+      outside.end();
       exports.close();
       stop();
       await state.running;

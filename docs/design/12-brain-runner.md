@@ -272,7 +272,7 @@ A `request` and a `steering` entry can also have `files` and `roundId` (document
 8. The engine calls `signInState` before each request, for each program, and in `GET /api/chat`. Only `signed-out` refuses a request. `unknown` lets it run.
 9. The undo count: the engine gives the harness a wrapped store. The wrapper reports each `applyEdits`, `undo`, and `redo` that raised the revision, so a call that changed nothing counts no step. The tool route runs each harness call inside an `AsyncLocalStorage` context with the caller and the tool name, so the wrapper knows who made each step, also when calls run at the same time.
 10. The bridge sends the header `x-yumekit-client: agent` with each request. A tool call with this header is by `ai`. Each other call is by `person`.
-11. A call by `ai` while a chat request runs adds to the one `change` entry of that request. The entry starts at the first step with the summary "The AI is changing the project." and gets the first sentence of the answer at the end. A call by `ai` with no chat request, for example from an agent in a terminal, gives its own entry with "An agent changed the project.". A call by the person gives one entry, with the count of the steps of that call.
+11. A call by `ai` while a chat request runs adds to the one `change` entry of that request. The entry starts at the first step with the summary "The AI is changing the project." and gets the first sentence of the answer at the end. A call by `ai` with no chat request, for example from an agent in a terminal, belongs to the work of an agent outside the editor (the next part). A call by the person gives one entry, with the count of the steps of that call.
 12. A redo raises the change of the last undo. The list of these changes is `redoChangeIds` in `chat.json`, so a redo after a restart still finds its change. A new edit clears the list, as the store clears its redo steps.
 13. A resume failed when the turn ends as `failed` with `program` and no `session` event came. Then the engine adds the notice, clears the session id, and runs the request once more.
 14. `POST /api/chat/stop` returns `{ stopped }`, true when a request ran. `POST /api/chat/changes/<id>/undo` returns the change entry after the undo. While a request runs, it gives `chat-busy`. An unknown id gives `change-not-found` (404). An `about_clip_id` that is not a scene clip gives `clip-not-found` (404). An engine with no `serverCommand` gives `no-server-command` (409).
@@ -291,6 +291,18 @@ A `request` and a `steering` entry can also have `files` and `roundId` (document
 26. The sign-in sentence for Cursor is "Open a terminal and run cursor-agent login.". The engine message of `agent-signed-out`, the AI part of Settings, and the start screen use it. The page after a first request that failed adds "For Cursor, run cursor-agent login.".
 27. A saved `agent` whose program is not found gives `no-agent`, for Cursor as for the other programs. The message names Claude Code, Codex, and Cursor.
 28. `cursor-agent` starts a `worker-server` process that does not end with the turn. Its parent is process 1, it has the `CURSOR_CONFIG_DIR` of the run, and it keeps running after the engine stops.
+
+## Work of an agent outside the editor
+
+An agent in a terminal can work on a project while the editor shows it, through `yumekit mcp`. The person must see what it does, as with the lead of the chat.
+
+1. A tool call is outside work when it has the header `x-yumekit-client: agent`, no helper token, and no chat request of the person runs.
+2. The first outside call adds an `answer` entry with `outside: true`, the state `running`, and `madeWith.program` "An agent outside the editor". It also starts one `change` entry with the summary "An agent outside the editor is changing the project.", as a chat request does.
+3. Each outside call adds a step to that answer: the tool, the state, the capability, the failure reason, and `summary`, the first line of the result text (at most 140 characters). A call of `tell_person` adds a step with the tool `tell_person` and its text as `summary`, so the words of the agent stay in order with its calls.
+4. The work ends 5 minutes after the last call ended, when the person starts a chat request, or when the engine closes. A lead can think for minutes before it writes a large scene, so a shorter wait split one piece of work in two. At the end the answer is `done`, and the change entry gets the first sentence of the last `tell_person` text, or "An agent outside the editor changed the project." when the agent told nothing. So one Undo removes all the edits of that work.
+5. The editor shows the answer with the name "Agent outside the editor" and its steps open. A `tell_person` step shows as a plain sentence. Each other step shows its plain sentence, the tool, its state, and its summary. The status line says "An agent outside the editor is working". The box stays free: a request of the person ends the outside work first and then runs.
+
+Reason: before this, the person saw only the change lines of an outside agent, with no sign of its reads, checks, and renders, and no reason for any step.
 
 ## Messages while a request runs
 
