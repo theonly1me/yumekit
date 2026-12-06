@@ -7,6 +7,7 @@ import { installCheckEnvironment } from "./checkEnvironment.ts";
 import { callTool, startMcpSession } from "./mcpSession.ts";
 import { checkEditorPage } from "./openEditor.ts";
 import { runOrStop } from "./processes.ts";
+import { checkInstalledSkill } from "./installedSkill.ts";
 import {
   buildVideoProject,
   checkLocalMusic,
@@ -75,6 +76,10 @@ try {
   await step({
     name: "yumekit --version",
     work: () => runOrStop({ command: yumekit, args: ["--version"], ...place }),
+  });
+  await step({
+    name: "yumekit skill",
+    work: () => checkInstalledSkill({ yumekit, place }),
   });
   await step({
     name: "yumekit init",

@@ -58,7 +58,7 @@ describe("the publish manifest", () => {
           zod: "4.6.7",
         },
         bin: { yumekit: "lib/node_modules/@yumekit/cli/dist/main.js" },
-        files: ["lib", "README.md", "LICENSE"],
+        files: ["lib", "skills", "README.md", "LICENSE"],
       },
     });
     expect(manifest.ok && manifest.value.dependencies).toEqual({

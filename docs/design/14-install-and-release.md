@@ -26,14 +26,14 @@ The npm package installs the command, editor, engine, and bundled media servers 
   2. The bundled media servers start as child processes with the full path of their file in the installed package.
   3. The editor is served from its built files in the installed package.
   4. `serverCommand` of document 11 names the installed command, so an agent configuration still works.
-- The package has a `files` list. It holds the built code, the editor files, the fonts, the README, and the license. It holds no test, no source of the repository, no design document, and no prototype.
+- The package has a `files` list. It holds the built code, the editor files, the fonts, the README, the license, and the skill for agents (`skills/yumekit/SKILL.md` and its `references/` guides). `yumekit skill` prints the path of `SKILL.md` in the install. It holds no test, no source of the repository, no design document, and no prototype.
 - The package includes the root README.
 
 ## Details of the package
 
 The packer cleans the compiled workspace output and builds it from the current sources. The compiled brain and harness include their Markdown passages. Installed programs read them locally.
 
-- The publish folder is `release/package`. It holds `package.json`, `README.md`, `LICENSE`, and `lib/node_modules/@yumekit/<name>` for each workspace package in the package.
+- The publish folder is `release/package`. It holds `package.json`, `README.md`, `LICENSE`, `skills/yumekit` (`SKILL.md` and the Markdown files of `references/`, not `delivery.json`), and `lib/node_modules/@yumekit/<name>` for each workspace package in the package.
 - Node.js finds `@yumekit/*` in `lib/node_modules` by its normal search. The outside dependencies are in the `node_modules` folder that npm makes.
 - The packages stay side by side, as in `packages/` and `apps/`. So the relative paths of the code still work, for example the path from the command to the built editor.
 - The assembled `yumekit` CLI tarball uses the layout above. With npm bundled dependencies, a global install on macOS failed with npm 11.11.0. npm ran the install script of the registry metadata of `fsevents`, an optional dependency of Vite, in a folder with no `binding.gyp`.
@@ -46,7 +46,7 @@ The packer cleans the compiled workspace output and builds it from the current s
 - Each copy holds the `files` entries of its workspace package: `dist`, and also `fonts` for the scene kit. The copy leaves out tests, `testing` folders, source maps, and `.tsbuildinfo` files.
 - Declaration files (`.d.ts`) ship. The check of custom scene code reads the types of `@yumekit/scene`, the scene kit, and React.
 - Each copied `package.json` has only `name`, `version`, `type`, and `exports`. So no copy has a script or a dependency.
-- `pack-release` reads the `.tgz` with `tar`. It stops for a file outside the folders of the set, `package.json`, `README.md`, and `LICENSE`.
+- `pack-release` reads the `.tgz` with `tar`. It stops for a file outside the folders of the set, `skills/yumekit`, `package.json`, `README.md`, and `LICENSE`. It also stops when the package has no `skills/yumekit/SKILL.md`, or when a relative link of a skill file names a file that the package lacks. The install check runs `yumekit skill` and checks the same links in the installed folder.
 - It also stops for a test, a test helper, a source map, an `.env` file, TypeScript source, a design file, a key file, a value in the form of an API key, and an install script in any `package.json`.
 - `pack-release` prints the layout, the dependencies, the size, and the file count. The full file list is in `release/files.txt`.
 - `pnpm run check-release` installs the `.tgz` in a temporary folder, with a temporary npm cache, and runs check 2. With `--global` it uses a temporary npm prefix.

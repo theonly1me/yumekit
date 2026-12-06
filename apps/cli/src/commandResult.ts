@@ -27,6 +27,7 @@ export const usage = `Usage:
   yumekit agent connect --agent claude-code|codex|cursor [--project <folder>]
   yumekit doctor
   yumekit setup
+  yumekit skill
   yumekit --version
 
 yumekit with no command starts the start screen, prints the URL, and opens it in the browser. There you describe a video, and yumekit makes the project in the projects folder. It runs until you stop it.
@@ -38,5 +39,6 @@ keys set reads the value from a hidden prompt or from standard input, never from
 open starts the engine and the editor for the project, prints the URL, and opens it in the browser. It runs until you stop it.
 doctor checks Node.js, FFmpeg, Chromium for Playwright, and the agent programs. It exits with 1 when Node.js, FFmpeg, or Chromium is missing.
 setup installs Chromium for the Playwright version of yumekit.
+skill prints the path of the yumekit skill for agents that comes with this install.
 agent connect writes the yumekit MCP entry for an agent in the project folder. The folder is the current folder when no --project is given.
 `;

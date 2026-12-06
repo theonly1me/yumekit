@@ -8,6 +8,7 @@ import { mcpCommand } from "./commands/mcpCommand.js";
 import { openCommand } from "./commands/open/openCommand.js";
 import { frameCommand, renderCommand } from "./commands/renderCommands.js";
 import { setupCommand } from "./commands/setupCommand.js";
+import { skillCommand } from "./commands/skill/skillCommand.js";
 import { formatVersion, version } from "./index.js";
 
 const commands: Record<string, (args: string[]) => Promise<CommandResult>> = {
@@ -20,6 +21,7 @@ const commands: Record<string, (args: string[]) => Promise<CommandResult>> = {
   agent: agentCommand,
   doctor: doctorCommand,
   setup: setupCommand,
+  skill: skillCommand,
 };
 
 export function runCommand(args: string[]): Promise<CommandResult> {

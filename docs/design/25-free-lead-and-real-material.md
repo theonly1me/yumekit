@@ -20,6 +20,7 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F12 | An audio clip has `fadeInFrames` and `fadeOutFrames`. The render and the preview of the editor apply them                                                                    | A fade built from many short clips with stepped gains takes many calls and can click                                            |
 | F13 | `render_video` reports the measured integrated loudness and the true peak of the file                                                                                        | The agent cannot hear. A number it can read replaces a separate measure with FFmpeg                                             |
 | F14 | Any imported file can carry an origin. `set_asset_origin` adds it later, and `render_video` names each used imported file with no origin                                     | Music that the person gives is often the one item that needs a credit, and an agent forgets what nobody asks for                |
+| F15 | The npm package ships `skills/yumekit` with its guides, and `yumekit skill` prints its path (document 14)                                                                    | An agent that installs from npm had no guide, and the links of `SKILL.md` pointed to files that the package did not have        |
 
 ## The lead (F1, F2, F3)
 

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { bundledFolderOf } from "./publishFolder.ts";
 import { rootFiles } from "./publishManifest.ts";
+import { brokenSkillLinksOf, shippedSkillFolder } from "./skillLinks.ts";
 
 const runFile = promisify(execFile);
 const tarPrefix = "package/";
@@ -39,6 +40,7 @@ export async function listPackedFiles(packedFile: string): Promise<string[]> {
 function permittedRootsOf(bundledNames: string[]): string[] {
   return [
     ...["package.json", ...rootFiles].map((file) => `${tarPrefix}${file}`),
+    `${tarPrefix}${shippedSkillFolder}/`,
     ...bundledNames.map((name) => `${tarPrefix}${bundledFolderOf(name)}/`),
   ];
 }
@@ -95,13 +97,23 @@ export async function packedFileProblemsOf(options: {
   publishFolder: string;
 }): Promise<string[]> {
   const problems = pathProblemsOf(options);
+  const skillFiles: { path: string; text: string }[] = [];
   for (const path of options.paths) {
     const text = await readFile(
       join(options.publishFolder, path.slice(tarPrefix.length)),
       "utf8",
     );
     problems.push(...contentProblemsOf({ path, text }));
+    if (path.startsWith(`${tarPrefix}${shippedSkillFolder}/`)) {
+      skillFiles.push({ path, text });
+    }
   }
+  if (!skillFiles.some(({ path }) => path.endsWith("/SKILL.md"))) {
+    problems.push(`The package has no ${shippedSkillFolder}/SKILL.md.`);
+  }
+  problems.push(
+    ...brokenSkillLinksOf({ files: skillFiles, paths: options.paths }),
+  );
   return problems;
 }
 

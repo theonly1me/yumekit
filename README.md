@@ -99,7 +99,7 @@ Paste this into Claude Code, Codex, Cursor, or another coding agent:
 Read https://github.com/theonly1me/yumekit/blob/main/skills/yumekit/SKILL.md and set up yumekit on this computer. Then start it for me.
 ```
 
-The file tells the agent how to install yumekit, how to check the computer, and how to make a video with the yumekit tools. In a clone of this repository, the same file is `skills/yumekit/SKILL.md`.
+The file tells the agent how to install yumekit, how to check the computer, and how to make a video with the yumekit tools. The npm package has the same file and its guides: `yumekit skill` prints its path. In a clone of this repository, the file is `skills/yumekit/SKILL.md`.
 
 ## Keys
 
