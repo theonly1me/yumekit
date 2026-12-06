@@ -48,6 +48,7 @@ const personSentencesByToolName: Record<string, string> = {
   set_tempo: "You changed the beat of the video.",
   put_shared_code: "You changed the parts that scenes share.",
   put_work: "You changed the video as one piece.",
+  edit_scenes: "You changed part of the scenes.",
   set_fonts: "You changed the fonts of the video.",
   place_sound: "You added a sound to the video.",
   replace_narration: "You changed the voice.",

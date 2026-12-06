@@ -39,6 +39,7 @@ export const documentedToolNames = [
   "set_tempo",
   "put_scene",
   "put_shared_code",
+  "edit_scenes",
   "put_work",
   "set_fonts",
   "remove_scene",

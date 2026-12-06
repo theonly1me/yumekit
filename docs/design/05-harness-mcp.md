@@ -63,6 +63,7 @@ function createHarnessServer(options: {
 | `put_shared_code`    | `name`, `code` (document 19)                                                                                               | `putSharedCode`                                                                      |
 | `set_fonts`          | `fonts` with `asset_id`, `family`, `weight?`, `style?`, and `look_font?` (document 19)                                     | `setFonts`, and `setLook` for `look_font`                                            |
 | `put_work`           | `shared_code?`, `scenes?`, `timelines?`, `frame?`, `remove?`, `remove_person_work?` (doc. 19)                              | `putSharedCode`, `putScene`, `setFrame`, `setTimeline`, `removeScene`, `removeAsset` |
+| `edit_scenes`        | `code_edits?` (`scene_id` or `shared_name`, `old_text`, `new_text`, `replace_all?`), `prop_changes?` (document 25)         | `putSharedCode`, `putScene`, in one change                                           |
 
 `set_video_style` follows the section "The video style" of document 15. `get_project` gives `graphics` for a project with no value. The descriptions of both tools say what each style means, and tell the agent to change the style only when the person asks.
 

@@ -33,6 +33,7 @@ const toolsThatChangeTheProject = [
   "put_scene",
   "put_shared_code",
   "put_work",
+  "edit_scenes",
   "set_fonts",
   "remove_scene",
   "set_timeline",
