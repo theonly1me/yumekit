@@ -53,6 +53,17 @@ const capturePageInput = {
     ),
 };
 
+const consentLines = {
+  rejected: "A cookie or consent banner was closed with its reject button.",
+  accepted:
+    "A cookie or consent banner was closed with its accept button, because it had no reject button.",
+  hidden: "A cookie or consent banner was hidden.",
+  none: "No cookie or consent banner was found.",
+} as const;
+
+const bannerMayShowLine =
+  "A banner that mentions cookies or consent may still show. Check the picture with preview_assets, and capture again or use another page when it covers the text.";
+
 type CapturePageInput = z.infer<z.ZodObject<typeof capturePageInput>>;
 
 async function capturePageAsset(options: {
@@ -88,10 +99,12 @@ async function capturePageAsset(options: {
       title: title.slice(0, 200),
       sourceUrl: input.url,
     },
-    line: `Page "${title}" captured as asset "${input.asset_id}", ${String(page.widthPixels)} by ${String(page.heightPixels)} pixels.`,
+    line: `Page "${title}" captured as asset "${input.asset_id}", ${String(page.widthPixels)} by ${String(page.heightPixels)} pixels. ${consentLines[page.consent.action]}${page.consent.mayStillShow ? ` ${bannerMayShowLine}` : ""}`,
     data: {
       title,
       sticky_top_pixels: page.stickyTopPixels,
+      consent_banner: page.consent.action,
+      banner_may_show: page.consent.mayStillShow,
       boxes: page.boxes.map((entry) => ({
         text: entry.text,
         box:
@@ -112,7 +125,7 @@ export function registerCapturePage(context: HarnessContext): void {
   context.tools.add({
     name: "capture_page",
     description:
-      "Take a screenshot of a whole web page at a phone width and add it as an image asset, for PageScroll in a code scene. The result gives the box of each text of find_texts in pixels of the picture, and sticky_top_pixels, the height of a header that stays at the top. The asset keeps the address as its source for credits.md. Pages behind a sign-in show the sign-in page.",
+      "Take a screenshot of a whole web page at a phone width and add it as an image asset, for PageScroll in a code scene. The result gives the box of each text of find_texts in pixels of the picture, and sticky_top_pixels, the height of a header that stays at the top. Before the screenshot, it closes a cookie or consent banner with its reject button (or accept when it has no reject), and hides what stays. consent_banner says what it did, and banner_may_show is true when a banner may still be in the picture. The asset keeps the address as its source for credits.md. Pages behind a sign-in show the sign-in page.",
     inputSchema: capturePageInput,
     run: ({ input }) => capturePageAsset({ context, input }),
   });

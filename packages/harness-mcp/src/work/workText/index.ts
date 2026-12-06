@@ -1,6 +1,7 @@
 import type { ProjectSnapshot } from "@yumekit/project";
 import { assetsText } from "./assetsText.js";
 import { sceneText, sharedCodeText } from "./codeText.js";
+import { namedCodeOf } from "./namedCode.js";
 import { storyText } from "./storyText.js";
 import { timelinesText } from "./timelinesText.js";
 
@@ -102,13 +103,44 @@ function withScenes(options: {
 function codeText(options: {
   snapshot: ProjectSnapshot;
   sceneIds: readonly string[] | undefined;
+  sharedNames: readonly string[] | undefined;
 }): WorkText {
-  const { snapshot } = options;
+  const { snapshot, sceneIds, sharedNames } = options;
+  if (sceneIds !== undefined || sharedNames !== undefined) {
+    return namedCodeText({ snapshot, sceneIds: sceneIds ?? [], sharedNames });
+  }
   return withScenes({
     ...options,
     before: [headerOf(snapshot), sharedCodeText({ snapshot, detail: "code" })],
     after: [],
   });
+}
+
+function namedCodeText(options: {
+  snapshot: ProjectSnapshot;
+  sceneIds: readonly string[];
+  sharedNames: readonly string[] | undefined;
+}): WorkText {
+  const header = headerOf(options.snapshot);
+  const named = namedCodeOf({
+    ...options,
+    budget: workCharacterLimit - header.length - noteRoom,
+  });
+  const sharedLine =
+    named.sharedLeftOut.length === 0
+      ? []
+      : [
+          `The shared code of these modules is left out for the size limit: ${named.sharedLeftOut.join(", ")}. Call get_work with part "code", scene_ids [], and shared_names ${JSON.stringify(named.sharedLeftOut)}.`,
+        ];
+  return {
+    text: joined([
+      header,
+      ...named.blocks,
+      ...leftOutLine(named.leftOut),
+      ...sharedLine,
+    ]),
+    leftOut: named.leftOut,
+  };
 }
 
 function allText(snapshot: ProjectSnapshot): WorkText {
@@ -128,6 +160,7 @@ export function workTextOf(options: {
   snapshot: ProjectSnapshot;
   part: WorkPart;
   sceneIds: readonly string[] | undefined;
+  sharedNames: readonly string[] | undefined;
 }): WorkText {
   const { snapshot, part } = options;
   const only = (text: string): WorkText => ({
@@ -140,7 +173,11 @@ export function workTextOf(options: {
     case "story":
       return only(storyText(snapshot));
     case "code":
-      return codeText({ snapshot, sceneIds: options.sceneIds });
+      return codeText({
+        snapshot,
+        sceneIds: options.sceneIds,
+        sharedNames: options.sharedNames,
+      });
     case "timelines":
       return only(timelinesText(snapshot));
     case "assets":

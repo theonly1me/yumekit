@@ -9,6 +9,7 @@ import { musicLengthOf } from "../replace/musicSwap.js";
 import { failureResult } from "../results.js";
 import { musicFitOf } from "./musicFit.js";
 import { cueSheetOf, musicMapOf } from "./musicMap.js";
+import { steadyCheckResult } from "./steadyCheckResult.js";
 import { shotPlacementsOf } from "./shotPlacements.js";
 
 function withCheck(options: { plan: StoryPlan; check: MusicCheck }): StoryPlan {
@@ -27,19 +28,12 @@ export function registerCheckMusic(context: HarnessContext): void {
   context.tools.add({
     name: "check_music",
     description:
-      "Measure a music track against the music map of the story plan, at the times where the clips of the shots are placed: its loudness and its brightness (energy over 2 kHz) each half second. It finds the start in the track that fits the map best, and warns when the music starts at full level, does not rise where the map rises, peaks away from the planned peak, or is loudest under the end card. It also measures the hits of the track (a sudden strong rise of the level, such as a drum or a boom), so a trailer-card can land on one. It stores the check, so the person can compare the candidates in the Music view. Place the best one with replace_music, asset_id, and start_seconds. It judges where the music is loud and bright, not whether it is good: the person judges that by ear.",
+      "Measure a music track against the music map of the story plan, at the times where the clips of the shots are placed: its loudness and its brightness (energy over 2 kHz) each half second. It finds the start in the track that fits the map best, and warns when the music starts at full level, does not rise where the map rises, peaks away from the planned peak, or is loudest under the end card. It also measures the hits of the track (a sudden strong rise of the level, such as a drum or a boom), so a trailer-card can land on one. It stores the check, so the person can compare the candidates in the Music view. Place the best one with replace_music, asset_id, and start_seconds. With no story plan, as for an explainer under a voice, it finds the start whose level stays most even over the video, gives the swing in dB, the hits, and warnings, and stores nothing. It judges where the music is loud and bright, not whether it is good: the person judges that by ear.",
     inputSchema: { asset_id: idInput("The music track to check.") },
     annotations: { readOnlyHint: false },
     run: async ({ input }) => {
       const snapshot = context.store.read();
       const plan = snapshot.bible.storyPlan;
-      if (plan === undefined) {
-        return failureResult({
-          kind: "story-plan-missing",
-          message: "This project has no story plan, so it has no music map.",
-          hint: "Write the plan with set_story_plan, with music_intensity for each shot.",
-        });
-      }
       const asset = snapshot.assets.find(
         (candidate) =>
           candidate.id === input.asset_id && candidate.kind === "audio",
@@ -66,9 +60,17 @@ export function registerCheckMusic(context: HarnessContext): void {
           musicLengthOf({ timeline, assets: snapshot.assets }),
         ),
       );
+      const videoSeconds = videoFrames / snapshot.project.framesPerSecond;
+      if (plan === undefined) {
+        return steadyCheckResult({
+          assetId: asset.id,
+          curve: curve.value,
+          videoSeconds,
+        });
+      }
       const parts = musicMapOf({
         plan,
-        filmSeconds: videoFrames / snapshot.project.framesPerSecond,
+        filmSeconds: videoSeconds,
         placements: shotPlacementsOf(snapshot),
       });
       const fit = musicFitOf({ curve: curve.value, parts });

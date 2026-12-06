@@ -31,6 +31,16 @@ export function sceneText(options: {
   return lines.join("\n");
 }
 
+export function sharedModuleText(options: {
+  name: string;
+  code: string;
+  detail: CodeDetail;
+}): string {
+  return options.detail === "code"
+    ? `### ./_shared/${options.name}\n${fenced(options.code)}`
+    : `### ./_shared/${options.name} (${lineCountOf(options.code)})`;
+}
+
 export function sharedCodeText(options: {
   snapshot: ProjectSnapshot;
   detail: CodeDetail;
@@ -40,9 +50,7 @@ export function sharedCodeText(options: {
   return [
     "## Shared code",
     ...entries.map(([name, code]) =>
-      options.detail === "code"
-        ? `### ./_shared/${name}\n${fenced(code)}`
-        : `### ./_shared/${name} (${lineCountOf(code)})`,
+      sharedModuleText({ name, code, detail: options.detail }),
     ),
   ].join("\n");
 }
