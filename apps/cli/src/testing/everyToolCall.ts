@@ -61,7 +61,7 @@ export function everyToolCall(importSourcePath: string): ScriptedCall[] {
         props: { heading: "The lake" },
       },
     },
-    { name: "get_scene", input: { scene_id: "intro" } },
+    ...newKind.sceneEditCalls,
     { name: "get_scene", input: { scene_id: "missing" } },
     { name: "set_timeline", input: { output_id: "wide", tracks: [mainTrack] } },
     {
