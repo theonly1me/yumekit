@@ -2,17 +2,20 @@ import type { ImportOrigin } from "@yumekit/project";
 import { z } from "zod";
 import { idInput } from "../../inputs.js";
 import { markInput } from "../markInputs.js";
+import { wordsFileDescription } from "../wordsFile/index.js";
 
 const shortText = z.string().trim().min(1).max(200);
 
-const originInput = z
+export const originInput = z
   .strictObject({
     service: shortText.describe(
-      'The service that the file came from, for example "Epidemic Sound".',
+      'The service, the site, or the author that the file came from, for example "Epidemic Sound", "Wikimedia Commons", or "the person".',
     ),
-    item_id: shortText.describe(
-      "The id of the track or the sound effect at that service.",
-    ),
+    item_id: shortText
+      .optional()
+      .describe(
+        "The id of the track or the sound effect at that service. Default: the name of the file.",
+      ),
     title: shortText.optional().describe("The title at that service."),
     creators: z
       .array(shortText)
@@ -51,9 +54,8 @@ const originInput = z
         "The web page of the item and its license, so the person can credit it. credits.md of an export lists it.",
       ),
   })
-  .optional()
   .describe(
-    "Where a file from a service of the person came from, such as a music service connected to you. yumekit keeps it with the asset, so the person can find the item and its license again.",
+    "Where a file came from: the service, the title, the artists, and the license. yumekit keeps it with the asset, and credits.md of an export lists it. Give it for each file that the person did not make, such as music from a service. When you do not know, ask the person.",
   );
 
 export const importAssetInput = {
@@ -83,14 +85,17 @@ export const importAssetInput = {
     .describe(
       "Optional named regions and moments of a video or an image, for example the prompt box of a screen recording. The footage kit scene takes a mark name in place of a region. Add one later with mark_asset.",
     ),
-  origin: originInput,
+  origin: originInput.optional(),
   speech: z
     .strictObject({
       text: z
         .string()
         .trim()
         .min(1)
-        .describe("The exact words that the audio speaks."),
+        .optional()
+        .describe(
+          "The exact words that the audio speaks. Optional with words or words_file: yumekit then joins their words.",
+        ),
       words: z
         .array(
           z.strictObject({
@@ -102,23 +107,28 @@ export const importAssetInput = {
         .min(1)
         .optional()
         .describe(
-          "Word timings of this audio in seconds, when the service gave them. Leave it out and yumekit estimates them from the sound.",
+          "Word timings of this audio in seconds, when the service gave them. Leave words and words_file out and yumekit estimates them from the sound.",
         ),
+      words_file: z.string().min(1).optional().describe(wordsFileDescription),
     })
     .optional()
     .describe(
-      "For a voice that a service of the person made: the words, so yumekit stores word timings for captions and checks the script.",
+      "For a voice: the words, so yumekit stores word timings for captions and useWordCues, and checks the script. When the timings exist in a file, give words_file and leave text out.",
     ),
 };
 
 export type ImportAssetInput = z.infer<z.ZodObject<typeof importAssetInput>>;
 
-type OriginInput = NonNullable<ImportAssetInput["origin"]>;
+type OriginInput = z.infer<typeof originInput>;
 
-export function importOriginOf(origin: OriginInput): ImportOrigin {
+export function importOriginOf(options: {
+  origin: OriginInput;
+  fileName: string;
+}): ImportOrigin {
+  const { origin } = options;
   return {
     service: origin.service,
-    itemId: origin.item_id,
+    itemId: origin.item_id ?? options.fileName.slice(0, 200),
     ...(origin.title === undefined ? {} : { title: origin.title }),
     ...(origin.creators === undefined ? {} : { creators: origin.creators }),
     ...(origin.part === undefined ? {} : { part: origin.part }),
