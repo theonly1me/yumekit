@@ -1,10 +1,11 @@
 import { copyFile, cp, mkdir, rm, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, relative } from "node:path";
 import {
   rootFiles,
   workspaceFolder,
   type PublishManifest,
 } from "./publishManifest.ts";
+import { isShippedSkillFile, shippedSkillFolder } from "./skillLinks.ts";
 import type { WorkspaceManifest } from "../workspace/manifests.ts";
 
 const filesThatDoNotShip = /\.test\.|\.map$|\.tsbuildinfo$/;
@@ -49,6 +50,20 @@ async function writeBundledPackage(options: {
   }
 }
 
+async function writeSkill(options: {
+  root: string;
+  publishFolder: string;
+}): Promise<void> {
+  const source = join(options.root, shippedSkillFolder);
+  await cp(source, join(options.publishFolder, shippedSkillFolder), {
+    recursive: true,
+    filter: (path) =>
+      path === source ||
+      relative(source, path) === "references" ||
+      isShippedSkillFile(relative(source, path)),
+  });
+}
+
 export async function writePublishFolder(options: {
   root: string;
   publishFolder: string;
@@ -62,6 +77,7 @@ export async function writePublishFolder(options: {
   for (const file of rootFiles) {
     await copyFile(join(root, file), join(publishFolder, file));
   }
+  await writeSkill({ root, publishFolder });
   for (const bundled of options.bundled) {
     await writeBundledPackage({
       root,

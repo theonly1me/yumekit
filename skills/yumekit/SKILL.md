@@ -24,6 +24,7 @@ yumekit makes videos on the computer of the person. It has no server and no acco
 4. If the line for the browser is not "ok", run `yumekit setup`. It downloads the browser that draws the video.
 5. If the line for FFmpeg is not "ok", run the install command that `yumekit doctor` printed for this system.
 6. Run `yumekit doctor` again. Continue when it exits with 0.
+7. `yumekit skill` prints the path of this file in the install. The guides under `references/` are next to it, so the links of this file work offline.
 
 ## The easy way: the person uses the screen
 

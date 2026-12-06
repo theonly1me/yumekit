@@ -123,7 +123,7 @@ export function publishManifestOf(options: {
       },
       homepage: "https://github.com/theonly1me/yumekit#readme",
       bin: { yumekit: `${workspaceFolder}/@yumekit/cli/dist/main.js` },
-      files: ["lib", ...rootFiles],
+      files: ["lib", "skills", ...rootFiles],
       dependencies: outside.value,
     },
   };
