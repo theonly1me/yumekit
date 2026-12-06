@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.6](https://github.com/theonly1me/yumekit/compare/v0.4.5...v0.4.6) (2026-12-06)
+
+
+### Features
+
+* **engine:** show the work of an agent outside the editor in its chat, with tell_person for its reasons ([#218](https://github.com/theonly1me/yumekit/issues/218)) ([bfa9b42](https://github.com/theonly1me/yumekit/commit/bfa9b427f612eab88d1818e675d82e481a4e66cd))
+* **harness-mcp:** add set_captions for short styled captions on the words of the voice ([#217](https://github.com/theonly1me/yumekit/issues/217)) ([cfaf521](https://github.com/theonly1me/yumekit/commit/cfaf521e632e063dbdc1929adc034b6a86b7a9be))
+* **mix:** set the depth of ducking, measure each track, and tighten a voice ([#215](https://github.com/theonly1me/yumekit/issues/215)) ([ff01049](https://github.com/theonly1me/yumekit/commit/ff0104902c5326550a1c2fd289c29acbdad56347))
+
+
+### Bug Fixes
+
+* **harness-mcp:** give scene code for named scenes, check music with no story plan, and hide consent banners in page captures ([#214](https://github.com/theonly1me/yumekit/issues/214)) ([4d4efa2](https://github.com/theonly1me/yumekit/commit/4d4efa2c2fcbb5e9a199c93004fc2912ee21dbf3))
+
 ## [0.4.5](https://github.com/theonly1me/yumekit/compare/v0.4.4...v0.4.5) (2026-12-06)
 
 
