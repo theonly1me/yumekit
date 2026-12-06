@@ -39,6 +39,7 @@ export {
 } from "./renderVideo.js";
 export { checkSceneCode, checkSharedCode } from "./sceneCode/checkSceneCode.js";
 export { findFfmpeg } from "./video/findFfmpeg.js";
+export { measureFileLoudness, type MixLoudness } from "./video/loudness.js";
 export type { SmallerFileChoice } from "./video/smallerVideo.js";
 export {
   createPictureRenderer,

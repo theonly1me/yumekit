@@ -7,7 +7,8 @@ import { failureResult } from "../results.js";
 import { registerUpdateClip } from "./registerUpdateClip.js";
 import { registerSplitClip } from "./registerSplitClip.js";
 import { wireTransition } from "../transitions/wireTransition.js";
-import { audioClipOf, sceneClipOf } from "./wireTimeline.js";
+import { audioClipOf } from "./wireAudioClip.js";
+import { sceneClipOf } from "./wireTimeline.js";
 
 const addClipInput = {
   output_id: idInput("The id of the output."),

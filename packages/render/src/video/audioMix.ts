@@ -18,6 +18,31 @@ interface PlacedClip {
   sampleCount: number;
   delaySamples: number;
   gainDecibels: number;
+  fades: string[];
+}
+
+function fadesOf(options: {
+  clip: AudioClip;
+  visibleStart: number;
+  visibleEnd: number;
+  samplesPerFrame: number;
+}): string[] {
+  const { clip, visibleStart, visibleEnd, samplesPerFrame } = options;
+  const clipEnd = clip.startFrame + clip.durationFrames;
+  const fadeIn = Math.min(clip.fadeInFrames ?? 0, clip.durationFrames);
+  const fadeOut = Math.min(clip.fadeOutFrames ?? 0, clip.durationFrames);
+  const fadeInLeft = clip.startFrame + fadeIn - visibleStart;
+  const fadeOutStart = Math.max(visibleStart, clipEnd - fadeOut);
+  return [
+    ...(fadeInLeft > 0
+      ? [`afade=t=in:ss=0:ns=${String(fadeInLeft * samplesPerFrame)}`]
+      : []),
+    ...(fadeOut > 0 && fadeOutStart < visibleEnd
+      ? [
+          `afade=t=out:ss=${String((fadeOutStart - visibleStart) * samplesPerFrame)}:ns=${String((clipEnd - fadeOutStart) * samplesPerFrame)}`,
+        ]
+      : []),
+  ];
 }
 
 function placeClip(options: {
@@ -44,6 +69,7 @@ function placeClip(options: {
     sampleCount: (visibleEnd - visibleStart) * samplesPerFrame,
     delaySamples: (visibleStart - range.firstFrame) * samplesPerFrame,
     gainDecibels: clip.gainDecibels,
+    fades: fadesOf({ clip, visibleStart, visibleEnd, samplesPerFrame }),
   };
 }
 
@@ -60,6 +86,7 @@ function clipFilter(options: {
     "aformat=sample_fmts=fltp:channel_layouts=stereo",
     `atrim=start_sample=${String(placed.assetStartSample)}:end_sample=${String(placed.assetStartSample + placed.sampleCount)}`,
     "asetpts=PTS-STARTPTS",
+    ...placed.fades,
     `adelay=delays=${String(placed.delaySamples)}S:all=1`,
     `volume=${String(placed.gainDecibels)}dB[clip${String(inputIndex)}]`,
   ].join(",");

@@ -1,33 +1,10 @@
 import type { ProjectState } from "../format/state.js";
-import type { SceneClip, Track } from "../format/timeline.js";
+import type { Track } from "../format/timeline.js";
 import { succeed } from "../outcome.js";
 import type { ClipChanges, EditOfKind } from "./edit.js";
 import { problem, type EditProblem, type EditResult } from "./editFailure.js";
+import { changedSceneClip } from "./sceneClipChange.js";
 import { findTimeline, timelineNotFound, withTimeline } from "./timelines.js";
-
-function changedSceneClip(options: {
-  clip: SceneClip;
-  changes: Omit<ClipChanges, "assetStartFrame" | "gainDecibels" | "assetId">;
-}): SceneClip {
-  const { transition, crop, ...timing } = options.changes;
-  const {
-    transition: current,
-    crop: currentCrop,
-    ...clip
-  } = { ...options.clip, ...timing };
-  const kept =
-    transition === undefined
-      ? current
-      : transition.kind === "cut"
-        ? undefined
-        : transition;
-  const keptCrop = crop === undefined ? currentCrop : (crop ?? undefined);
-  return {
-    ...clip,
-    ...(kept === undefined ? {} : { transition: kept }),
-    ...(keptCrop === undefined ? {} : { crop: keptCrop }),
-  };
-}
 
 export type TrackChange =
   { ok: true; track: Track } | { ok: false; failure: EditProblem };
@@ -39,16 +16,25 @@ function changeClipOnTrack(options: {
 }): TrackChange {
   const { track, clipId } = options;
   if (track.kind === "scene") {
-    const { assetStartFrame, gainDecibels, assetId, ...sceneChanges } =
-      options.changes;
-    if (
-      assetStartFrame !== undefined ||
-      gainDecibels !== undefined ||
-      assetId !== undefined
-    ) {
+    const {
+      assetStartFrame,
+      gainDecibels,
+      assetId,
+      fadeInFrames,
+      fadeOutFrames,
+      ...sceneChanges
+    } = options.changes;
+    const audioOnly = [
+      assetStartFrame,
+      gainDecibels,
+      assetId,
+      fadeInFrames,
+      fadeOutFrames,
+    ];
+    if (audioOnly.some((value) => value !== undefined)) {
       return problem({
         kind: "invalid-value",
-        message: `The scene clip "${clipId}" has no assetStartFrame, no gainDecibels, and no assetId.`,
+        message: `The scene clip "${clipId}" has no assetStartFrame, no gainDecibels, no assetId, and no fade.`,
       });
     }
     return {

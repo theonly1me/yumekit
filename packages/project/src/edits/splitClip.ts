@@ -30,10 +30,16 @@ function splitAudio(options: {
   newClipId: string;
 }): [AudioClip, AudioClip] {
   const { clip, offset } = options;
+  const { fadeInFrames, fadeOutFrames, ...rest } = clip;
   return [
-    { ...clip, durationFrames: offset },
     {
-      ...clip,
+      ...rest,
+      durationFrames: offset,
+      ...(fadeInFrames === undefined ? {} : { fadeInFrames }),
+    },
+    {
+      ...rest,
+      ...(fadeOutFrames === undefined ? {} : { fadeOutFrames }),
       id: options.newClipId,
       startFrame: clip.startFrame + offset,
       durationFrames: clip.durationFrames - offset,
