@@ -55,6 +55,8 @@ const audioClipSchema = z.object({
   durationFrames: z.number(),
   assetStartFrame: z.number(),
   gainDecibels: z.number(),
+  fadeInFrames: z.number().optional(),
+  fadeOutFrames: z.number().optional(),
 });
 
 const trackSchema = z.discriminatedUnion("kind", [

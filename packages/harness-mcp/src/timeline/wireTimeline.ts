@@ -3,6 +3,11 @@ import { trackRoles, type Timeline, type Track } from "@yumekit/project";
 import { z } from "zod";
 import { durationInput, frameInput, idInput } from "../inputs.js";
 import {
+  audioClipOf,
+  wireAudioClip,
+  wireAudioClipOf,
+} from "./wireAudioClip.js";
+import {
   storedTransitionOf,
   wireTransition,
   wireTransitionOf,
@@ -21,24 +26,6 @@ export const wireSceneClip = z.strictObject({
     "The frame of the scene that the clip shows first. Default 0. Use it to cut the start of a scene.",
   ).optional(),
   transition: wireTransition.optional(),
-});
-
-export const wireAudioClip = z.strictObject({
-  id: clipIdInput,
-  asset_id: idInput("The audio asset that the clip plays."),
-  start_frame: frameInput("The frame of the output where the sound starts."),
-  duration_frames: durationInput(
-    "The length of the clip. It must not read past the end of the asset.",
-  ),
-  asset_start_frame: frameInput(
-    "The frame of the asset that plays first. Default 0.",
-  ).optional(),
-  gain_decibels: z
-    .number()
-    .optional()
-    .describe(
-      "Volume change in decibels. Default 0. Use -12 for music under a voice.",
-    ),
 });
 
 export const wireTrack = z.discriminatedUnion("kind", [
@@ -80,7 +67,6 @@ export const wireTrack = z.discriminatedUnion("kind", [
 ]);
 
 export type WireSceneClip = z.infer<typeof wireSceneClip>;
-export type WireAudioClip = z.infer<typeof wireAudioClip>;
 export type WireTrack = z.infer<typeof wireTrack>;
 
 export function sceneClipOf(options: {
@@ -98,17 +84,6 @@ export function sceneClipOf(options: {
       wire: clip.transition,
       framesPerSecond: options.framesPerSecond,
     }),
-  };
-}
-
-export function audioClipOf(clip: WireAudioClip) {
-  return {
-    id: clip.id ?? randomUUID(),
-    assetId: clip.asset_id,
-    startFrame: clip.start_frame,
-    durationFrames: clip.duration_frames,
-    assetStartFrame: clip.asset_start_frame ?? 0,
-    gainDecibels: clip.gain_decibels ?? 0,
   };
 }
 
@@ -171,14 +146,7 @@ function wireTrackOf(track: Track) {
         ...(track.duckUnder === undefined
           ? {}
           : { duck_under: track.duckUnder }),
-        clips: track.clips.map((clip) => ({
-          id: clip.id,
-          asset_id: clip.assetId,
-          start_frame: clip.startFrame,
-          duration_frames: clip.durationFrames,
-          asset_start_frame: clip.assetStartFrame,
-          gain_decibels: clip.gainDecibels,
-        })),
+        clips: track.clips.map(wireAudioClipOf),
       };
 }
 

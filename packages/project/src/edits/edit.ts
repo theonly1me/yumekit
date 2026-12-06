@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { assetSchema, wordTimingsSchema } from "../format/asset.js";
 import { assetMarksSchema } from "../format/assetMarks.js";
+import { importOriginSchema } from "../format/importOrigin.js";
 import { bibleSchema } from "../format/bible.js";
 import {
   checkModeSchema,
@@ -38,6 +39,8 @@ export const clipChangesSchema = z.strictObject({
   sceneStartFrame: frameCountSchema.exactOptional(),
   assetStartFrame: frameCountSchema.exactOptional(),
   gainDecibels: z.number().exactOptional(),
+  fadeInFrames: frameCountSchema.exactOptional(),
+  fadeOutFrames: frameCountSchema.exactOptional(),
   sceneId: idSchema.exactOptional(),
   assetId: idSchema.exactOptional(),
   transition: z
@@ -109,6 +112,11 @@ export const editSchema = z.discriminatedUnion("kind", [
     kind: z.literal("setAssetMarks"),
     assetId: idSchema,
     marks: assetMarksSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("setAssetOrigin"),
+    assetId: idSchema,
+    origin: importOriginSchema,
   }),
   z.strictObject({ kind: z.literal("removeAsset"), assetId: idSchema }),
   z.strictObject({ kind: z.literal("setTimeline"), timeline: timelineSchema }),

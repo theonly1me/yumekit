@@ -104,10 +104,26 @@ function registerRenderVideo(context: HarnessContext): void {
         },
       });
       if (!rendered.ok) return failureResult(renderFailureOf(rendered.failure));
-      const { video, files, creditsFile } = rendered.value;
+      const { video, files, creditsFile, uncreditedAssetIds, loudness } =
+        rendered.value;
       const bytes = (await stat(video.file)).size;
       return successResult({
-        line: `Rendered ${String(video.frameCount)} frames (${video.durationSeconds.toFixed(2)} seconds) to ${files.map((entry) => entry.file).join(", ")}.${creditsFile === undefined ? "" : ` The credits of the material are in ${creditsFile}.`}`,
+        line: [
+          `Rendered ${String(video.frameCount)} frames (${video.durationSeconds.toFixed(2)} seconds) to ${files.map((entry) => entry.file).join(", ")}.`,
+          ...(creditsFile === undefined
+            ? []
+            : [`The credits of the material are in ${creditsFile}.`]),
+          ...(loudness === undefined
+            ? []
+            : [
+                `Measured sound: ${loudness.integratedLufs.toFixed(1)} LUFS integrated, true peak ${loudness.truePeakDecibels.toFixed(1)} dBTP.`,
+              ]),
+          ...(uncreditedAssetIds.length === 0
+            ? []
+            : [
+                `These imported files have no origin, so credits.md does not list them: ${uncreditedAssetIds.join(", ")}. If one came from a service or another author, ask the person and call set_asset_origin, then render again.`,
+              ]),
+        ].join(" "),
         data: {
           file: video.file,
           files: files.map((entry) => ({
@@ -122,6 +138,15 @@ function registerRenderVideo(context: HarnessContext): void {
           width_pixels: video.widthPixels,
           height_pixels: video.heightPixels,
           ...(creditsFile === undefined ? {} : { credits_file: creditsFile }),
+          ...(loudness === undefined
+            ? {}
+            : {
+                loudness: {
+                  integrated_lufs: loudness.integratedLufs,
+                  true_peak_dbtp: loudness.truePeakDecibels,
+                },
+              }),
+          assets_without_origin: uncreditedAssetIds,
         },
       });
     },

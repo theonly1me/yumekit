@@ -47,7 +47,7 @@ function trackLines(options: { track: Track; project: Project }): string[] {
     header,
     ...track.clips.map(
       (clip) =>
-        `- ${clip.id}: asset ${clip.assetId}, ${spanText({ project, ...clip })}, ${String(clip.gainDecibels)} dB${clip.madeBy === "person" ? ", placed by the person" : ""}`,
+        `- ${clip.id}: asset ${clip.assetId}, ${spanText({ project, ...clip })}, ${String(clip.gainDecibels)} dB${clip.fadeInFrames ? `, fade in ${String(clip.fadeInFrames)} frames` : ""}${clip.fadeOutFrames ? `, fade out ${String(clip.fadeOutFrames)} frames` : ""}${clip.madeBy === "person" ? ", placed by the person" : ""}`,
     ),
   ];
 }

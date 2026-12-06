@@ -13,6 +13,7 @@ import { registerImportPublicMedia } from "../realMaterial/publicMedia/registerI
 import { registerGenerateAsset } from "../media/registerGenerateAsset.js";
 import { registerGenerateAssets } from "../media/registerGenerateAssets.js";
 import { registerMarkAsset } from "../media/registerMarkAsset.js";
+import { registerSetAssetOrigin } from "../media/registerSetAssetOrigin.js";
 import { registerPreviewAssets } from "../media/registerPreviewAssets.js";
 import { registerRemoveAsset } from "../media/registerRemoveAsset.js";
 import { registerPreviewTools } from "../output/registerPreviewTools.js";
@@ -150,6 +151,7 @@ export function harnessToolsOf(
   registerImportPublicMedia(context);
   registerRemoveAsset(context);
   registerMarkAsset(context);
+  registerSetAssetOrigin(context);
   registerPreviewAssets(context);
   registerReviewWork({ ...context, askCritic: options.askCritic });
   registerAlignWords(context);

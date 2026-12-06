@@ -38,6 +38,7 @@ const sentencesByTool: Record<string, string> = {
   import_asset: "Adding a file",
   remove_asset: "Removing a file",
   mark_asset: "Marking a part of a file",
+  set_asset_origin: "Recording where a file came from",
   place_narration: "Placing the voice",
   place_video: "Placing a video clip",
   place_sound: "Placing a sound",

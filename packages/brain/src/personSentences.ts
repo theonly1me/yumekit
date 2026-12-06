@@ -63,6 +63,7 @@ const personSentencesByToolName: Record<string, string> = {
   review_several: "You asked for a review of several pictures and clips.",
   check_design: "You checked that the cast keeps its design.",
   check_music: "You checked the music.",
+  set_asset_origin: "You recorded where a file came from.",
   render_video: "You made the cut of a chapter.",
   make_sharper_copy: "You made a sharper copy of the video.",
 };

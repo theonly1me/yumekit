@@ -54,4 +54,22 @@ describe("the origin of an imported asset", () => {
     expect(applied.ok).toBe(false);
     expect(store.read().assets).toEqual([]);
   });
+
+  it("adds the origin to a file that was imported without one, and one undo removes it", async () => {
+    const store = await createTestProject();
+    await store.applyEdits([
+      await addAudioAsset({ store, assetId: "kitebird", durationFrames: 90 }),
+    ]);
+
+    const applied = await store.applyEdits([
+      { kind: "setAssetOrigin", assetId: "kitebird", origin: kitebirdOrigin },
+    ]);
+
+    expect(applied.ok).toBe(true);
+    expect(store.read().assets[0]?.source).toMatchObject({
+      origin: kitebirdOrigin,
+    });
+    await store.undo();
+    expect(store.read().assets[0]?.source).not.toHaveProperty("origin");
+  });
 });

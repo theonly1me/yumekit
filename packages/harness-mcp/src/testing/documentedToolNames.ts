@@ -70,6 +70,7 @@ export const documentedToolNames = [
   "import_asset",
   "remove_asset",
   "mark_asset",
+  "set_asset_origin",
   "preview_assets",
   "review_clip",
   "review_sheet",

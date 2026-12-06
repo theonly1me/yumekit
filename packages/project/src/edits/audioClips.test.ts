@@ -141,4 +141,36 @@ describe("audio clip edits", () => {
     ]);
     expect(result.ok || result.failure.kind).toBe("invalid-value");
   });
+
+  it("splitClip keeps the fade in on the first part and the fade out on the second", async () => {
+    const store = await projectWithNarrationTrack();
+    await store.applyEdits([
+      { kind: "addClip", outputId: "wide", trackId: "narration", clip: line },
+      {
+        kind: "updateClip",
+        outputId: "wide",
+        clipId: "line",
+        changes: { fadeInFrames: 10, fadeOutFrames: 20 },
+      },
+      {
+        kind: "splitClip",
+        outputId: "wide",
+        clipId: "line",
+        atFrame: 30,
+        newClipId: "line-2",
+      },
+    ]);
+
+    expect(store.read().timelines[0]?.tracks[0]?.clips).toEqual([
+      { ...line, durationFrames: 30, fadeInFrames: 10 },
+      {
+        ...line,
+        id: "line-2",
+        startFrame: 30,
+        durationFrames: 30,
+        assetStartFrame: 30,
+        fadeOutFrames: 20,
+      },
+    ]);
+  });
 });

@@ -155,3 +155,11 @@ export const sceneEditCalls: ScriptedCall[] = [
     },
   },
 ];
+
+export const importedLogoCalls: ScriptedCall[] = [
+  { name: "mark_asset", input: { asset_id: "logo", name: "a", seconds: 0 } },
+  {
+    name: "set_asset_origin",
+    input: { asset_id: "logo", origin: { service: "a photo site" } },
+  },
+];

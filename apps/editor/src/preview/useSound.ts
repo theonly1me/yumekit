@@ -6,6 +6,7 @@ import {
   type PlaybackClock,
   type PlaybackRun,
 } from "./playbackClock.js";
+import { fadeEnvelopeOf } from "./fadeEnvelope.js";
 import { soundStartsOf } from "./soundStarts.js";
 import { useSoundBuffers } from "./useSoundBuffers.js";
 
@@ -63,9 +64,18 @@ export function useSound(options: {
       const buffer = buffers.get(start.clip.assetId);
       if (buffer === undefined) return [];
       const source = new AudioBufferSourceNode(context, { buffer });
-      const volume = new GainNode(context, {
-        gain: volumeOf(start.clip.gainDecibels),
+      const volume = new GainNode(context);
+      const [first, ...ramps] = fadeEnvelopeOf({
+        start,
+        framesPerSecond,
+        volume: volumeOf(start.clip.gainDecibels),
       });
+      if (first !== undefined) {
+        volume.gain.setValueAtTime(first.gain, first.atSeconds);
+      }
+      for (const point of ramps) {
+        volume.gain.linearRampToValueAtTime(point.gain, point.atSeconds);
+      }
       source.connect(volume).connect(context.destination);
       source.start(
         start.whenSeconds,

@@ -41,6 +41,8 @@ export const audioClipSchema = z.strictObject({
   durationFrames: durationFramesSchema,
   assetStartFrame: frameCountSchema,
   gainDecibels: z.number(),
+  fadeInFrames: frameCountSchema.exactOptional(),
+  fadeOutFrames: frameCountSchema.exactOptional(),
   madeBy: madeBySchema.exactOptional(),
 });
 

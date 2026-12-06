@@ -35,15 +35,31 @@ function lastJsonBlock(text: string): unknown {
   }
 }
 
-export async function measureMix(
-  mix: AudioMix,
+const measureFilter = `loudnorm=I=${String(loudnessTarget.integratedLufs)}:TP=${String(loudnessTarget.truePeakDecibels)}:print_format=json`;
+
+export function measureMix(mix: AudioMix): Promise<MixLoudness | undefined> {
+  return measureLoudness([
+    ...mix.inputFiles.flatMap((file) => ["-i", file]),
+    "-filter_complex",
+    `${mix.filterGraph};${mix.outputLabel}${measureFilter}[measured]`,
+    ...["-map", "[measured]"],
+  ]);
+}
+
+export function measureFileLoudness(
+  file: string,
 ): Promise<MixLoudness | undefined> {
-  const graph = `${mix.filterGraph};${mix.outputLabel}loudnorm=I=${String(loudnessTarget.integratedLufs)}:TP=${String(loudnessTarget.truePeakDecibels)}:print_format=json[measured]`;
+  return measureLoudness(["-i", file, "-map", "0:a:0", "-af", measureFilter]);
+}
+
+async function measureLoudness(
+  inputArguments: string[],
+): Promise<MixLoudness | undefined> {
   try {
     const { stderr } = await runFile("ffmpeg", [
       ...["-hide_banner", "-nostats"],
-      ...mix.inputFiles.flatMap((file) => ["-i", file]),
-      ...["-filter_complex", graph, "-map", "[measured]", "-f", "null", "-"],
+      ...inputArguments,
+      ...["-f", "null", "-"],
     ]);
     const parsed = loudnessSchema.safeParse(lastJsonBlock(stderr));
     if (!parsed.success) return undefined;

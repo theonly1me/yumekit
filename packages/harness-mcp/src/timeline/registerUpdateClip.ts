@@ -28,6 +28,12 @@ const updateClipInput = {
     .number()
     .optional()
     .describe("Audio clip only: the new volume change in decibels."),
+  fade_in_frames: frameInput(
+    "Audio clip only: the sound rises from silence over these first frames. 0 removes the fade in.",
+  ).optional(),
+  fade_out_frames: frameInput(
+    "Audio clip only: the sound falls to silence over these last frames. 0 removes the fade out.",
+  ).optional(),
   transition: wireTransition.optional(),
   crop: z
     .object({
@@ -67,6 +73,12 @@ function changesOf(options: {
     ...(input.gain_decibels === undefined
       ? {}
       : { gainDecibels: input.gain_decibels }),
+    ...(input.fade_in_frames === undefined
+      ? {}
+      : { fadeInFrames: input.fade_in_frames }),
+    ...(input.fade_out_frames === undefined
+      ? {}
+      : { fadeOutFrames: input.fade_out_frames }),
     ...(input.crop === undefined
       ? {}
       : {

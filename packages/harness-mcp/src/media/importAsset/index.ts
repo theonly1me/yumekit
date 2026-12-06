@@ -7,7 +7,11 @@ import { failureResult } from "../../results.js";
 import { assetFilesFolder, projectFileOf } from "../assetFiles.js";
 import { extensionsByKind, importedMediaOf } from "../importedMedia.js";
 import { assetMarkOf } from "../markInputs.js";
-import { importedSpeechOf, speechLineOf } from "./speechWords.js";
+import {
+  givenSpeechOf,
+  importedSpeechOf,
+  speechLineOf,
+} from "./speechWords.js";
 import {
   importAssetInput,
   importOriginOf,
@@ -16,6 +20,20 @@ import {
 
 function isMissingFile(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+async function speechOfRequest(options: {
+  speech: NonNullable<ImportAssetInput["speech"]>;
+  path: string;
+  durationFrames: number | undefined;
+  framesPerSecond: number;
+}) {
+  const given = await givenSpeechOf({
+    speech: options.speech,
+    durationSeconds: (options.durationFrames ?? 0) / options.framesPerSecond,
+  });
+  if (!given.ok) return given;
+  return importedSpeechOf({ ...options, speech: given.value });
 }
 
 async function importAsset(options: {
@@ -83,7 +101,7 @@ async function importAsset(options: {
   const speech =
     request.speech === undefined
       ? undefined
-      : await importedSpeechOf({
+      : await speechOfRequest({
           speech: request.speech,
           path: destination,
           durationFrames: imported.value.durationFrames,
@@ -115,7 +133,12 @@ async function importAsset(options: {
             originalName,
             ...(request.origin === undefined
               ? {}
-              : { origin: importOriginOf(request.origin) }),
+              : {
+                  origin: importOriginOf({
+                    origin: request.origin,
+                    fileName: originalName,
+                  }),
+                }),
             ...(speech === undefined
               ? {}
               : { spokenText: speech.value.spokenText }),
@@ -145,7 +168,7 @@ export function registerImportAsset(context: HarnessContext): void {
   context.tools.add({
     name: "import_asset",
     description:
-      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video. For a track or a sound effect that you downloaded from a service of the person, give origin with the service and its id. For a voice that a service made, also give speech with its words, so yumekit stores word timings for captions.",
+      "Copy an image, audio, video, or font file of the user into the project and add it as an asset. Use the asset id in scene props, for example assetId of image-pan. The result gives duration_frames for audio and video. For a file that the person did not make, such as a music track or a sound effect from a service, give origin, so credits.md lists it. For a voice, also give speech: its words, or words_file with timings that already exist, so yumekit stores word timings for captions and cues.",
     inputSchema: importAssetInput,
     run: ({ input: request }) => importAsset({ context, request }),
   });
