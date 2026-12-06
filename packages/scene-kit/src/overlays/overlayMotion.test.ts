@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { captionPagesOf } from "./captionPagesOf.js";
+import { flashOpacityOf } from "./flashOpacity.js";
 import { scrollTopOf } from "./scrollTop.js";
 
 const stops = [
@@ -44,6 +45,27 @@ describe("captionPagesOf", () => {
       ["One two three", 0, 3],
       ["four.", 3, 4],
       ["Five six", 4, 6.3],
+    ]);
+  });
+});
+
+describe("flashOpacityOf", () => {
+  const opacities = (options: { at: number; seconds: number }) =>
+    [29, 30, 31, 32, 33, 34].map((frame) =>
+      Number(
+        flashOpacityOf({ frame, framesPerSecond: 30, ...options }).toFixed(3),
+      ),
+    );
+
+  it("starts on full white at the first frame on or after its time, so no single gray frame shows", () => {
+    expect(opacities({ at: 1.01, seconds: 0.05 })).toEqual([
+      0, 0, 1, 0.667, 0.333, 0,
+    ]);
+  });
+
+  it("fades over the frames of its length when the time is on a frame", () => {
+    expect(opacities({ at: 1, seconds: 0.15 })).toEqual([
+      0, 1, 0.8, 0.6, 0.4, 0.2,
     ]);
   });
 });

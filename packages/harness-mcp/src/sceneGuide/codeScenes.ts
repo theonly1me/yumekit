@@ -47,7 +47,7 @@ From \`@yumekit/scene-kit\`. A position (\`x\`, \`y\`, \`width\`, \`height\`) is
 - \`<ChatScreen title? theme? size? messages />\`: a generic chat app. \`size\` scales the text and the bubbles (1 is the default). Each message is \`{ from: "person" | "assistant" | "other", text, at, name?, charactersPerSecond? }\`. An assistant reply types itself. It has no logo and no brand: name things in your own words.
 - \`<PageScroll assetId stops stickyTopPixels? easeSeconds? boxAspect? background?>children</PageScroll>\`: a tall screenshot from \`capture_page\` that fills the width and scrolls. Each stop is \`{ at, top }\`: from \`at\`, it eases to the pixel row \`top\` at the top of the picture. It never zooms and never scrolls past the end. \`stickyTopPixels\` keeps the header of the page fixed. Children sit on the page: \`boxShareOf({ box, widthPixels, heightPixels, paddingPixels? })\` turns a box from \`capture_page\` into the shares of a \`DrawnBox\`.
 - \`<Picture assetId x y width at? until? tilt? pop? shadow? />\`: one picture, such as a cut out from \`cut_out_subject\`.
-- \`<Flash at seconds? color? />\`: a white frame that fades, on a hard cut.
+- \`<Flash at seconds? color? />\`: a white frame that fades, on a hard cut. It starts on full white at the first frame on or after \`at\`, and fades over \`seconds\` (default 0.15), never fewer than 3 frames.
 - \`<Shake at seconds? strength?>children</Shake>\` and \`<SlowZoom from? to? startSeconds? endSeconds originX? originY?>children</SlowZoom>\`.
 
 Check each cue with \`contact_sheet\` and \`at_seconds\`: give the time of each cue plus 0.1 seconds, and the end of each scroll.
