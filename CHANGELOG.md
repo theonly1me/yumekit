@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.5](https://github.com/theonly1me/yumekit/compare/v0.4.4...v0.4.5) (2026-12-06)
+
+
+### Features
+
+* **harness-mcp:** edit parts of many scenes in one call and preview any time of a scene ([#209](https://github.com/theonly1me/yumekit/issues/209)) ([a9ba849](https://github.com/theonly1me/yumekit/commit/a9ba84929f069830d850be2b0a24480b1aa0ea50))
+* **media:** load word timings from a file, fade audio clips, and report loudness and missing credits ([#210](https://github.com/theonly1me/yumekit/issues/210)) ([23fd533](https://github.com/theonly1me/yumekit/commit/23fd533dc33046f638ffba6a4744f0c4aed943c8))
+* **release:** ship the agent skill and its guides in the npm package ([#211](https://github.com/theonly1me/yumekit/issues/211)) ([4fe11c2](https://github.com/theonly1me/yumekit/commit/4fe11c286dff2dc5f21633854926deaf0aa2f947))
+
+
+### Bug Fixes
+
+* **scene-kit:** start each flash on full white and pick word cues after a time ([#208](https://github.com/theonly1me/yumekit/issues/208)) ([d9b032b](https://github.com/theonly1me/yumekit/commit/d9b032b2b44adc1a035b2ef40a4fa3e2be332c4f))
+
 ## [0.4.4](https://github.com/theonly1me/yumekit/compare/v0.4.3...v0.4.4) (2026-12-05)
 
 
