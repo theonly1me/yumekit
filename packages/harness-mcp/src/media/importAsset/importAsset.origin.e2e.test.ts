@@ -58,10 +58,22 @@ describe("import_asset with the origin of a downloaded track", () => {
     );
   });
 
-  it("refuses an origin with no item id and adds no asset", async () => {
+  it("keeps the original name as the item id of an origin with none", async () => {
     const { harness, result } = await importedTrack({
       service: "Epidemic Sound",
     });
+    expect(result.isError).toBe(false);
+    const listed = await harness.call({ name: "list_assets", arguments: {} });
+    expect(JSON.stringify(listed.data)).toContain(
+      JSON.stringify({
+        service: "Epidemic Sound",
+        item_id: "Kitebird Morning",
+      }),
+    );
+  });
+
+  it("refuses an origin with no service and adds no asset", async () => {
+    const { harness, result } = await importedTrack({ title: "Kitebird" });
     expect(result.isError).toBe(true);
     expect(harness.store.read().assets).toEqual([]);
   });

@@ -155,6 +155,7 @@ describe("preview and render tools", () => {
         duration_seconds: 20 / 30,
         width_pixels: 160,
         height_pixels: 90,
+        assets_without_origin: [],
       });
       expect(progress.at(-1)).toBe(20);
       expect(await probeVideo(file)).toEqual([
