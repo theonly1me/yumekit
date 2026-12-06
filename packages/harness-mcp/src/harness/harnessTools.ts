@@ -5,6 +5,7 @@ import type { ConfirmGatewayRequest, MediaTools } from "@yumekit/tools";
 import { registerCastTools } from "../cast/registerCastTools.js";
 import { registerAlignWords } from "../media/registerAlignWords.js";
 import { registerImportAsset } from "../media/importAsset/index.js";
+import { registerSetCaptions } from "../captions/registerSetCaptions.js";
 import { registerSetDucking } from "../ducking/registerSetDucking.js";
 import { registerTightenVoice } from "../media/tightenVoice/index.js";
 import { registerCapturePage } from "../realMaterial/registerCapturePage.js";
@@ -142,6 +143,7 @@ export function harnessToolsOf(
   registerReplaceMusic(context);
   registerSetDucking(context);
   registerTightenVoice(context);
+  registerSetCaptions(context);
   registerSceneClipTools(context);
   registerSetTransitions(context);
   registerGenerateAsset(context);

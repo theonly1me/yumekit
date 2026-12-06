@@ -22,6 +22,7 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F14 | Any imported file can carry an origin. `set_asset_origin` adds it later, and `render_video` names each used imported file with no origin                                                                             | Music that the person gives is often the one item that needs a credit, and an agent forgets what nobody asks for                      |
 | F15 | The npm package ships `skills/yumekit` with its guides, and `yumekit skill` prints its path (document 14)                                                                                                            | An agent that installs from npm had no guide, and the links of `SKILL.md` pointed to files that the package did not have              |
 | F16 | `tighten_voice` cuts each pause of a voice that is longer than a limit to that limit, at the same speed, as a new asset. The word timings move with the cuts                                                         | A voice that reads slowly makes a long, slow video. A fix outside yumekit loses the word timings of the captions and the cues         |
+| F17 | `set_captions` shows the words of a placed voice as short captions with a style, a highlighted word, and a safe band. It needs no scene code                                                                         | A lead wrote word captions as scene code for each short. Captions are in almost every short, and a phone app covers the bottom        |
 
 ## The lead (F1, F2, F3)
 
@@ -244,6 +245,18 @@ The bundled server `elevenlabs` gets the capability `align` with the model `scri
 - The new asset keeps the source of the first asset, with no cost, so the script check reads the same words, a credit stays, and the spending counts the voice once. The first asset stays, and the timeline does not change. `replace_narration` with `asset_id` puts the new voice in place, with its captions.
 - With no pause longer than the limit, the tool adds no asset and says so.
 - The tool does not set the loudness of the voice. The render sets the loudness of the whole mix, and the ducking with a depth does not depend on the level of the voice.
+
+## Short captions (F17)
+
+`set_captions` takes `output_id`, `asset_id` (default: each speech asset with word timings that the output plays), and `style` (document 08, "Short captions with a style", with snake case names on the wire: `words_per_caption`, `font`, `weight`, `size_units`, `text_color`, `highlight_color`, `backing`, `uppercase`, `y`, `safe_top`, `safe_bottom`, `highlight`, `key_words`).
+
+1. It finds each audio clip of the output whose asset has word timings, on any audio track.
+2. For each voice, it writes one `caption-words` scene with `assetId` and `style`. It keeps the id of a caption scene of that voice that no other output shows, such as one from `place_narration`. Otherwise it writes a new scene `captions-<asset id>-<output id>`. So each output has its own style: a tall video can have larger captions than the wide video of the same voice.
+3. It removes the clips of those caption scenes from the output, and puts one caption clip on each voice clip, with the same `startFrame` and `durationFrames`, and `sceneStartFrame` equal to the `assetStartFrame` of the voice clip. So the captions follow a voice that the lead cut into parts. The clips go on the caption track of the output, or on a new top scene track `captions` with `role: "captions"`.
+4. A `font` that is not "display", "body", or a family of `set_fonts` fails with `font-not-found`. An output with no voice with word timings fails with `no-voice-with-words`. Nothing changes.
+5. It is one change and one undo. The editor shows the track as the captions row.
+
+`set_captions` works with the voice of the free test service too, because the lead asks for it by name. `place_narration` still gives that voice no captions by default (document 18, F4).
 
 ## The benchmark
 

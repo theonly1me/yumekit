@@ -55,6 +55,17 @@ The harness tool `place_narration` (document 05) makes both clips in one call, s
 
 With no word timings, the scene spreads `text` evenly over the clip.
 
+### Short captions with a style
+
+With the prop `style`, `caption-words` shows short captions in place of the panel. The tool `set_captions` (document 25, F17) writes it.
+
+- A caption holds up to `wordsPerCaption` words (default 3). It also ends at the end of a sentence or a clause, before a pause of 0.45 seconds or more, and before it grows past one line: 20 characters at 7 units in `tall` and `square`, and 36 in `wide`, scaled by the size.
+- A caption shows from the start of its first word to the end of its last word plus 0.35 seconds, and never after the start of the next caption. In a long pause, no caption shows.
+- A caption drops a comma, a period, a semicolon, or a colon at the end of a word. A question mark and an exclamation mark stay.
+- The whole caption shows at once, and does not move, so a viewer can read it. One word has the highlight color: with `highlight` "spoken" (the default) the word that the voice says now, with "key-words" each word of `keyWords` (the default when `keyWords` has words), or none.
+- `font` is "display" or "body" for a font of the look, or the family of a font of the project. The default weight is 800, the size 7 units, the words white, and the highlight `#ffd400`. With `backing`, a band of that color sits behind the words. Without it, the words get a dark outline, so they read on a light and on a dark picture.
+- The caption stays inside a safe band: `safeTop` and `safeBottom` are shares of the height that it keeps clear. The defaults are 0.08 and 0.15 in `tall`, for the buttons and the text that a phone app draws over a short, and 0.05 and 0.06 otherwise. `y` places the caption inside the band, from 0 at its top to 1 at its bottom (default 0.75). The caption moves its own anchor with `y`: at 0 its top is at the top of the band, and at 1 its bottom is at the bottom of the band. So no value of `y` and no size puts the caption into the safe area.
+
 ## The `paper` style pack
 
 A style pack is one module of tokens that each scene reads. `paper` is the first pack, and document 17 adds the other looks. A new pack needs no change to the scenes.

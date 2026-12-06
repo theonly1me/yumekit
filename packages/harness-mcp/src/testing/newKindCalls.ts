@@ -140,6 +140,10 @@ export const realMaterialCalls: ScriptedCall[] = [
     input: { track_id: "music", under_track_id: "narration" },
   },
   { name: "tighten_voice", input: { asset_id: "no-such-asset" } },
+  {
+    name: "set_captions",
+    input: { output_id: "wide", style: { key_words: ["lake"] } },
+  },
 ];
 
 export const closingCalls: ScriptedCall[] = [
