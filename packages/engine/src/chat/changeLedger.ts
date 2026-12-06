@@ -12,7 +12,7 @@ export const agentChangeSummary = "An agent changed the project.";
 
 export interface ChangeLedger {
   onCommit: (commit: StoreCommit) => void;
-  beginRequest: () => void;
+  beginRequest: (changingSummary?: string) => void;
   endRequest: (summary: string) => void;
   changeOf: (changeId: string) => ChangeEntry | undefined;
 }
@@ -25,7 +25,13 @@ function summaryOf(caller: ToolCaller | undefined): string {
 }
 
 export function createChangeLedger(log: ChatLog): ChangeLedger {
-  let request: { changeId: string | undefined; isQuiet: boolean } | undefined;
+  let request:
+    | {
+        changeId: string | undefined;
+        isQuiet: boolean;
+        changingSummary: string;
+      }
+    | undefined;
   const changeIdsByAct = new Map<string, string>();
   const toolsByAct = new Map<string, string[]>();
   const changeOf = (changeId: string) =>
@@ -66,7 +72,10 @@ export function createChangeLedger(log: ChatLog): ChangeLedger {
     log.clearRedo();
     if (caller?.by === "ai" && request !== undefined) {
       if (request.changeId === undefined) {
-        request.changeId = newChange({ by: "ai", summary: aiChangingSummary });
+        request.changeId = newChange({
+          by: "ai",
+          summary: request.changingSummary,
+        });
       } else addStep({ changeId: request.changeId });
       if (takeTools.has(caller.tool)) request.isQuiet = true;
       const change = changeOf(request.changeId);
@@ -138,8 +147,12 @@ export function createChangeLedger(log: ChatLog): ChangeLedger {
           return;
       }
     },
-    beginRequest: () => {
-      request = { changeId: undefined, isQuiet: false };
+    beginRequest: (changingSummary) => {
+      request = {
+        changeId: undefined,
+        isQuiet: false,
+        changingSummary: changingSummary ?? aiChangingSummary,
+      };
     },
     endRequest: (summary) => {
       const changeId = request?.changeId;

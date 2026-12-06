@@ -47,6 +47,10 @@ export {
   type PersonQuestion,
 } from "./questions/questionTypes.js";
 export {
+  tellPersonTool,
+  type TellPerson,
+} from "./questions/registerTellPerson.js";
+export {
   criticToolNames,
   isCriticTool,
   noCriticFailure,

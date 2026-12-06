@@ -41,10 +41,16 @@ export function AnswerView(props: { answer: AnswerEntry; text: string }) {
   const madeWith = isKnown(answer.madeWith) ? answer.madeWith : undefined;
   if (!isRunning && isEmpty && label === undefined) return undefined;
   return (
-    <li className="entry ai" data-state={answer.state}>
-      <span className="who">AI</span>
+    <li
+      className="entry ai"
+      data-state={answer.state}
+      data-outside={answer.outside === true ? "" : undefined}
+    >
+      <span className="who">
+        {answer.outside === true ? "Agent outside the editor" : "AI"}
+      </span>
       <div className="answer-body">
-        {isRunning && isEmpty ? (
+        {isRunning && isEmpty && answer.outside !== true ? (
           <p className="thinking">Working on it</p>
         ) : undefined}
         {text === "" ? undefined : (

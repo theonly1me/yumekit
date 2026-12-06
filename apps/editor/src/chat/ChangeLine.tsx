@@ -17,12 +17,21 @@ export function ChangeLine(props: {
   const [isAsking, setAsking] = useState(false);
   const [failure, setFailure] = useState<string>();
   const confirm = useRef<HTMLDivElement>(null);
+  const undoneMark = useRef<HTMLSpanElement>(null);
+  const isUndoPressed = useRef(false);
 
   useEffect(() => {
     if (isAsking) confirm.current?.scrollIntoView({ block: "nearest" });
   }, [isAsking]);
 
+  useEffect(() => {
+    if (!change.undone || !isUndoPressed.current) return;
+    isUndoPressed.current = false;
+    undoneMark.current?.focus();
+  }, [change.undone]);
+
   const undo = () => {
+    isUndoPressed.current = true;
     setAsking(false);
     props.onUndo().then(setFailure, (error: unknown) => {
       setFailure(String(error));
@@ -37,7 +46,9 @@ export function ChangeLine(props: {
           .replace(/^You sent take \d+ of the /, "You sent feedback on the ")}
       </p>
       {change.undone ? (
-        <span className="fact">Undone</span>
+        <span className="fact" tabIndex={-1} ref={undoneMark}>
+          Undone
+        </span>
       ) : canUndo ? (
         <button
           type="button"

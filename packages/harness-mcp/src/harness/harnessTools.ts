@@ -56,6 +56,10 @@ import type { AskHelper } from "../helpers/helperTypes.js";
 import { registerAskHelper } from "../helpers/registerAskHelper.js";
 import type { AskPerson } from "../questions/questionTypes.js";
 import { registerAskPerson } from "../questions/registerAskPerson.js";
+import {
+  registerTellPerson,
+  type TellPerson,
+} from "../questions/registerTellPerson.js";
 import { registerGetStoryGuide } from "../storyGuide/registerGetStoryGuide.js";
 import { registerRecordLesson } from "../storyPlan/registerRecordLesson.js";
 import { registerSetStoryPlan } from "../storyPlan/registerSetStoryPlan.js";
@@ -79,6 +83,7 @@ export interface HarnessOptions {
   askHelper?: AskHelper;
   askCritic?: AskCritic;
   askPerson?: AskPerson;
+  tellPerson?: TellPerson;
   confirmGatewayRequest?: ConfirmGatewayRequest;
 }
 
@@ -166,6 +171,7 @@ export function harnessToolsOf(
   registerSharperCopy(context);
   registerAskHelper({ ...context, askHelper: options.askHelper });
   registerAskPerson({ ...context, askPerson: options.askPerson });
+  registerTellPerson({ ...context, tellPerson: options.tellPerson });
   return context.tools.tools().map((tool) =>
     clockedTool({
       tool,

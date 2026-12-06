@@ -58,6 +58,7 @@ export const askPersonCalls: ScriptedCall[] = [
       questions: [{ id: "q1", text: "How long?", options: ["1 min", "3 min"] }],
     },
   },
+  { name: "tell_person", input: { text: "I am adding the lake." } },
 ];
 
 export const chapterCalls: ScriptedCall[] = [

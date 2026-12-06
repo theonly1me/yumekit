@@ -38,7 +38,7 @@ yumekit makes videos on the computer of the person. It has no server and no acco
 2. Connect your agent program to it: `yumekit agent connect --agent claude-code --project <folder>`. Use `codex` or `cursor` for those programs. For another MCP client, the server command is `npx -y yumekit mcp --project <folder>`.
 3. Start a new session of the agent program in that folder, so it loads the yumekit tools.
 4. Call `get_work` first. Then choose the approach (the next part). The server instructions give a usual order of the tools. Follow it where it serves the video.
-5. To let the person watch and change the video, run `yumekit open <folder>`.
+5. To let the person watch and change the video, run `yumekit open <folder>`. The chat of the editor then shows each of your tool calls with the first line of its result. Call `tell_person` with what you do and why before each step, so the person can follow.
 6. Export only on request: the person clicks "Export" in the editor, or you call `render_video`.
 
 ## Choose the approach

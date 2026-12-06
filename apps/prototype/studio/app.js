@@ -14,6 +14,7 @@ import { bindTimelinePointer } from "./cut/pointer.js";
 import { bindWheelZoom } from "./cut/zoom.js";
 import { bindEnterSends } from "./side/enterSends.js";
 import { bindMediaDrag } from "./media/media.js";
+import { outsideAgentProject } from "./seed/outsideAgent.js";
 import { progressProject } from "./seed/progress.js";
 import { firstStory } from "./seed/story.js";
 import { renderConfirm, renderSheet } from "./sheets/sheets.js";
@@ -87,6 +88,10 @@ onClick({
   },
   "jump-cut": () => {
     replaceProject(progressProject());
+    change({ view: "cut", sheet: undefined, story: firstStory() });
+  },
+  "jump-outside-agent": () => {
+    replaceProject(outsideAgentProject());
     change({ view: "cut", sheet: undefined, story: firstStory() });
   },
 });

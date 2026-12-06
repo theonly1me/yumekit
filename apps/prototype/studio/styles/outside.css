@@ -1,0 +1,51 @@
+.outside-steps {
+  color: var(--muted);
+}
+
+.outside-steps summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.outside-steps ol {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.outside-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.outside-steps .step-what {
+  color: var(--text);
+}
+
+.outside-steps code {
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.outside-steps .step-summary {
+  flex-basis: 100%;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.turn-status {
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.outside-steps .step-told p {
+  color: var(--text);
+}

@@ -27,7 +27,10 @@ export function withEntry(options: {
 
 export function hasRunningAnswer(entries: ChatEntry[]): boolean {
   return entries.some(
-    (entry) => entry.kind === "answer" && entry.state === "running",
+    (entry) =>
+      entry.kind === "answer" &&
+      entry.state === "running" &&
+      entry.outside !== true,
   );
 }
 

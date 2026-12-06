@@ -41,3 +41,39 @@
 .turn-status {
   margin: 0 0 5px;
 }
+
+.answer-activity .step-what {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text);
+}
+
+.answer-activity .step-what + span {
+  flex: none;
+}
+
+.entry[data-outside] .answer-activity > ol > li > p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.entry[data-outside] .answer-activity > ol > li.step-told > p {
+  display: block;
+}
+
+.answer-activity .step-what code {
+  color: var(--faint);
+}
+
+.answer-activity .step-summary {
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.answer-activity > ol > li.step-told p {
+  color: var(--text);
+  font-size: var(--step-0);
+}

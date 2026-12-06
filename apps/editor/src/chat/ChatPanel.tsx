@@ -8,6 +8,7 @@ import { openPermissionsOf } from "./permissions/openPermissions.js";
 import { QuestionCard } from "./questions/QuestionCard.js";
 import { RunningWork } from "./running/RunningWork.js";
 import type { WorkItem } from "./running/workSchema.js";
+import { turnStatusOf } from "./turnStatus.js";
 import { useAskSend } from "./useAskSend.js";
 import type { Chat } from "./useChat.js";
 import type { ChatBox } from "./useChatBox.js";
@@ -53,7 +54,7 @@ export function ChatPanel(props: {
         {!hasOpenDecision &&
         chat.entries.some((entry) => entry.kind === "answer") ? (
           <p className="turn-status" role="status">
-            {chat.isRunning ? "AI is working" : "AI is idle"}
+            {turnStatusOf({ entries: chat.entries, isRunning: chat.isRunning })}
           </p>
         ) : undefined}
         <RunningWork items={props.runningWork} />

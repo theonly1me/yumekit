@@ -25,7 +25,11 @@ export interface RunningEngine {
   token: string;
   projectFolder: string;
   environment: NodeJS.ProcessEnv;
-  callTool: (call: { name: string; input: object }) => Promise<unknown>;
+  callTool: (call: {
+    name: string;
+    input: object;
+    asAgent?: boolean;
+  }) => Promise<unknown>;
   stop: () => Promise<void>;
   remove: () => Promise<void>;
 }
@@ -164,6 +168,7 @@ export async function runEngine(
         headers: {
           authorization: `Bearer ${token}`,
           "content-type": "application/json",
+          ...(call.asAgent === true ? { "x-yumekit-client": "agent" } : {}),
         },
         body: JSON.stringify({ input: call.input }),
       });

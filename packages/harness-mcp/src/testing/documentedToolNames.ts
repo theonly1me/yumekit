@@ -101,4 +101,5 @@ export const documentedToolNames = [
   "give_plan_review",
   "give_start_review",
   "ask_person",
+  "tell_person",
 ] as const;

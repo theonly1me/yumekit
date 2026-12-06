@@ -188,12 +188,13 @@ A take is one round of the lead's work for one chapter and one step (document 21
 
 ### Helpers
 
-| Tool         | Input                               | Result                                                                                                             |
-| ------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `ask_helper` | `brief`, `scene_ids?`, `asset_ids?` | The text of a helper agent and the list of the scenes and assets that it changed (document 19, K10)                |
-| `ask_person` | `questions` (1 to 20)               | Questions with written answers or optional choices on a card in the chat. The lead ends its turn (document 21, T4) |
+| Tool          | Input                               | Result                                                                                                                                                                                                             |
+| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ask_helper`  | `brief`, `scene_ids?`, `asset_ids?` | The text of a helper agent and the list of the scenes and assets that it changed (document 19, K10)                                                                                                                |
+| `ask_person`  | `questions` (1 to 20)               | Questions with written answers or optional choices on a card in the chat. The lead ends its turn (document 21, T4)                                                                                                 |
+| `tell_person` | `text` (1 to 600 characters)        | What an agent outside the editor does now and why. The chat of the editor shows it between the tool calls of that agent, in order. Returns `shown` and `next` (document 12, "Work of an agent outside the editor") |
 
-`ask_helper` works only through the engine, inside a chat request of the person. In each other session it fails with `no-helper`. `ask_person` works the same way, and fails with `no-chat-request` (document 21, "Details of questions, files, and the chat").
+`ask_helper` works only through the engine, inside a chat request of the person. In each other session it fails with `no-helper`. `ask_person` works the same way, and fails with `no-chat-request` (document 21, "Details of questions, files, and the chat"). `tell_person` never fails: with no editor, or inside a chat request of the person, it returns `shown: false`, and `next` tells the agent to write in its answer text.
 
 ### Reviews by the critic
 

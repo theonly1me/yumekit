@@ -5,7 +5,20 @@ import { change, notify, studio } from "../store.js";
 import { escapeText } from "../text.js";
 import { addNote } from "./notes.js";
 
+function outsideMarkup(entry) {
+  const steps = entry.steps
+    .map((step) =>
+      step.told !== undefined
+        ? `<li class="step-told"><p>${escapeText(step.told)}</p></li>`
+        : `<li><span class="step-what">${escapeText(step.text)} <code>${escapeText(step.tool)}</code></span><span>${escapeText(step.state)}</span>${step.result === "" ? "" : `<p class="step-summary">${escapeText(step.result)}</p>`}</li>`,
+    )
+    .join("");
+  const running = entry.steps.findLast((step) => step.state === "Running");
+  return `<li class="entry outside"><span class="who">Agent outside the editor</span><details class="outside-steps" open><summary>${escapeText(running?.text ?? "What the agent did")}</summary><ol aria-label="Tool calls">${steps}</ol></details></li>`;
+}
+
 function entryMarkup(entry) {
+  if (entry.kind === "outside") return outsideMarkup(entry);
   if (entry.kind === "question") {
     const choices =
       entry.answered === undefined
@@ -16,9 +29,18 @@ function entryMarkup(entry) {
   return `<li class="entry" data-from="${entry.from}"><span class="who">${entry.from === "you" ? "You" : "Lead"}</span><p>${escapeText(entry.text)}</p></li>`;
 }
 
+function outsideStatusMarkup() {
+  const working = studio.chat.some(
+    (entry) => entry.kind === "outside" && entry.working,
+  );
+  return working
+    ? `<p class="turn-status" role="status">An agent outside the editor is working</p>`
+    : "";
+}
+
 function activityMarkup() {
   const activity = studio.activity;
-  if (activity === undefined) return "";
+  if (activity === undefined) return outsideStatusMarkup();
   const done = activity.steps.filter((step) => step.done).length;
   const steps = activity.open
     ? `<ol class="activity-steps">${activity.steps.map((step) => `<li data-done="${step.done}">${escapeText(step.text)}</li>`).join("")}</ol>`

@@ -18,6 +18,7 @@ export async function askLead(options: {
   let answerId: string | undefined;
   const stopListening = client.events.listen((event) => {
     if (event.type !== "chat-changed" || event.entry.kind !== "answer") return;
+    if (event.entry.outside === true) return;
     const { entry } = event;
     if (answerId === undefined && entry.state === "running")
       answerId = entry.id;
