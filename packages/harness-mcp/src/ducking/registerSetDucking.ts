@@ -5,6 +5,7 @@ import { applyEditsResult } from "../applyEditsResult.js";
 import type { HarnessContext } from "../context.js";
 import { idInput } from "../inputs.js";
 import { failureResult } from "../results.js";
+import { duckingOfWire, wireDuckingFields } from "../timeline/wireDucking.js";
 
 const setDuckingInput = {
   track_id: idInput(
@@ -13,6 +14,7 @@ const setDuckingInput = {
   under_track_id: idInput(
     "The id of the audio track that speaks, usually the voice. Leave it out to remove the ducking.",
   ).optional(),
+  ...wireDuckingFields,
   output_ids: z
     .array(z.string())
     .min(1)
@@ -33,11 +35,8 @@ function isAudioTrack(options: {
   );
 }
 
-function duckedTrack(options: {
-  track: Track;
-  underTrackId: string | undefined;
-}): Track {
-  const { track } = options;
+function duckedTrack(options: { track: Track; input: SetDuckingInput }): Track {
+  const { track, input } = options;
   if (track.kind !== "audio") return track;
   const plain: Track = {
     id: track.id,
@@ -46,9 +45,13 @@ function duckedTrack(options: {
     ...(track.off === undefined ? {} : { off: track.off }),
     ...(track.madeBy === undefined ? {} : { madeBy: track.madeBy }),
   };
-  return options.underTrackId === undefined
-    ? plain
-    : { ...plain, duckUnder: options.underTrackId };
+  if (input.under_track_id === undefined) return plain;
+  const ducking = duckingOfWire(input);
+  return {
+    ...plain,
+    duckUnder: input.under_track_id,
+    ...(Object.keys(ducking).length === 0 ? {} : { ducking }),
+  };
 }
 
 function setDucking(options: {
@@ -88,9 +91,7 @@ function setDucking(options: {
     timeline: {
       ...timeline,
       tracks: timeline.tracks.map((track) =>
-        track.id === input.track_id
-          ? duckedTrack({ track, underTrackId: input.under_track_id })
-          : track,
+        track.id === input.track_id ? duckedTrack({ track, input }) : track,
       ),
     },
   }));
@@ -110,7 +111,7 @@ export function registerSetDucking(context: HarnessContext): void {
   context.tools.add({
     name: "set_ducking",
     description:
-      "Make the music quieter while the voice speaks, and loud again between the lines (ducking). Give the audio track of the music as track_id and the audio track of the voice as under_track_id. The render then compresses the music with the voice as its key, before the loudness of the whole mix is set to -14 LUFS. Leave out under_track_id to remove it.",
+      "Make the music quieter while the voice speaks, and loud again between the lines (ducking). Give the audio track of the music as track_id and the audio track of the voice as under_track_id. While the voice is above threshold_db, the music goes down by up to depth_db, then comes back over release_ms. The default is a light duck. Each call sets every value: a value you leave out goes back to its default. The duck only shapes the music around the words: set the level of the music itself with the gain of its clips. render_video then reports the loudness of each track alone and how far the music dips under the voice, so you can check the mix. Leave out under_track_id to remove the ducking.",
     inputSchema: setDuckingInput,
     run: ({ input }) => setDucking({ context, input }),
   });

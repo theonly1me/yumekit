@@ -84,6 +84,7 @@ export const documentedToolNames = [
   "find_public_media",
   "import_public_media",
   "set_ducking",
+  "tighten_voice",
   "preview_frame",
   "preview_frames",
   "preview_scenes",

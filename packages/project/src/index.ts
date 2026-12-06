@@ -148,6 +148,7 @@ export {
 export type { Scene, SceneSource } from "./format/scene.js";
 export type {
   AudioClip,
+  Ducking,
   MadeBy,
   SceneClip,
   ClipCrop,
@@ -158,6 +159,7 @@ export type {
   TransitionKind,
 } from "./format/timeline.js";
 export { makers, trackRoles, transitionKinds } from "./format/timeline.js";
+export * from "./format/ducking.js";
 export type {
   Asset,
   AssetIndex,

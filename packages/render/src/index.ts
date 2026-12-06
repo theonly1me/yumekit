@@ -7,6 +7,12 @@ export { cutAudio, type AudioCut } from "./media/cutAudio.js";
 export { probeMedia, type ProbedMedia } from "./media/probeMedia.js";
 export { saveVideoFrame } from "./media/saveVideoFrame.js";
 export {
+  secondsAfterCuts,
+  tightenSpeech,
+  type TightenedSpeech,
+  type TimeSpan,
+} from "./media/tightenSpeech/index.js";
+export {
   measureClipMotion,
   type ClipMotion,
 } from "./motion/measureClipMotion.js";
@@ -40,6 +46,10 @@ export {
 export { checkSceneCode, checkSharedCode } from "./sceneCode/checkSceneCode.js";
 export { findFfmpeg } from "./video/findFfmpeg.js";
 export { measureFileLoudness, type MixLoudness } from "./video/loudness.js";
+export {
+  measureTrackSound,
+  type TrackSound,
+} from "./video/trackSound/index.js";
 export type { SmallerFileChoice } from "./video/smallerVideo.js";
 export {
   createPictureRenderer,

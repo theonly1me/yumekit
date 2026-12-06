@@ -2,12 +2,14 @@ import { join } from "node:path";
 import type { ProjectSnapshot } from "@yumekit/project";
 import {
   measureFileLoudness,
+  measureTrackSound,
   renderVideo,
   type MixLoudness,
   type Outcome,
   type RenderedVideo,
   type RenderFailure,
   type RenderVideoOptions,
+  type TrackSound,
 } from "@yumekit/render";
 import {
   linkOrCopy,
@@ -23,6 +25,7 @@ export interface RenderedOutputFiles {
   creditsFile: string | undefined;
   uncreditedAssetIds: string[];
   loudness: MixLoudness | undefined;
+  tracks: TrackSound[];
 }
 
 export type RenderOutputFilesOptions = Omit<
@@ -49,6 +52,10 @@ export async function renderOutputFiles(
     await linkOrCopy({ from: video.file, to: other.file });
   }
   const creditsFile = await writeCredits({ snapshot, videoFile: video.file });
+  const tracks = await measureTrackSound({
+    folder: request.folder,
+    outputId: request.outputId,
+  });
   return {
     ok: true,
     value: {
@@ -57,6 +64,7 @@ export async function renderOutputFiles(
       creditsFile,
       uncreditedAssetIds: uncreditedAssetIdsOf(snapshot),
       loudness: await measureFileLoudness(video.file),
+      tracks: tracks.ok ? tracks.value : [],
     },
   };
 }
