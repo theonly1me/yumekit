@@ -20,7 +20,7 @@ export type PictureRequest =
       outputId: string;
       sceneIds: string[];
       durationFrames: number;
-      frame: number;
+      frames: number[];
       scale?: RenderScale;
     };
 
@@ -55,7 +55,7 @@ function jobsOf(options: {
       durationFrames: request.durationFrames,
     });
     if (!alone.ok) return alone;
-    jobs.push({ loaded: alone.value, frames: [request.frame] });
+    jobs.push({ loaded: alone.value, frames: request.frames });
   }
   return succeed(jobs);
 }

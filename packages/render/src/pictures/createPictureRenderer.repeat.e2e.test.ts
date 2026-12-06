@@ -74,7 +74,7 @@ describe("the repeat check of a kept page", { timeout: 60_000 }, () => {
         outputId: "wide",
         sceneIds: ["square", "title"],
         durationFrames: 90,
-        frame: 68,
+        frames: [68],
       }),
     );
     const kept = valueOf(
@@ -85,7 +85,7 @@ describe("the repeat check of a kept page", { timeout: 60_000 }, () => {
         outputId: "wide",
         sceneIds: ["title", "square"],
         durationFrames: 90,
-        frame: 10,
+        frames: [10],
       }),
     );
     await pictures.close();
@@ -126,7 +126,7 @@ describe("the repeat check of a kept page", { timeout: 60_000 }, () => {
       outputId: "wide",
       sceneIds: ["title", "nowhere"],
       durationFrames: 90,
-      frame: 10,
+      frames: [10],
     });
     await pictures.close();
 
