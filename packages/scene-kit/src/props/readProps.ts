@@ -97,6 +97,11 @@ export function readCaptionWordsProps(props: JsonObject) {
       value: props["text"],
       fallback: undefined,
     }),
+    style: readField({
+      field: shape.style,
+      value: props["style"],
+      fallback: undefined,
+    }),
   };
 }
 

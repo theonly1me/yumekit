@@ -3,6 +3,7 @@ import type { SceneWord } from "@yumekit/scene";
 export interface TimedWord {
   text: string;
   startFrame: number;
+  endFrame?: number;
 }
 
 const sentenceEnd = /[.!?。！？]$/;
@@ -21,7 +22,11 @@ function sortedByStartFrame(words: readonly TimedWord[]): TimedWord[] {
 function spokenWords(words: readonly SceneWord[]): TimedWord[] {
   return sortedByStartFrame(
     words
-      .map((word) => ({ text: word.text.trim(), startFrame: word.startFrame }))
+      .map((word) => ({
+        text: word.text.trim(),
+        startFrame: word.startFrame,
+        endFrame: word.endFrame,
+      }))
       .filter((word) => word.text !== "" && Number.isFinite(word.startFrame)),
   );
 }
