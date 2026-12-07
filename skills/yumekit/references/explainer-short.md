@@ -31,6 +31,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
 
 ## Craft
 
+- When the person records the voice again over a take on camera, call `fit_clip_to_voice` so the mouth moves on the new words. Check the moments that it names with `preview_frames`.
 - Show the source. When the voice states a fact, show the page that states it, and mark the words with `DrawnBox` or `Highlight`.
 - Let the words on screen carry the key word of the sentence, not the whole sentence. The captions carry the rest.
 - Change the picture when the idea changes. A cut on a new idea reads as a new step. A cut inside one idea reads as noise.

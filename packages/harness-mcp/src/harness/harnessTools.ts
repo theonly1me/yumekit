@@ -8,6 +8,7 @@ import { registerImportAsset } from "../media/importAsset/index.js";
 import { registerSetCaptions } from "../captions/registerSetCaptions.js";
 import { registerSetDucking } from "../ducking/registerSetDucking.js";
 import { registerTightenVoice } from "../media/tightenVoice/index.js";
+import { registerFitClipToVoice } from "../media/fitClipToVoice/index.js";
 import { registerCapturePage } from "../realMaterial/registerCapturePage.js";
 import { registerCutOutSubject } from "../realMaterial/registerCutOutSubject.js";
 import { registerFindPublicMedia } from "../realMaterial/publicMedia/registerFindPublicMedia.js";
@@ -148,6 +149,7 @@ export function harnessToolsOf(
   registerReplaceMusic(context);
   registerSetDucking(context);
   registerTightenVoice(context);
+  registerFitClipToVoice(context);
   registerSetCaptions(context);
   registerSceneClipTools(context);
   registerSetTransitions(context);
