@@ -1,7 +1,7 @@
 import { differenceOf, type VoiceScriptDifference } from "./difference.js";
 import { spokenWordsOf } from "./spokenWords.js";
 
-export type { VoiceScriptDifference } from "./difference.js";
+export type { VoiceScriptDifference, WordChange } from "./difference.js";
 export { spokenTextOf } from "./spokenText.js";
 
 interface JoinedWords {

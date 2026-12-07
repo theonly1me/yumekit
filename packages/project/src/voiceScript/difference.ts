@@ -1,10 +1,65 @@
-export interface VoiceScriptDifference {
-  onlyInVoice: string[];
-  onlyInScript: string[];
-  scriptPart: string[];
+export interface WordChange {
+  voiceWords: string[];
+  scriptWords: string[];
+  after: string[];
 }
 
-const mostListedWords = 12;
+export interface VoiceScriptDifference {
+  changes: WordChange[];
+}
+
+const mostChanges = 5;
+const contextWords = 3;
+const longestJoin = 3;
+
+function joinedTo(options: {
+  words: string[];
+  vocabulary: Set<string>;
+}): string[] {
+  const { words, vocabulary } = options;
+  const joined: string[] = [];
+  let index = 0;
+  while (index < words.length) {
+    const size = [longestJoin, 2].find((length) =>
+      vocabulary.has(words.slice(index, index + length).join("")),
+    );
+    const step = size !== undefined && index + size <= words.length ? size : 1;
+    joined.push(words.slice(index, index + step).join(""));
+    index += step;
+  }
+  return joined;
+}
+
+interface AlignStep {
+  voiceWord?: string;
+  scriptWord?: string;
+  scriptIndex: number;
+}
+
+function changesOf(options: {
+  steps: AlignStep[];
+  script: string[];
+}): WordChange[] {
+  const changes: WordChange[] = [];
+  let open: WordChange | undefined;
+  for (const step of options.steps) {
+    if (step.voiceWord !== undefined && step.voiceWord === step.scriptWord) {
+      open = undefined;
+      continue;
+    }
+    if (open === undefined) {
+      const after = options.script.slice(
+        Math.max(0, step.scriptIndex - contextWords),
+        step.scriptIndex,
+      );
+      open = { voiceWords: [], scriptWords: [], after };
+      changes.push(open);
+    }
+    if (step.voiceWord !== undefined) open.voiceWords.push(step.voiceWord);
+    if (step.scriptWord !== undefined) open.scriptWords.push(step.scriptWord);
+  }
+  return changes.slice(0, mostChanges);
+}
 
 function scoresOf(options: {
   voice: string[];
@@ -42,13 +97,18 @@ export function differenceOf(options: {
   voice: string[];
   script: string[];
 }): VoiceScriptDifference {
-  const { voice, script } = options;
+  const voice = joinedTo({
+    words: options.voice,
+    vocabulary: new Set(options.script),
+  });
+  const script = joinedTo({
+    words: options.script,
+    vocabulary: new Set(voice),
+  });
   const rows = scoresOf({ voice, script });
-  const onlyInVoice: string[] = [];
-  const onlyInScript: string[] = [];
+  const steps: AlignStep[] = [];
   let voiceIndex = voice.length;
-  const end = bestEndOf(rows[voiceIndex] ?? new Int32Array());
-  let scriptIndex = end;
+  let scriptIndex = bestEndOf(rows[voiceIndex] ?? new Int32Array());
   while (voiceIndex > 0) {
     const score = rows[voiceIndex]?.[scriptIndex] ?? 0;
     const voiceWord = voice[voiceIndex - 1] ?? "";
@@ -56,27 +116,23 @@ export function differenceOf(options: {
     const diagonal = rows[voiceIndex - 1]?.[scriptIndex - 1];
     const isMatch = voiceWord === scriptWord;
     if (
-      scriptIndex > 0 &&
+      scriptWord !== undefined &&
       diagonal !== undefined &&
       score === diagonal + (isMatch ? 1 : -1)
     ) {
-      if (!isMatch) {
-        onlyInVoice.unshift(voiceWord);
-        onlyInScript.unshift(scriptWord ?? "");
-      }
+      steps.unshift({ voiceWord, scriptWord, scriptIndex: scriptIndex - 1 });
       voiceIndex -= 1;
       scriptIndex -= 1;
     } else if (score === (rows[voiceIndex - 1]?.[scriptIndex] ?? 0) - 1) {
-      onlyInVoice.unshift(voiceWord);
+      steps.unshift({ voiceWord, scriptIndex });
       voiceIndex -= 1;
     } else {
-      onlyInScript.unshift(scriptWord ?? "");
+      steps.unshift({
+        scriptWord: scriptWord ?? "",
+        scriptIndex: scriptIndex - 1,
+      });
       scriptIndex -= 1;
     }
   }
-  return {
-    onlyInVoice: onlyInVoice.slice(0, mostListedWords),
-    onlyInScript: onlyInScript.slice(0, mostListedWords),
-    scriptPart: script.slice(scriptIndex, end),
-  };
+  return { changes: changesOf({ steps, script }) };
 }

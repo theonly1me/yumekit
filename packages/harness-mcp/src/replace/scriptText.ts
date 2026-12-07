@@ -1,4 +1,4 @@
-import { voiceScriptDifferenceOf } from "@yumekit/project";
+import { voiceScriptDifferenceOf, type WordChange } from "@yumekit/project";
 import type { HarnessFailure } from "../results.js";
 
 export function scriptLinesOf(script: string): string[] {
@@ -9,9 +9,15 @@ export function scriptLinesOf(script: string): string[] {
 }
 
 function quotedOf(words: string[]): string {
-  return words.length === 0
-    ? "nothing"
-    : words.map((word) => `"${word}"`).join(", ");
+  return words.length === 0 ? "nothing" : `"${words.join(" ")}"`;
+}
+
+function changeTextOf(change: WordChange): string {
+  const place =
+    change.after.length === 0
+      ? "at the start"
+      : `after "${change.after.join(" ")}"`;
+  return `${place}, the voice says ${quotedOf(change.voiceWords)} and the script says ${quotedOf(change.scriptWords)}`;
 }
 
 export function notInScriptFailureOf(options: {
@@ -26,7 +32,7 @@ export function notInScriptFailureOf(options: {
   if (difference === undefined) return undefined;
   return {
     kind: "text-not-in-the-script",
-    message: `The voice text is not in the script. The voice says ${quotedOf(difference.onlyInVoice)} where the script says ${quotedOf(difference.onlyInScript)}, in the script words "${difference.scriptPart.join(" ")}". Numbers, symbols, and joined words may differ in form: "40" matches "forty", and "hillclimb" matches "hill climb".`,
+    message: `The voice text is not in the script: ${difference.changes.map(changeTextOf).join("; ")}. Numbers, symbols, and joined words may differ in form: "40" matches "forty", and "hillclimb" matches "hill climb".`,
     hint: "Use the words of the script. To say other words, change the script first with set_script.",
   };
 }

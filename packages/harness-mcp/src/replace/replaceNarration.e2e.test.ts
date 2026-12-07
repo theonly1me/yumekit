@@ -62,7 +62,7 @@ describe("replace_narration", () => {
 
     expect(result.data).toMatchObject({ kind: "text-not-in-the-script" });
     expect(result.text).toContain(
-      'The voice says "softly" where the script says "gently"',
+      'after "wakes you up", the voice says "softly" and the script says "gently"',
     );
     expect(JSON.stringify(harness.store.read().timelines)).toBe(before);
   });
