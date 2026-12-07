@@ -1,6 +1,6 @@
 import type { LookId, OwnLook } from "@yumekit/scene-kit";
 import type { StageProject } from "@yumekit/stage";
-import type { FrameFindings } from "./frameFindings.js";
+import type { FrameFindings } from "./frameFindings/index.js";
 
 export type PageSceneSource =
   { kind: "kit"; component: string } | { kind: "module"; file: string };

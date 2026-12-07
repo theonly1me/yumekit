@@ -9,6 +9,7 @@ import { renderFailureOf } from "../output/renderFailures.js";
 import { beatOf } from "../tempo/beatFacts.js";
 import { lengthFramesOf } from "../timeline/wireTimeline.js";
 import {
+  clipEdgeFramesOf,
   framesAtSeconds,
   mostSheetFrames,
   sheetFramesOf,
@@ -32,6 +33,19 @@ const contactSheetInput = {
     .optional()
     .describe(
       "Exact times of the output in seconds to show, in this order, in place of every_seconds. Use it to check a word cue, a flash, or the end of a move. A time past the end shows the last frame.",
+    ),
+  at_clip_edges: z
+    .boolean()
+    .optional()
+    .describe(
+      `Show two frames of each scene clip in place of every_seconds: one just after it enters and settles, and one just before it leaves. The end of a clip is where leftover marks, stacked stickers, and empty frames show. Caption tracks are left out. A long video shows the first ${String(mostSheetFrames)} edges, and the result gives the from_seconds for the next call.`,
+    ),
+  from_seconds: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "With at_clip_edges: start at this time of the output, in seconds.",
     ),
   columns: z
     .int()
@@ -72,21 +86,32 @@ async function contactSheet(options: {
   }
   const { framesPerSecond } = snapshot.project;
   const lengthFrames = lengthFramesOf(found.value.timeline);
-  const picked =
-    input.at_seconds === undefined
-      ? sheetFramesOf({
-          lengthFrames,
+  const edges =
+    input.at_clip_edges === true
+      ? clipEdgeFramesOf({
+          timeline: found.value.timeline,
           framesPerSecond,
-          everySeconds: input.every_seconds ?? 1,
+          lengthFrames,
+          fromFrame: Math.round((input.from_seconds ?? 0) * framesPerSecond),
         })
-      : {
-          frames: framesAtSeconds({
-            seconds: input.at_seconds,
+      : undefined;
+  const picked =
+    edges !== undefined
+      ? { frames: edges.frames, everySeconds: undefined }
+      : input.at_seconds === undefined
+        ? sheetFramesOf({
             lengthFrames,
             framesPerSecond,
-          }),
-          everySeconds: undefined,
-        };
+            everySeconds: input.every_seconds ?? 1,
+          })
+        : {
+            frames: framesAtSeconds({
+              seconds: input.at_seconds,
+              lengthFrames,
+              framesPerSecond,
+            }),
+            everySeconds: undefined,
+          };
   const sheet = await context.pictures.renderContactSheet({
     outputId: input.output_id,
     frames: picked.frames.length === 0 ? [0] : picked.frames,
@@ -111,11 +136,21 @@ async function contactSheet(options: {
     warnings.length === 0
       ? "No warnings."
       : `${String(warnings.length)} warnings: ${warnings.map((warning) => warning.message).join(" ")}`;
+  const pickedText =
+    edges !== undefined
+      ? "at the entrance and the exit of each scene clip"
+      : picked.everySeconds === undefined
+        ? "at the times you gave"
+        : `one every ${String(picked.everySeconds)} seconds`;
+  const nextText =
+    edges?.nextFromFrame === undefined
+      ? ""
+      : `More clip edges follow: call again with at_clip_edges and from_seconds ${String(Math.round((edges.nextFromFrame / framesPerSecond) * 100) / 100)}. `;
   return {
     content: [
       {
         type: "text",
-        text: `Contact sheet of "${input.output_id}": ${String(frames.length)} frames, ${picked.everySeconds === undefined ? "at the times you gave" : `one every ${String(picked.everySeconds)} seconds`}, left to right and top to bottom. Each frame shows its time, frame, and beat. ${summary}`,
+        text: `Contact sheet of "${input.output_id}": ${String(frames.length)} frames, ${pickedText}, left to right and top to bottom. Each frame shows its time, frame, and beat. ${nextText}${summary}`,
       },
       {
         type: "image",
@@ -140,7 +175,7 @@ export function registerContactSheet(context: HarnessContext): void {
   context.tools.add({
     name: "contact_sheet",
     description:
-      "Check the whole video in one picture: one frame every second (every_seconds), or the exact times of at_seconds, in rows, each with its time, frame, and beat. The result lists warnings: a frame that is one color, text that leaves the picture, a video that shows its first frame for a second or more, and a transition that still runs at a beat of beat_cuts. Frames with a warning have a red edge. Call it after each build of a timeline and before render_video, in place of many preview_frames calls. Then fix each warning and call it again.",
+      'Check the whole video in one picture: one frame every second (every_seconds), or the exact times of at_seconds, in rows, each with its time, frame, and beat. With at_clip_edges, it shows the entrance and the exit of each scene clip, where leftover marks and stacked stickers show. The result lists warnings: a frame that is one color, a frame with nothing but a caption, text that leaves the picture, text that another part covers, a part that is mostly outside the picture, a video that shows its first frame for a second or more, and a transition that still runs at a beat of beat_cuts. Warnings never stop a render: an overlap on purpose stays when its element or a parent has data-overlap="intended". Frames with a warning have a red edge. Call it after each build of a timeline and before render_video, in place of many preview_frames calls. Then fix each warning and call it again.',
     inputSchema: contactSheetInput,
     annotations: { readOnlyHint: true },
     run: ({ input }) => contactSheet({ context, input }),

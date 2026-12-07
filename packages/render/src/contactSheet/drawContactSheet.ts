@@ -1,5 +1,5 @@
 import { fail, succeed, type Outcome } from "../outcome.js";
-import type { FrameFindings } from "../page/frameFindings.js";
+import type { FrameFindings } from "../page/frameFindings/index.js";
 import type { OnStage } from "../pictures/drawPictures.js";
 import { checkModuleScenes } from "../project/checkModuleScenes.js";
 import { loadOutput } from "../project/loadOutput.js";
@@ -46,6 +46,9 @@ function isFlagged(options: {
   return (
     options.oneColor !== undefined ||
     findings.textOutside.length > 0 ||
+    findings.textCovered.length > 0 ||
+    findings.partsCutOff.length > 0 ||
+    findings.captionOnly ||
     findings.firstFrameVideos.length > 0
   );
 }

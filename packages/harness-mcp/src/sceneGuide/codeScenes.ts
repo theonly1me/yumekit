@@ -52,6 +52,8 @@ From \`@yumekit/scene-kit\`. A position (\`x\`, \`y\`, \`width\`, \`height\`) is
 
 Check each cue with \`contact_sheet\` and \`at_seconds\`: give the time of each cue plus 0.1 seconds, and the end of each scroll.
 
+Before a render, call \`contact_sheet\` with \`at_clip_edges\`. It warns about text that another part covers, a part that is mostly outside the picture, and a frame with nothing but a caption. An overlap on purpose, such as a title on a picture, gives no warning when its element has \`data-overlap="intended"\`. Captions in your own code need \`data-caption\` on their element, so the check can tell them from the picture.
+
 ### Example: a short with cues and overlays
 
 Props for put_scene: \`{"voice": "voice"}\`. The assets "voice" and "page" must exist.

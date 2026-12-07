@@ -26,7 +26,7 @@ describe("the server instructions", () => {
 
   it("check the whole video with one contact sheet, and give times in beats with music", () => {
     expect(serverInstructions).toContain(
-      "8. Check the whole video with one call of contact_sheet after each build of a timeline.",
+      "8. Check the whole video with one call of contact_sheet after each build of a timeline, and once with at_clip_edges before each render.",
     );
     expect(serverInstructions).toContain(
       "With music, call set_tempo with its tempo first, and give each time in beats (start_beat, duration_beats), so each cut lands on a beat.",
