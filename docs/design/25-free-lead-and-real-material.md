@@ -25,6 +25,7 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F17 | `set_captions` shows the words of a placed voice as short captions with a style, a highlighted word, and a safe band. It needs no scene code                                                                                                  | A lead wrote word captions as scene code for each short. Captions are in almost every short, and a phone app covers the bottom                                         |
 | F18 | `contact_sheet` warns about text that another part covers, a part that is mostly outside the picture, and a frame with nothing but a caption. `at_clip_edges` shows each clip after it settles and before it leaves. The warnings never block | A short shipped with an X that hid a card, stacked stickers, and empty frames. Stills at a fixed step missed them, and an agent misses what it is not told to look for |
 | F19 | `Mark` draws a strike, an underline, an X, or a circle around its target. `contact_sheet` warns when a mark shows and its target does not                                                                                                     | A free line or X stayed on screen after the part that it marked had left. A mark inside its target cannot stay behind                                                  |
+| F20 | `fit_clip_to_voice` changes the timing of a clip of a person who speaks so that the words land on another recording of the same words, from shared words or from anchors                                                                      | A person records the voice again for a cleaner sound. The old take on camera then moves its mouth out of time, and a fix by hand needs many cuts                       |
 
 ## The lead (F1, F2, F3)
 
@@ -276,6 +277,10 @@ Parts that cover the whole picture, such as a vignette or a film grain, never co
 A mark of the kit (F19) wraps its target, so it moves, scales, and leaves with it. A strike or an underline is a text decoration of the target, so it goes through or under each line of the text. An X or a circle is a drawing that fits the box of the target, with `data-overlap="intended"`. The warning `mark-off-target` names a mark that shows while nothing of its target shows. Scene code that draws its own mark can take part with `data-mark` on the mark and `data-mark-target` on its target.
 
 The warnings never stop a render. A travel film with a title on a photo, or a deliberate collage, stays possible. The lead reads each warning and decides.
+
+## A clip on a new voice (F20)
+
+`fit_clip_to_voice` pairs the words that a clip and a voice share, in order, from a words file of the clip and the word timings of the voice. The lead can give the pairs instead. Anchors closer than 0.6 seconds, or out of order, are left out. Before the first anchor and after the last, the clip plays at its own speed. Between two anchors, it plays at the speed that brings the next anchor word to its time in the voice. The result is a new silent video asset and the time after the start of the voice where its clip starts. A pause of the clip that would play faster than 1.4x gets a jump cut at its start, as an editor cuts a pause of a person on camera. A part that plays slower than 0.6x gives a warning with its time in the voice, because slow motion of a face looks wrong.
 
 ## The benchmark
 

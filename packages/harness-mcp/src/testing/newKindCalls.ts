@@ -142,6 +142,10 @@ export const realMaterialCalls: ScriptedCall[] = [
   },
   { name: "tighten_voice", input: { asset_id: "no-such-asset" } },
   {
+    name: "fit_clip_to_voice",
+    input: { clip_asset_id: "no-such-clip", voice_asset_id: "no-such-voice" },
+  },
+  {
     name: "set_captions",
     input: { output_id: "wide", style: { key_words: ["lake"] } },
   },
