@@ -51,18 +51,34 @@ describe("replace_narration", () => {
     });
   });
 
-  it("refuses a text that is not in the script, with the lines of the script", async () => {
+  it("refuses a text that differs from the script, and names the words that differ", async () => {
     const harness = await videoWithVoiceAndSlides();
     const before = JSON.stringify(harness.store.read().timelines);
 
     const result = await harness.call({
       name: "replace_narration",
-      arguments: { text: "A line that the person never wrote." },
+      arguments: { text: "Meet the tea that wakes you up softly." },
     });
 
     expect(result.data).toMatchObject({ kind: "text-not-in-the-script" });
-    expect(result.text).toContain(`- ${newScript}`);
+    expect(result.text).toContain(
+      'after "wakes you up", the voice says "softly" and the script says "gently"',
+    );
     expect(JSON.stringify(harness.store.read().timelines)).toBe(before);
+  });
+
+  it("takes a text that says a number of the script in words", async () => {
+    const harness = await videoWithVoiceAndSlides();
+    await harness.store.applyEdits([
+      { kind: "setScript", script: "Brew it 3 minutes, at 80 degrees." },
+    ]);
+
+    const result = await harness.call({
+      name: "replace_narration",
+      arguments: { text: "Brew it three minutes, at eighty degrees." },
+    });
+
+    expect(result.data).toHaveProperty("asset_ids");
   });
 
   it("refuses a placed voice whose words are not in the script", async () => {

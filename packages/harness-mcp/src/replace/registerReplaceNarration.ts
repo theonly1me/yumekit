@@ -17,7 +17,7 @@ const replaceNarrationInput = {
     .min(1)
     .optional()
     .describe(
-      "The words to say. Default: the whole script of now. It must be lines of the script, word for word.",
+      "The words to say. Default: the whole script of now. It must be words of the script in order. A number, a symbol, or a joined word may have another form, such as forty for 40.",
     ),
   voice: z
     .string()
