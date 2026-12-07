@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.7](https://github.com/theonly1me/yumekit/compare/v0.4.6...v0.4.7) (2026-12-07)
+
+
+### Features
+
+* **media:** fit a clip to the words of a voice ([#223](https://github.com/theonly1me/yumekit/issues/223)) ([25ea721](https://github.com/theonly1me/yumekit/commit/25ea721cb253680100008e12e2e60c56724b8fc4))
+* **render:** warn about covered text, cut-off parts, and caption-only frames at clip edges ([#219](https://github.com/theonly1me/yumekit/issues/219)) ([2024fbe](https://github.com/theonly1me/yumekit/commit/2024fbe27806a4b98317208fa8bdb6567ec733ab))
+* **scene-kit:** add marks that belong to their target ([#221](https://github.com/theonly1me/yumekit/issues/221)) ([cb065df](https://github.com/theonly1me/yumekit/commit/cb065dfc8269dcd0d8b6cb0f8fee9b765849721e))
+
+
+### Bug Fixes
+
+* **harness-mcp:** match narration to the script across number, symbol, and joined-word forms, and name the words that differ ([#222](https://github.com/theonly1me/yumekit/issues/222)) ([e8ddfb5](https://github.com/theonly1me/yumekit/commit/e8ddfb5cd86bd331ec828c17fbc638b75fb008a3))
+
 ## [0.4.6](https://github.com/theonly1me/yumekit/compare/v0.4.5...v0.4.6) (2026-12-06)
 
 
