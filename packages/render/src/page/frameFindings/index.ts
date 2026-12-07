@@ -1,6 +1,7 @@
 import type { StageProject } from "@yumekit/stage";
 import { isShown } from "./box.js";
 import { isCaptionOnly } from "./captionOnly.js";
+import { marksOffTargetOf } from "./marksOffTarget.js";
 import { partsCutOffOf } from "./partsCutOff.js";
 import { textCoveredOf, type CoveredText } from "./textCovered.js";
 import { textOutsideOf } from "./textOutside.js";
@@ -11,6 +12,7 @@ export interface FrameFindings {
   textOutside: string[];
   textCovered: CoveredText[];
   partsCutOff: string[];
+  marksOffTarget: string[];
   captionOnly: boolean;
   firstFrameVideos: string[];
 }
@@ -91,6 +93,7 @@ export function frameFindingsOf(options: {
         sceneBoxes.flatMap((sceneBox) => partsCutOffOf({ sceneBox, stage })),
       ),
     ],
+    marksOffTarget: [...new Set(sceneBoxes.flatMap(marksOffTargetOf))],
     captionOnly: !isMoving && isCaptionOnly({ sceneBoxes, stage }),
     firstFrameVideos:
       project === undefined

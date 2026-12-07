@@ -14,6 +14,7 @@ export type SheetWarningKind =
   | "text-outside"
   | "text-covered"
   | "part-cut-off"
+  | "mark-off-target"
   | "first-frame-video"
   | "transition-at-beat-cut";
 
@@ -80,6 +81,14 @@ function frameWarnings(options: {
         kind: "part-cut-off",
         frame: frame.frame,
         message: `At frame ${String(frame.frame)}, only a small piece of "${part}" is inside the picture. If it does not move in or out here, move it inside or remove it.`,
+      }),
+    ),
+    ...frame.marksOffTarget.map((mark) =>
+      warningAt({
+        project,
+        kind: "mark-off-target",
+        frame: frame.frame,
+        message: `At frame ${String(frame.frame)}, a ${mark} shows, but the part that it marks does not. Give the mark the same until as its target.`,
       }),
     ),
     ...(frame.captionOnly

@@ -48,6 +48,7 @@ function isFlagged(options: {
     findings.textOutside.length > 0 ||
     findings.textCovered.length > 0 ||
     findings.partsCutOff.length > 0 ||
+    findings.marksOffTarget.length > 0 ||
     findings.captionOnly ||
     findings.firstFrameVideos.length > 0
   );
