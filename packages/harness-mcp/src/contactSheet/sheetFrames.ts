@@ -1,3 +1,5 @@
+import type { Timeline } from "@yumekit/project";
+
 export const mostSheetFrames = 60;
 
 export function sheetFramesOf(options: {
@@ -29,4 +31,41 @@ export function framesAtSeconds(options: {
   return options.seconds.map((time) =>
     Math.min(lastFrame, Math.round(time * options.framesPerSecond)),
   );
+}
+
+const settleSeconds = 0.25;
+const framesBeforeExit = 2;
+
+export function clipEdgeFramesOf(options: {
+  timeline: Timeline;
+  framesPerSecond: number;
+  lengthFrames: number;
+  fromFrame: number;
+}): { frames: number[]; nextFromFrame: number | undefined } {
+  const { framesPerSecond, lengthFrames, fromFrame } = options;
+  const lastFrame = Math.max(0, lengthFrames - 1);
+  const edges = options.timeline.tracks.flatMap((track) =>
+    track.kind !== "scene" || track.off === true || track.role === "captions"
+      ? []
+      : track.clips.flatMap((clip) => {
+          const exit = clip.startFrame + clip.durationFrames - framesBeforeExit;
+          const entrance = Math.min(
+            exit,
+            clip.startFrame +
+              (clip.transition?.durationFrames ?? 0) +
+              Math.round(settleSeconds * framesPerSecond),
+          );
+          return [entrance, exit];
+        }),
+  );
+  const frames = [...new Set(edges)]
+    .map((frame) => Math.min(lastFrame, Math.max(0, frame)))
+    .filter((frame) => frame >= fromFrame)
+    .toSorted((...[first, second]) => first - second);
+  const unique = [...new Set(frames)];
+  const kept = unique.slice(0, mostSheetFrames);
+  return {
+    frames: kept,
+    nextFromFrame: unique[mostSheetFrames],
+  };
 }

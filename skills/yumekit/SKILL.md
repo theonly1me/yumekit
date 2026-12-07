@@ -63,7 +63,7 @@ This is the shortest path to a finished short. [explainer-short.md](references/e
 3. Collect the material: `capture_page` for a page, `find_public_media` and `import_public_media` for a public domain picture, and `cut_out_subject` to free a person or a thing from its background.
 4. Write one scene with `put_scene` and `code`. Read `get_scene_guide`, part Code scenes, first. Time each change to a word with `useWordCues`, and use the overlay parts of `@yumekit/scene-kit`.
 5. Make or import music. Place the scene, the voice, and the music with `set_timeline`, then call `set_ducking` for the music under the voice, and `set_captions` for captions on the words.
-6. Call `contact_sheet` with `at_seconds` at the words that matter. Read every still, and correct each fault.
+6. Call `contact_sheet` with `at_seconds` at the words that matter, and with `at_clip_edges` before each render. Read every still, and correct each fault and each warning.
 7. When the person asks, call `render_video`. It writes the video at the size of the output, at -14 LUFS, and `credits.md` next to it. Check the loudness of the music alone and its dip in `tracks` (audio-mix.md).
 
 ## Keys

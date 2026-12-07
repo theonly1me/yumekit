@@ -1,7 +1,7 @@
 import type { Browser, Page } from "playwright-core";
 import type { RenderFailure, RenderScale } from "../renderFailure.js";
 import { settledPicture } from "./settledPicture.js";
-import type { FrameFindings } from "../page/frameFindings.js";
+import type { FrameFindings } from "../page/frameFindings/index.js";
 import type { SeekResult, StagePageLoad } from "../page/stagePageData.js";
 
 export type PictureUse = "still" | "video";

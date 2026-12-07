@@ -1,7 +1,7 @@
 import { loadPageFonts } from "./loadPageFonts.js";
 import { createPageStage, type PageStage } from "./pageStage.js";
 import { createSceneErrorLog } from "./sceneErrorLog.js";
-import { frameFindingsOf } from "./frameFindings.js";
+import { frameFindingsOf } from "./frameFindings/index.js";
 import {
   isStagePageLoad,
   type SeekResult,

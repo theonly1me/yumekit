@@ -9,7 +9,13 @@ import type { SheetFrame } from "@yumekit/render";
 import { beatOf } from "../tempo/beatFacts.js";
 
 export type SheetWarningKind =
-  "one-color" | "text-outside" | "first-frame-video" | "transition-at-beat-cut";
+  | "one-color"
+  | "caption-only"
+  | "text-outside"
+  | "text-covered"
+  | "part-cut-off"
+  | "first-frame-video"
+  | "transition-at-beat-cut";
 
 export interface SheetWarning {
   kind: SheetWarningKind;
@@ -60,6 +66,32 @@ function frameWarnings(options: {
         message: `The text "${text}" leaves the picture at frame ${String(frame.frame)}.`,
       }),
     ),
+    ...frame.textCovered.map((covered) =>
+      warningAt({
+        project,
+        kind: "text-covered",
+        frame: frame.frame,
+        message: `At frame ${String(frame.frame)}, "${covered.by}" covers the text "${covered.text}". Move one of them, or remove a mark that its target no longer needs.`,
+      }),
+    ),
+    ...frame.partsCutOff.map((part) =>
+      warningAt({
+        project,
+        kind: "part-cut-off",
+        frame: frame.frame,
+        message: `At frame ${String(frame.frame)}, only a small piece of "${part}" is inside the picture. If it does not move in or out here, move it inside or remove it.`,
+      }),
+    ),
+    ...(frame.captionOnly
+      ? [
+          warningAt({
+            project,
+            kind: "caption-only",
+            frame: frame.frame,
+            message: `Frame ${String(frame.frame)} shows only a caption: the picture is empty. Keep the last picture on screen, or bring the next one in earlier.`,
+          }),
+        ]
+      : []),
   ]);
 }
 
