@@ -3,6 +3,7 @@ export { ChatScreen, type ChatMessage, type ChatTheme } from "./ChatScreen.js";
 export { DrawnBox } from "./DrawnBox.js";
 export { Flash } from "./Flash.js";
 export { Highlight } from "./Highlight.js";
+export { Mark, markKinds, type MarkKind } from "./Mark.js";
 export { PageScroll } from "./PageScroll.js";
 export { Picture } from "./Picture.js";
 export { Pointer, type PointerFrom } from "./Pointer.js";

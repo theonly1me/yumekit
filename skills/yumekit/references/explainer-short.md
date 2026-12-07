@@ -15,7 +15,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
 5. Write the scene with `put_scene` and `code`. One scene can carry the whole short. Read `get_scene_guide`, part Code scenes:
    - `useWordCues` gives the time of each phrase of the voice: `at("twenty miles")`. Time each change to a word, never to a guessed second.
    - A word that the voice says twice matches its first place, which can be in another scene. Pick the place with `at({ phrase: "card", after: 0 })` (the first place in this scene), `occurrence`, or a longer phrase.
-   - The overlay parts of `@yumekit/scene-kit` give the usual moves: `Sticker`, `DrawnBox`, `Pointer`, `Highlight`, `Flash`, `Shake`, `SlowZoom`, `Picture`, `PageScroll`, `WordCaptions`, and `ChatScreen`.
+   - The overlay parts of `@yumekit/scene-kit` give the usual moves: `Sticker`, `DrawnBox`, `Pointer`, `Highlight`, `Mark`, `Flash`, `Shake`, `SlowZoom`, `Picture`, `PageScroll`, `WordCaptions`, and `ChatScreen`.
 6. Make or import the music, with its `origin` when the person did not make it. Place the scene, the voice, and the music with `set_timeline`, with `fade_out_frames` on the last music clip. Call `set_ducking` so the music gets quieter while the voice speaks. Call `set_captions` for captions on the words of the voice: a few words at a time, one highlighted word (the spoken word, or your `key_words`), and a style of your own. It keeps the bottom 15% of a tall video clear for the buttons of a phone app. Do not write captions as scene code.
 7. Call `contact_sheet` with `at_seconds` at the words that matter, and read every still. Before each full render, also call it with `at_clip_edges`: it shows each clip after it settles and before it leaves, where leftover marks, stacked stickers, and empty frames show. For a close look at any part of a scene, call `preview_scenes` with `at_seconds` or `range`. Read the code of the scenes that you change with `get_work`, part `"code"`, and `scene_ids`. Correct each fault with `edit_scenes`, which changes only the lines that you name, also in many scenes at once. Then look again.
 8. When the person asks, call `render_video`. It writes the video at the exact size of the output, at -14 LUFS, and `credits.md` next to it. Check the sound in its `tracks`: the music alone about -29 LUFS, and a dip of 6 to 10 dB under the voice (audio-mix.md).
@@ -31,7 +31,7 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
 
 ## Craft
 
-- Show the source. When the voice states a fact, show the page that states it, and mark the words with `DrawnBox` or `Highlight`.
+- Show the source. When the voice states a fact, show the page that states it, and mark the words with `DrawnBox`, `Highlight`, or `Mark`. Draw each strike, X, circle, or underline with `Mark` around its target, so it leaves with the target.
 - Let the words on screen carry the key word of the sentence, not the whole sentence. The captions carry the rest.
 - Change the picture when the idea changes. A cut on a new idea reads as a new step. A cut inside one idea reads as noise.
 - Give the end a beat of its own: a short pause, one word on screen, and a sound or a flash on the last word.

@@ -8,6 +8,7 @@ const overlayNames = [
   "DrawnBox",
   "Pointer",
   "Highlight",
+  "Mark",
   "WordCaptions",
   "ChatScreen",
   "PageScroll",
@@ -36,6 +37,7 @@ export default defineReactScene(() => (
     <DrawnBox x={0} y={0} width={1} height={1} at={0} until={1} drawSeconds={1} color="red" thickness={1} />
     <Pointer x={0} y={0} at={0} until={1} from="above" symbol="hand" size={5} />
     <Highlight at={0} sweepSeconds={1} color="red" ink="black">a</Highlight>
+    <Mark kind="x" at={0} until={1} drawSeconds={1} color="red" thickness={1}>a</Mark>
     <WordCaptions assetId="v" offsetSeconds={0} wordsPerPage={2} y={1} size={5} color="red" accent="blue" uppercase={false} />
     <ChatScreen title="a" theme="dark" messages={[{ from: "other", text: "a", at: 0, name: "b", charactersPerSecond: 9 }]} />
     <PageScroll assetId="p" stops={[{ at: 0, top: 0 }]} stickyTopPixels={1} easeSeconds={1} boxAspect={1} background="red" />
