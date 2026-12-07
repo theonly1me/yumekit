@@ -24,6 +24,7 @@ yumekit is a video harness that can make any kind of video. The lead agent gets 
 | F16 | `tighten_voice` cuts each pause of a voice that is longer than a limit to that limit, at the same speed, as a new asset. The word timings move with the cuts                                                                                  | A voice that reads slowly makes a long, slow video. A fix outside yumekit loses the word timings of the captions and the cues                                          |
 | F17 | `set_captions` shows the words of a placed voice as short captions with a style, a highlighted word, and a safe band. It needs no scene code                                                                                                  | A lead wrote word captions as scene code for each short. Captions are in almost every short, and a phone app covers the bottom                                         |
 | F18 | `contact_sheet` warns about text that another part covers, a part that is mostly outside the picture, and a frame with nothing but a caption. `at_clip_edges` shows each clip after it settles and before it leaves. The warnings never block | A short shipped with an X that hid a card, stacked stickers, and empty frames. Stills at a fixed step missed them, and an agent misses what it is not told to look for |
+| F19 | `Mark` draws a strike, an underline, an X, or a circle around its target. `contact_sheet` warns when a mark shows and its target does not                                                                                                     | A free line or X stayed on screen after the part that it marked had left. A mark inside its target cannot stay behind                                                  |
 
 ## The lead (F1, F2, F3)
 
@@ -124,19 +125,20 @@ The overlay parts are React components and functions in `@yumekit/scene-kit`. A 
 - A time is in seconds of the scene: `at` is the start, and `until` is the optional end.
 - A part that shows an asset draws nothing when `findAsset` returns nothing. A missing asset is visible in a still.
 
-| Part           | What it draws                                                                                                            | Main props                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `Sticker`      | Block letters on a color plate with a border and a hard shadow, tilted, that pops in                                     | `text`, `x`, `y`, `at`, `until`, `tilt`, `tone`, `size`              |
-| `DrawnBox`     | A rectangle with round corners that draws itself, as with a pen                                                          | `x`, `y`, `width`, `height`, `at`, `drawSeconds`, `color`            |
-| `Pointer`      | A pointing hand or an arrow that slides in and taps a point                                                              | `x`, `y`, `at`, `until`, `from`, `symbol`, `color`                   |
-| `Highlight`    | A marker stroke that sweeps behind a run of text                                                                         | `at`, `sweepSeconds`, `color`, `children`                            |
-| `WordCaptions` | Large captions from the word timings, a few words at a time, with the spoken word in the accent color                    | `assetId`, `offsetSeconds`, `wordsPerPage`, `y`, `accent`, `backing` |
-| `ChatScreen`   | A generic chat app: a title bar, bubbles that appear at their times, and a reply that types itself. No logo and no brand | `title`, `messages`, `theme`, `size`                                 |
-| `PageScroll`   | A tall screenshot that fills the width and scrolls between stops with a natural ease. It moves and never zooms           | `assetId`, `stops`, `stickyTopPixels`, `children`                    |
-| `Picture`      | One image asset at a place and a width, with an optional pop in and tilt. It suits a cutout                              | `assetId`, `x`, `y`, `width`, `at`, `tilt`                           |
-| `Flash`        | A white frame that fades in a short time, for a hard cut. It counts in frames, see below                                 | `at`, `seconds`, `color`                                             |
-| `Shake`        | A short shake of its children                                                                                            | `at`, `seconds`, `strength`, `children`                              |
-| `SlowZoom`     | A slow push in or out of its children                                                                                    | `from`, `to`, `startSeconds`, `endSeconds`, `originX`, `originY`     |
+| Part           | What it draws                                                                                                            | Main props                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `Sticker`      | Block letters on a color plate with a border and a hard shadow, tilted, that pops in                                     | `text`, `x`, `y`, `at`, `until`, `tilt`, `tone`, `size`                |
+| `DrawnBox`     | A rectangle with round corners that draws itself, as with a pen                                                          | `x`, `y`, `width`, `height`, `at`, `drawSeconds`, `color`              |
+| `Pointer`      | A pointing hand or an arrow that slides in and taps a point                                                              | `x`, `y`, `at`, `until`, `from`, `symbol`, `color`                     |
+| `Highlight`    | A marker stroke that sweeps behind a run of text                                                                         | `at`, `sweepSeconds`, `color`, `children`                              |
+| `Mark`         | A strike, an underline, an X, or a circle that wraps its target and leaves with it                                       | `kind`, `at`, `until`, `drawSeconds`, `color`, `thickness`, `children` |
+| `WordCaptions` | Large captions from the word timings, a few words at a time, with the spoken word in the accent color                    | `assetId`, `offsetSeconds`, `wordsPerPage`, `y`, `accent`, `backing`   |
+| `ChatScreen`   | A generic chat app: a title bar, bubbles that appear at their times, and a reply that types itself. No logo and no brand | `title`, `messages`, `theme`, `size`                                   |
+| `PageScroll`   | A tall screenshot that fills the width and scrolls between stops with a natural ease. It moves and never zooms           | `assetId`, `stops`, `stickyTopPixels`, `children`                      |
+| `Picture`      | One image asset at a place and a width, with an optional pop in and tilt. It suits a cutout                              | `assetId`, `x`, `y`, `width`, `at`, `tilt`                             |
+| `Flash`        | A white frame that fades in a short time, for a hard cut. It counts in frames, see below                                 | `at`, `seconds`, `color`                                               |
+| `Shake`        | A short shake of its children                                                                                            | `at`, `seconds`, `strength`, `children`                                |
+| `SlowZoom`     | A slow push in or out of its children                                                                                    | `from`, `to`, `startSeconds`, `endSeconds`, `originX`, `originY`       |
 
 - `PageScroll` scales the screenshot to the width of its box, and only translates it. A stop is `{ at, top }`, where `top` is the pixel of the screenshot at the top of the box. The scroll eases between two stops in 0.6 seconds by default. With `stickyTopPixels`, the top band of the screenshot stays fixed, as the header of a phone page does. Its children sit in the coordinates of the whole screenshot, so a `DrawnBox` from a box of `capture_page` moves with the page.
 - `Flash` starts on full white at the first frame at or after `at`, and fades over `seconds` (default 0.15), never fewer than 3 frames. A cue time falls between two frames, and a flash shorter than two frames would show one gray frame and no white one.
@@ -270,6 +272,8 @@ The contact sheet reads the page of each frame that it draws. Besides text that 
 Parts that cover the whole picture, such as a vignette or a film grain, never count as covering text. An element with `data-overlap="intended"`, or inside one, is left out, so a designer can keep an overlap. Captions are the word-captions overlay, the short captions of `set_captions`, and any element with `data-caption`.
 
 `at_clip_edges` picks two frames for each clip of a scene track that is not a caption track: a quarter second after its entrance and transition, and two frames before its exit. Leftover marks and stacked parts collect at the end of a clip, where a sheet at a fixed step rarely looks. A long video shows the first 60 edges, and the result names the `from_seconds` of the next call.
+
+A mark of the kit (F19) wraps its target, so it moves, scales, and leaves with it. A strike or an underline is a text decoration of the target, so it goes through or under each line of the text. An X or a circle is a drawing that fits the box of the target, with `data-overlap="intended"`. The warning `mark-off-target` names a mark that shows while nothing of its target shows. Scene code that draws its own mark can take part with `data-mark` on the mark and `data-mark-target` on its target.
 
 The warnings never stop a render. A travel film with a title on a photo, or a deliberate collage, stays possible. The lead reads each warning and decides.
 
