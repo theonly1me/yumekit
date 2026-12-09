@@ -8,8 +8,11 @@ import { registerImportAsset } from "../media/importAsset/index.js";
 import { registerSetCaptions } from "../captions/registerSetCaptions.js";
 import { registerSetDucking } from "../ducking/registerSetDucking.js";
 import { registerTightenVoice } from "../media/tightenVoice/index.js";
+import { registerReplaceVoiceSpan } from "../media/replaceVoiceSpan/index.js";
+import { registerCutClip } from "../media/cutClip/index.js";
 import { registerFitClipToVoice } from "../media/fitClipToVoice/index.js";
 import { registerCapturePage } from "../realMaterial/registerCapturePage.js";
+import { registerRenderHtmlStill } from "../realMaterial/registerRenderHtmlStill.js";
 import { registerCutOutSubject } from "../realMaterial/registerCutOutSubject.js";
 import { registerFindPublicMedia } from "../realMaterial/publicMedia/registerFindPublicMedia.js";
 import { registerImportPublicMedia } from "../realMaterial/publicMedia/registerImportPublicMedia.js";
@@ -149,6 +152,8 @@ export function harnessToolsOf(
   registerReplaceMusic(context);
   registerSetDucking(context);
   registerTightenVoice(context);
+  registerReplaceVoiceSpan(context);
+  registerCutClip(context);
   registerFitClipToVoice(context);
   registerSetCaptions(context);
   registerSceneClipTools(context);
@@ -157,6 +162,7 @@ export function harnessToolsOf(
   registerGenerateAssets(context);
   registerImportAsset(context);
   registerCapturePage(context);
+  registerRenderHtmlStill(context);
   registerCutOutSubject(context);
   registerFindPublicMedia(context);
   registerImportPublicMedia(context);

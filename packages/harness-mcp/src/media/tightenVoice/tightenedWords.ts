@@ -5,12 +5,14 @@ import { framesOfSeconds } from "../assetFiles.js";
 export function tightenedWordsOf(options: {
   words: WordTimings;
   cuts: TimeSpan[];
+  speed: number;
   framesPerSecond: number;
 }): WordTimings {
-  const { cuts, framesPerSecond } = options;
+  const { cuts, speed, framesPerSecond } = options;
   const frameAfterCuts = (frame: number) =>
     framesOfSeconds({
-      seconds: secondsAfterCuts({ seconds: frame / framesPerSecond, cuts }),
+      seconds:
+        secondsAfterCuts({ seconds: frame / framesPerSecond, cuts }) / speed,
       framesPerSecond,
     });
   return {
