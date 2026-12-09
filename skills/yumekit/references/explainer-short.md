@@ -11,6 +11,8 @@ This is guidance, not a rule. It fits a video that explains one idea in 15 to 90
    - `capture_page` captures a whole page as one tall picture, at the width of a phone by default. Give `find_texts` to get the box of each text. It hides a cookie or consent banner first. When `banner_may_show` is true, look at the picture before you use it. A page can change between two captures (a banner, a new ad), so take each box from the capture that you use.
    - `find_public_media` searches public domain and CC0 pictures. Look at each `preview_url`, then call `import_public_media` for the one that you choose.
    - `cut_out_subject` frees a person or a thing from its background, on macOS. Look at the edge of the hair and the hands in a still.
+   - `cut_clip` cuts the moment you need from a long recording, with no sound by default. Give `hide_regions` with `blur` for a face of a person who did not agree to be shown, and `black` for a private text such as a name, an address, or a number. Give a picture asset to make a safe still. Look at the result with `preview_assets`.
+   - `render_html_still` draws a page that you write in the project folder as a picture, for a cover or a title card.
    - Each of these keeps the source of the file, and the export lists it in `credits.md`.
 5. Write the scene with `put_scene` and `code`. One scene can carry the whole short. Read `get_scene_guide`, part Code scenes:
    - `useWordCues` gives the time of each phrase of the voice: `at("twenty miles")`. Time each change to a word, never to a guessed second.

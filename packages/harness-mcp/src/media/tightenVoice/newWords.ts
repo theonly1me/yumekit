@@ -11,6 +11,7 @@ export async function newWordsOf(options: {
   assetId: string;
   wordsFile: string | undefined;
   cuts: TimeSpan[];
+  speed: number;
   seconds: number;
 }): Promise<Outcome<WordTimings | undefined, HarnessFailure>> {
   const { context } = options;
@@ -34,6 +35,7 @@ export async function newWordsOf(options: {
       ? tightenedWordsOf({
           words: words.value,
           cuts: options.cuts,
+          speed: options.speed,
           framesPerSecond,
         })
       : undefined,
@@ -46,6 +48,6 @@ export function wordsLineOf(options: {
 }): string {
   if (!options.hasWords) return "";
   return options.wordsFile === undefined
-    ? " Its word timings moved with the cuts."
+    ? " Its word timings moved with the cuts and the speed."
     : ` Its word timings come from ${options.wordsFile}.`;
 }

@@ -6,7 +6,7 @@ import { idInput } from "../inputs.js";
 import { failureResult } from "../results.js";
 import { tooShortFailureOf } from "../timeline/narrationChecks.js";
 import { recordVoices } from "./recordVoice.js";
-import { captionSceneOf } from "./captionScene.js";
+import { captionSceneOf, captionStyleOf } from "./captionScene.js";
 import { narrationSwapOf } from "./narrationSwap.js";
 import { notInScriptFailureOf } from "./scriptText.js";
 import { lengthWithout, outputIdsOf } from "./soundRoles.js";
@@ -92,13 +92,9 @@ export function registerReplaceNarration(context: HarnessContext): void {
       }
       const latest = context.store.read();
       const edits: Edit[] = [];
-      const pieces = made.assets.map((asset) => {
-        const caption = captionSceneOf({ snapshot: latest, asset });
-        edits.push(...caption.edits);
-        return { asset, captionSceneId: caption.sceneId };
-      });
+      const scenes = [...latest.scenes];
       let voiceFrames = 0;
-      for (const piece of pieces) voiceFrames += piece.asset.durationFrames;
+      for (const asset of made.assets) voiceFrames += asset.durationFrames;
       for (const outputId of outputIdsOf({
         snapshot: latest,
         outputIds: input.output_ids,
@@ -107,6 +103,15 @@ export function registerReplaceNarration(context: HarnessContext): void {
           (candidate) => candidate.outputId === outputId,
         );
         if (timeline === undefined) continue;
+        const style = captionStyleOf({ snapshot: latest, timeline });
+        const pieces = made.assets.map((asset) => {
+          const caption = captionSceneOf({ scenes, asset, style });
+          if (caption.scene !== undefined) {
+            scenes.push(caption.scene);
+            edits.push({ kind: "putScene", scene: caption.scene });
+          }
+          return { asset, captionSceneId: caption.sceneId };
+        });
         const swap = narrationSwapOf({
           snapshot: latest,
           timeline,

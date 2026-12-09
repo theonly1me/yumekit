@@ -6,7 +6,8 @@ This is guidance, not a rule. You cannot hear sound, so measure what you can, an
 
 - Make one voice for the whole video, in one call, from the words of the script. A voice made line by line changes its tone between lines.
 - When the voice does not know a name, give how it sounds in common English words in `pronunciations`. Keep the name in the text.
-- A voice that waits long between sentences makes a slow video. Call `tighten_voice` to cut each pause longer than 0.45 seconds to 0.45 seconds, at the same speed. It adds a new voice with moved word timings. Put it in place with `replace_narration` and `asset_id`. Use 0.6 to 0.8 seconds for a calm film.
+- A voice that waits long between sentences makes a slow video. Call `tighten_voice`: by default it cuts each pause longer than 0.35 seconds to 0.35 seconds, plays the voice 1.06x faster with the same pitch, and sets it to -14 LUFS. It adds a new voice with moved word timings, and reports the old and the new length and loudness. Put it in place with `replace_narration` and `asset_id`. For a calm film, use `longest_pause_seconds` 0.6 to 0.8 and `speed` 1.
+- When one word or one line of the voice is wrong, record only that line and call `replace_voice_span` with the start and the end of the wrong part (`get_asset_words` gives the times) and `new_text`. It matches the level of the new line to the old part and moves the later words. Put the new voice in place with `replace_narration` and `asset_id`.
 - Word timings place each change on its word. A voice from `generate_asset` has them. When the timings exist in a file (a transcription from ElevenLabs Scribe, Whisper, Deepgram, or AssemblyAI), give it as `words_file` to `import_asset` or `align_words`: it is free. Otherwise call `align_words` with `replace_estimate: true` on a server with the capability `align`.
 
 ## The music

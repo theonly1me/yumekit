@@ -4,12 +4,19 @@ export {
   type ProgramCommand,
 } from "./browser/browserSetup.js";
 export { cutAudio, type AudioCut } from "./media/cutAudio.js";
+export {
+  cutClip,
+  hidePictureRegions,
+  type HiddenRegion,
+} from "./media/cutClip/index.js";
 export { probeMedia, type ProbedMedia } from "./media/probeMedia.js";
 export { retimeVideo, type RetimeSpan } from "./media/retimeVideo/index.js";
 export { saveVideoFrame } from "./media/saveVideoFrame.js";
+export { spliceAudio, type SplicedAudio } from "./media/spliceAudio/index.js";
 export {
   secondsAfterCuts,
   tightenSpeech,
+  type LoudnessTarget,
   type TightenedSpeech,
   type TimeSpan,
 } from "./media/tightenSpeech/index.js";
@@ -72,5 +79,6 @@ export {
   type CapturePageRequest,
 } from "./realMaterial/capturePage.js";
 export { cutOutSubject } from "./realMaterial/cutOutSubject.js";
+export { renderPageFile } from "./realMaterial/renderPageFile.js";
 export type { MaterialFailure } from "./realMaterial/materialFailure.js";
 export type { PageBox } from "./realMaterial/pageFacts.js";

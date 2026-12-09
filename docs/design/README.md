@@ -16,31 +16,32 @@ These documents are the design of yumekit. Code follows them. If code and a docu
 
 ## Read in this order
 
-| Document                                                               | Answers                                                                                                                             |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [01-architecture.md](01-architecture.md)                               | Which processes and packages exist, and which package may use which                                                                 |
-| [02-scene-contract.md](02-scene-contract.md)                           | How a scene draws one frame, and the rules that keep a render repeatable                                                            |
-| [03-project-format.md](03-project-format.md)                           | Which files a project has, and the edit commands that change them                                                                   |
-| [04-renderer.md](04-renderer.md)                                       | How frames become a video file with sound                                                                                           |
-| [05-harness-mcp.md](05-harness-mcp.md)                                 | Which MCP tools an agent uses to build content                                                                                      |
-| [06-media-tools.md](06-media-tools.md)                                 | How an image, voice, music, or video tool connects                                                                                  |
-| [08-scene-kit.md](08-scene-kit.md)                                     | Which ready scenes exist, how captions follow narration, and the default look                                                       |
-| [09-generated-video.md](09-generated-video.md)                         | How a clip from a video model gets into a scene, and the limit on its cost                                                          |
-| [10-providers-models-and-keys.md](10-providers-models-and-keys.md)     | How a server describes its models, and where an API key lives                                                                       |
-| [11-editor-m2.md](11-editor-m2.md)                                     | How the engine serves the editor and the preview, and how an agent connects                                                         |
-| [12-brain-runner.md](12-brain-runner.md)                               | How the editor starts the agent program of the person, and how the chat works                                                       |
-| [13-editor-prompt-first.md](13-editor-prompt-first.md)                 | Platforms, direct changes to scenes, and the start screen                                                                           |
-| [14-install-and-release.md](14-install-and-release.md)                 | How a person installs yumekit from npm, and how the owner makes a release                                                           |
-| [15-open-steps-and-choices.md](15-open-steps-and-choices.md)           | Files of the person, the choice of services and models, the video style, and the spending limit                                     |
-| [16-creator-capabilities.md](16-creator-capabilities.md)               | More models, camera moves, the cast, start formats, the Files view, and new kinds of media                                          |
-| [17-looks-and-motion.md](17-looks-and-motion.md)                       | Five looks, the motion functions, backdrops, twelve new kit scenes, and transitions                                                 |
-| [18-first-full-run.md](18-first-full-run.md)                           | A voice with no key, steps that say why, timeline tools that keep the work of the person, captions, names, and the phone layout     |
-| [19-film-kit.md](19-film-kit.md)                                       | Tempo and beats, music with no key, scene types for footage and launch films, the contact sheet, and the lead as the one creator    |
-| [20-story-craft.md](20-story-craft.md)                                 | The story, the story plan, the sheets of the cast, the art direction, continuity, and the review of a clip                          |
-| [21-simple-studio-and-takes.md](21-simple-studio-and-takes.md)         | Questions in rounds, files in the chat, chapters, takes, exports, and limits for every project                                      |
-| [22-board-and-cut.md](22-board-and-cut.md)                             | The Board of chapters and shots, the review of each version, the shot lock, the Cut, History, and draft clips                       |
-| [23-media-from-connectors.md](23-media-from-connectors.md)             | Music and sounds that the lead gets from a connector of the person, such as Epidemic Sound, and the record of their origin          |
-| [25-free-lead-and-real-material.md](25-free-lead-and-real-material.md) | A lead that chooses its approach, code scenes with word cues, the overlay kit, real pages and public pictures, credits, and ducking |
+| Document                                                               | Answers                                                                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [01-architecture.md](01-architecture.md)                               | Which processes and packages exist, and which package may use which                                                                   |
+| [02-scene-contract.md](02-scene-contract.md)                           | How a scene draws one frame, and the rules that keep a render repeatable                                                              |
+| [03-project-format.md](03-project-format.md)                           | Which files a project has, and the edit commands that change them                                                                     |
+| [04-renderer.md](04-renderer.md)                                       | How frames become a video file with sound                                                                                             |
+| [05-harness-mcp.md](05-harness-mcp.md)                                 | Which MCP tools an agent uses to build content                                                                                        |
+| [06-media-tools.md](06-media-tools.md)                                 | How an image, voice, music, or video tool connects                                                                                    |
+| [08-scene-kit.md](08-scene-kit.md)                                     | Which ready scenes exist, how captions follow narration, and the default look                                                         |
+| [09-generated-video.md](09-generated-video.md)                         | How a clip from a video model gets into a scene, and the limit on its cost                                                            |
+| [10-providers-models-and-keys.md](10-providers-models-and-keys.md)     | How a server describes its models, and where an API key lives                                                                         |
+| [11-editor-m2.md](11-editor-m2.md)                                     | How the engine serves the editor and the preview, and how an agent connects                                                           |
+| [12-brain-runner.md](12-brain-runner.md)                               | How the editor starts the agent program of the person, and how the chat works                                                         |
+| [13-editor-prompt-first.md](13-editor-prompt-first.md)                 | Platforms, direct changes to scenes, and the start screen                                                                             |
+| [14-install-and-release.md](14-install-and-release.md)                 | How a person installs yumekit from npm, and how the owner makes a release                                                             |
+| [15-open-steps-and-choices.md](15-open-steps-and-choices.md)           | Files of the person, the choice of services and models, the video style, and the spending limit                                       |
+| [16-creator-capabilities.md](16-creator-capabilities.md)               | More models, camera moves, the cast, start formats, the Files view, and new kinds of media                                            |
+| [17-looks-and-motion.md](17-looks-and-motion.md)                       | Five looks, the motion functions, backdrops, twelve new kit scenes, and transitions                                                   |
+| [18-first-full-run.md](18-first-full-run.md)                           | A voice with no key, steps that say why, timeline tools that keep the work of the person, captions, names, and the phone layout       |
+| [19-film-kit.md](19-film-kit.md)                                       | Tempo and beats, music with no key, scene types for footage and launch films, the contact sheet, and the lead as the one creator      |
+| [20-story-craft.md](20-story-craft.md)                                 | The story, the story plan, the sheets of the cast, the art direction, continuity, and the review of a clip                            |
+| [21-simple-studio-and-takes.md](21-simple-studio-and-takes.md)         | Questions in rounds, files in the chat, chapters, takes, exports, and limits for every project                                        |
+| [22-board-and-cut.md](22-board-and-cut.md)                             | The Board of chapters and shots, the review of each version, the shot lock, the Cut, History, and draft clips                         |
+| [23-media-from-connectors.md](23-media-from-connectors.md)             | Music and sounds that the lead gets from a connector of the person, such as Epidemic Sound, and the record of their origin            |
+| [25-free-lead-and-real-material.md](25-free-lead-and-real-material.md) | A lead that chooses its approach, code scenes with word cues, the overlay kit, real pages and public pictures, credits, and ducking   |
+| [26-voice-and-clip-repair.md](26-voice-and-clip-repair.md)             | A tighter voice, one fixed line of a voice, clips and stills with hidden regions, pages as stills, and captions that keep their style |
 
 The prototype in [apps/prototype/studio](../../apps/prototype/studio) shows the same screens as the editor. A change to the screens of one is a change to the other.
 
