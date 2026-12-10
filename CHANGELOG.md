@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.8](https://github.com/theonly1me/yumekit/compare/v0.4.7...v0.4.8) (2026-12-10)
+
+
+### Features
+
+* **media:** add Epidemic Sound MCP connector and start-page Settings ([#226](https://github.com/theonly1me/yumekit/issues/226)) ([0df6258](https://github.com/theonly1me/yumekit/commit/0df62585efafc352cda42e2a8c7046d336f133dc))
+* **media:** fix a line of a voice, cut clips with hidden regions, draw a page as a still, and level a tightened voice ([#224](https://github.com/theonly1me/yumekit/issues/224)) ([2abb951](https://github.com/theonly1me/yumekit/commit/2abb9519541a5b4a0fe9c3bba5f91349510fdf4c))
+
 ## [0.4.7](https://github.com/theonly1me/yumekit/compare/v0.4.6...v0.4.7) (2026-12-07)
 
 
