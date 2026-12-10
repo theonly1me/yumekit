@@ -49,6 +49,9 @@ powers = ["exec"]
 [code."tools/elevenlabs-media"]
 powers = ["network"]
 
+[code."tools/epidemic-media"]
+powers = ["network"]
+
 [code."tools/fal-media"]
 powers = ["network"]
 
