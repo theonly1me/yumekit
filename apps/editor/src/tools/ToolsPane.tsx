@@ -10,7 +10,9 @@ function isRowReady(row: ServerRow): boolean {
 
 function rowNote(row: ServerRow): string {
   if (row.kind === "failed") return "Set up in media-tools.json";
-  return row.runs === undefined ? row.makes : `${row.makes}. ${row.runs}`;
+  return [row.makes, row.runs]
+    .filter((part): part is string => part !== undefined && part !== "")
+    .join(". ");
 }
 
 export function ToolsPane(props: {

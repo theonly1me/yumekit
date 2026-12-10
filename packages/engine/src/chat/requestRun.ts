@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import {
   leadInstructionsOf,
   type AgentAdapter,
+  type HttpMcpServer,
   type ModelChoice,
   type RunAccess,
   type ServerCommand,
   type Turn,
   type TurnEnd,
 } from "@yumekit/brain";
+import { resolveEpidemicSoundAccess } from "@yumekit/tools";
 import { agentCatalog } from "../agents/agentCatalog.js";
 import type { AnswerTracker } from "./answerTracker.js";
 import type { ChangeLedger } from "./changeLedger.js";
@@ -66,12 +68,28 @@ export interface RequestRun {
   isStopRequested: () => boolean;
 }
 
+async function extraMcpServersOf(
+  access: RunAccess,
+): Promise<Record<string, HttpMcpServer> | undefined> {
+  if (access.kind !== "program") return undefined;
+  const epidemic = await resolveEpidemicSoundAccess();
+  if (epidemic === undefined) return undefined;
+  return {
+    "epidemic-sound": {
+      type: "http",
+      url: `${epidemic.base.replace(/\/+$/, "")}/mcp`,
+      headers: epidemic.headers,
+    },
+  };
+}
+
 async function runAttempt(options: {
   run: RequestRun;
   tracker: AnswerTracker;
 }): Promise<{ end: TurnEnd; sawSession: boolean }> {
   const { run, tracker } = options;
   let sawSession = false;
+  const extraMcpServers = await extraMcpServersOf(run.access);
   const turn = run.adapter.startTurn({
     request: run.requestText,
     sessionId: run.log.sessionId(),
@@ -82,6 +100,7 @@ async function runAttempt(options: {
       access: run.access,
     }),
     serverCommand: run.serverCommand,
+    ...(extraMcpServers === undefined ? {} : { extraMcpServers }),
     workingFolder: run.workingFolder,
     onEvent: (event) => {
       if (event.type === "session") sawSession = true;

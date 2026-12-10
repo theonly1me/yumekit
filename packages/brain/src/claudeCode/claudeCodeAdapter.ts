@@ -11,7 +11,7 @@ import type {
 import { readCommand } from "../program/findProgram.js";
 import { jsonLineOf } from "../program/jsonLine.js";
 import { startPreparedTurn } from "../program/preparedTurn.js";
-import { claudeArgumentsOf } from "./claudeArguments.js";
+import { claudeArgumentsOf, mcpConfigurationOf } from "./claudeArguments.js";
 import { createClaudeStreamParser } from "./claudeStream.js";
 
 const authStatusSchema = z.looseObject({ loggedIn: z.boolean() });
@@ -38,6 +38,16 @@ function startClaudeTurn(options: {
       const folder = await mkdtemp(join(tmpdir(), "yumekit-brain-"));
       const instructionsFile = join(folder, "instructions.md");
       await writeFile(instructionsFile, turn.instructions);
+      const extraEntries = Object.entries(turn.extraMcpServers ?? {});
+      let mcpConfigFile: string | undefined;
+      if (extraEntries.length > 0) {
+        mcpConfigFile = join(folder, "mcp-config.json");
+        const config = mcpConfigurationOf({
+          serverCommand: turn.serverCommand,
+          extraMcpServers: turn.extraMcpServers,
+        });
+        await writeFile(mcpConfigFile, JSON.stringify(config), { mode: 0o600 });
+      }
       return {
         run: {
           programPath: options.programPath,
@@ -46,6 +56,8 @@ function startClaudeTurn(options: {
             sessionId: turn.sessionId,
             instructionsFile,
             serverCommand: turn.serverCommand,
+            mcpConfigFile,
+            extraServerNames: extraEntries.map(([name]) => name),
             choice: turn.choice,
             access: turn.access,
           }),

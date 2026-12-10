@@ -48,7 +48,7 @@ describe("the start screen", () => {
     expect(await start.isDisabled()).toBe(true);
     expect(
       await page
-        .getByText("For YouTube. The lead asks about the length.")
+        .getByText("For YouTube. The AI asks about the length.")
         .count(),
     ).toBe(1);
     await page.getByRole("button", { name: "A movie" }).click();
@@ -67,7 +67,7 @@ describe("the start screen", () => {
     ).toBe("true");
     expect(
       await page
-        .getByRole("button", { name: "The lead asks" })
+        .getByRole("button", { name: "The AI asks" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(
@@ -80,6 +80,9 @@ describe("the start screen", () => {
     expect(
       await page.getByText("For YouTube and TikTok. About 30 seconds.").count(),
     ).toBe(1);
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("heading", { name: "Settings" }).waitFor();
+    await page.getByRole("heading", { name: "Media tools and keys" }).waitFor();
     await close();
   });
 

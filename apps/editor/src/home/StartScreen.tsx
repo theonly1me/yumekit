@@ -6,6 +6,7 @@ import {
   useDropZone,
 } from "../chat/files/index.js";
 import type { EngineClient } from "../engine/engineClient.js";
+import { HomeSettingsSheet } from "./HomeSettingsSheet.js";
 import { RecentProjects } from "./RecentProjects.js";
 import { StartPlaces } from "./StartPlaces.js";
 import {
@@ -28,6 +29,7 @@ export function StartScreen(props: { client: EngineClient }) {
   const drop = useDropZone(start.files.add);
   const box = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState<{ at: number }>();
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
   const canMake =
     start.request.trim() !== "" &&
     start.platformIds.length > 0 &&
@@ -55,7 +57,17 @@ export function StartScreen(props: { client: EngineClient }) {
   return (
     <main className="start">
       <div className="start-body">
-        <p className="wordmark">yumekit</p>
+        <div className="start-head">
+          <p className="wordmark">yumekit</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsOpen(true);
+            }}
+          >
+            Settings
+          </button>
+        </div>
         <form
           className="start-form"
           onSubmit={(event) => {
@@ -139,7 +151,7 @@ export function StartScreen(props: { client: EngineClient }) {
           {start.busy === "making" ? (
             <div className="start-action">
               <p className="fact">
-                yumekit makes the project folder and starts the lead.
+                yumekit makes the project folder and starts the AI.
               </p>
               <div className="progress small" aria-hidden="true">
                 <i />
@@ -161,6 +173,18 @@ export function StartScreen(props: { client: EngineClient }) {
           }}
         />
       </div>
+      {isSettingsOpen ? (
+        <HomeSettingsSheet
+          client={props.client}
+          agents={start.home?.agents ?? []}
+          onAgentsChanged={() => {
+            start.reload();
+          }}
+          onClose={() => {
+            setSettingsOpen(false);
+          }}
+        />
+      ) : undefined}
     </main>
   );
 }

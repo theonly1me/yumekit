@@ -49,6 +49,11 @@ const providers = {
     route: "elevenlabs",
     header: "xi-api-key",
   },
+  EPIDEMIC_SOUND_MCP_KEY: {
+    base: "https://www.epidemicsound.com/a/mcp-service",
+    route: "custom-epidemic-sound",
+    header: "Authorization",
+  },
 } as const;
 
 type Variable = keyof typeof providers;

@@ -3,6 +3,7 @@ export {
   type AgentAdapter,
   type AgentId,
   type BrainEvent,
+  type HttpMcpServer,
   type ModelChoice,
   type ReadOnlyPaths,
   type RunAccess,

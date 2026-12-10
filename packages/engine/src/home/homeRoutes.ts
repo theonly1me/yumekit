@@ -13,6 +13,9 @@ import {
   listRecentProjects,
   recordRecentProject,
 } from "./recentProjects.js";
+import { homeKeyRoutes } from "./homeKeyRoutes.js";
+import { homeMediaRoutes } from "./homeMediaRoutes.js";
+import { homeSettingsRoutes } from "./homeSettingsRoutes.js";
 import { stageUpload } from "./startFiles/stageUpload.js";
 
 type HomeExchange = Exchange<HomeContext>;
@@ -89,4 +92,7 @@ export const homeRoutes: Route<HomeContext>[] = [
   },
   { method: "POST", pattern: ["api", "home", "open"], handle: openRecent },
   { method: "POST", pattern: ["api", "home", "uploads"], handle: stageUpload },
+  ...homeKeyRoutes,
+  ...homeMediaRoutes,
+  ...homeSettingsRoutes,
 ];

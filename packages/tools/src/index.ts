@@ -35,6 +35,7 @@ export {
   type KeyState,
 } from "./keys/index.js";
 export { gatewayStatus } from "./keys/gateway.js";
+export { resolveEpidemicSoundAccess } from "./keys/resolveConnectorAccess.js";
 export { gatewaySetting } from "@yumekit/media-access";
 export { keyFilePath } from "./keys/keyFile.js";
 export { listServerKeys, type ServerKeys } from "./listServerKeys.js";

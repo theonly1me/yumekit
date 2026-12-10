@@ -71,7 +71,7 @@ function wireCurrentOf(current: CurrentPick) {
   };
 }
 
-function wireChoicesOf(choices: MediaChoices) {
+export function wireChoicesOf(choices: MediaChoices) {
   return {
     choices: choices.choices.map((choice) => ({
       capability: choice.capability,

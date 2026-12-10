@@ -34,7 +34,7 @@ export const startTemplates: readonly StartTemplate[] = [
 ];
 
 export const howToLine =
-  "Tell the lead as much as you can. It asks you questions, then writes the whole story for you to approve.";
+  "Tell the AI as much as you can. It asks you questions, then writes the whole story for you to approve.";
 
 export const noTemplateVideoStyle: VideoStyleId = "mix";
 

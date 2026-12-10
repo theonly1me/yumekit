@@ -9,6 +9,12 @@ export interface ServerCommand {
   args: string[];
 }
 
+export interface HttpMcpServer {
+  type: "http";
+  url: string;
+  headers: Record<string, string>;
+}
+
 export type BrainEvent =
   | { type: "session"; sessionId: string; model?: string }
   | { type: "reasoning-summary"; text: string }
@@ -50,6 +56,7 @@ export interface TurnOptions {
   sessionId: string | undefined;
   instructions: string;
   serverCommand: ServerCommand;
+  extraMcpServers?: Record<string, HttpMcpServer> | undefined;
   workingFolder: string;
   onEvent: (event: BrainEvent) => void;
 }

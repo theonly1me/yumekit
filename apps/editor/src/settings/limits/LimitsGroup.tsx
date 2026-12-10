@@ -67,7 +67,10 @@ function usedText(servers: MediaServers): string {
   return `Spent ${dollarsText(spending.spent_usd)} of ${dollarsText(spending.limit_usd)} on this project. ${seconds}`;
 }
 
-export function LimitsGroup(props: { client: EngineClient }) {
+export function LimitsGroup(props: {
+  client: EngineClient;
+  hideProjectLimits?: boolean;
+}) {
   const limits = useLimits(props.client);
   const servers = useMediaServers(props.client).state;
   const [switchingTo, setSwitchingTo] = useState<boolean>();
@@ -106,33 +109,37 @@ export function LimitsGroup(props: { client: EngineClient }) {
             limits={state.limits.every_project}
             onSave={limits.save}
           />
-          <label className="switch setting-check">
-            <input
-              type="checkbox"
-              checked={switchingTo ?? ownLimits !== null}
-              disabled={switchingTo !== undefined}
-              onChange={(event) => {
-                switchOwn(event.currentTarget.checked);
-              }}
-            />
-            <span>
-              Use other limits for this project
+          {props.hideProjectLimits ? undefined : (
+            <>
+              <label className="switch setting-check">
+                <input
+                  type="checkbox"
+                  checked={switchingTo ?? ownLimits !== null}
+                  disabled={switchingTo !== undefined}
+                  onChange={(event) => {
+                    switchOwn(event.currentTarget.checked);
+                  }}
+                />
+                <span>
+                  Use other limits for this project
+                  {ownLimits === null ? undefined : (
+                    <em>
+                      This project keeps its own limits. A change of the limits
+                      for every project does not change them.
+                    </em>
+                  )}
+                </span>
+              </label>
               {ownLimits === null ? undefined : (
-                <em>
-                  This project keeps its own limits. A change of the limits for
-                  every project does not change them.
-                </em>
+                <div className="own-limits">
+                  <LimitRows
+                    appliesTo="this-project"
+                    limits={ownLimits}
+                    onSave={limits.save}
+                  />
+                </div>
               )}
-            </span>
-          </label>
-          {ownLimits === null ? undefined : (
-            <div className="own-limits">
-              <LimitRows
-                appliesTo="this-project"
-                limits={ownLimits}
-                onSave={limits.save}
-              />
-            </div>
+            </>
           )}
         </>
       ) : (
@@ -145,9 +152,9 @@ export function LimitsGroup(props: { client: EngineClient }) {
           {failure}
         </p>
       )}
-      {servers.kind === "ready" ? (
+      {props.hideProjectLimits || servers.kind !== "ready" ? undefined : (
         <p className="spend-line">{usedText(servers.servers)}</p>
-      ) : undefined}
+      )}
     </section>
   );
 }
