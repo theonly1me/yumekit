@@ -14,6 +14,13 @@
   gap: 48px;
 }
 
+.start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .start-form {
   display: grid;
   gap: 34px;

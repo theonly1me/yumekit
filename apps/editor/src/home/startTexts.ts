@@ -4,7 +4,7 @@ import type { HomeAgent, ProjectLength, RecentProject } from "./homeApi.js";
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 
 export function lengthLabelOf(length: ProjectLength): string {
-  return length === "auto" ? "The lead asks" : `${String(length)} seconds`;
+  return length === "auto" ? "The AI asks" : `${String(length)} seconds`;
 }
 
 function namesText(names: string[]): string {
@@ -66,7 +66,7 @@ export function placesLineOf(options: {
   if (names.length === 0) return "Pick at least one place.";
   const length =
     options.length === "auto"
-      ? "The lead asks about the length."
+      ? "The AI asks about the length."
       : `About ${String(options.length)} seconds.`;
   return `For ${namesText(names)}. ${length}`;
 }

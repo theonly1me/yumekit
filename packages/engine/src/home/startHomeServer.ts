@@ -3,6 +3,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import {
+  connectMediaTools,
+  findBundledServers,
+  type MediaTools,
+} from "@yumekit/tools";
 import type { ServerCommand } from "../agents/agentTypes.js";
 import { findAgentPrograms } from "../chat/agentChoice.js";
 import { engineUrlOf } from "../engineFile/findRunningEngine.js";
@@ -47,15 +52,31 @@ export async function startHomeServer(options: {
     editorFolder,
     serverCommandOf: options.serverCommandOf,
   });
+  const startFilesFolder = await mkdtemp(
+    join(tmpdir(), "yumekit-start-files-"),
+  );
+  let loadedTools: Promise<MediaTools | undefined> | undefined;
+  const mediaTools = (): Promise<MediaTools | undefined> => {
+    loadedTools ??= findBundledServers()
+      .then((bundledServers) =>
+        connectMediaTools({
+          projectFolder: startFilesFolder,
+          bundledServers,
+        }),
+      )
+      .then((connected) => (connected.ok ? connected.value : undefined));
+    return loadedTools;
+  };
   const context: HomeContext = {
     version: await engineVersion(),
     programs: await findAgentPrograms(),
     engines,
     creating: { queue: Promise.resolve() },
     startFiles: {
-      folder: await mkdtemp(join(tmpdir(), "yumekit-start-files-")),
+      folder: startFilesFolder,
       staged: new Map(),
     },
+    mediaTools,
   };
   server.on(
     "request",
@@ -73,6 +94,8 @@ export async function startHomeServer(options: {
   });
   let closing: Promise<void> | undefined;
   const close = async () => {
+    const tools = loadedTools ? await loadedTools : undefined;
+    await tools?.close();
     await engines.closeAll();
     await closeServer(server);
     await rm(context.startFiles.folder, { recursive: true, force: true });

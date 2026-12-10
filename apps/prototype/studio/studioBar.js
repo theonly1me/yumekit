@@ -12,7 +12,7 @@ function viewTab(options) {
 
 export function renderStudioBar(element) {
   if (studio.view === "start") {
-    element.innerHTML = `<button type="button" class="wordmark" data-action="jump-start">yumekit</button><span class="fact">A new film</span>`;
+    element.innerHTML = `<div class="bar-left"><button type="button" class="wordmark" data-action="jump-start">yumekit</button><span class="fact">A new film</span></div><div class="bar-right"><button type="button" data-action="open-settings">Settings</button></div>`;
     return;
   }
   const waiting = studio.shots.filter((shot) =>

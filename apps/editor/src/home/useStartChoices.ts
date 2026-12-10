@@ -31,6 +31,7 @@ function messageOf(failure: ClientFailure): string {
 
 export function useStartChoices(client: EngineClient) {
   const [home, setHome] = useState<HomeFacts>();
+  const [reloadCount, setReloadCount] = useState(0);
   const [loadFailure, setLoadFailure] = useState<string>();
   const [request, setRequest] = useState("");
   const [platformIds, setPlatformIds] = useState<string[]>(["youtube"]);
@@ -64,7 +65,7 @@ export function useStartChoices(client: EngineClient) {
     return () => {
       isCurrent = false;
     };
-  }, [client]);
+  }, [client, reloadCount]);
 
   const make = async () => {
     setBusy("making");
@@ -127,5 +128,8 @@ export function useStartChoices(client: EngineClient) {
     openFailure,
     make,
     open,
+    reload: () => {
+      setReloadCount((count) => count + 1);
+    },
   };
 }

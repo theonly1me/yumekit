@@ -24,7 +24,7 @@ const looks = [
   "Pixel art",
   "Black and white film",
   "Comic book",
-  "Let the lead decide",
+  "Let the AI decide",
 ];
 
 const flow = { idea: sampleIdea, kind: "A trailer", look: undefined };
@@ -38,7 +38,7 @@ function ideaMarkup() {
       <div class="row-end"><button type="button" class="primary" data-action="start-film">Start</button></div>
     </div>
     ${destinationsMarkup()}
-    <p class="fact">The lead asks a few questions, writes the story for you to approve, then makes pictures shot by shot.</p>
+    <p class="fact">The AI asks a few questions, writes the story for you to approve, then makes pictures shot by shot.</p>
   </div>`;
 }
 
@@ -73,7 +73,7 @@ function storyMarkup() {
     return `<div class="start"><p class="fact">The lead is writing the story.</p><span class="making-line wide" aria-hidden="true"></span></div>`;
   }
   return `<div class="start story">
-    <p class="fact">${flow.kind} for ${escapeText(destinationsText())}. Look: ${escapeText(flow.look?.trim() ?? "Let the lead decide")}. Click any text to change it.</p>
+    <p class="fact">${flow.kind} for ${escapeText(destinationsText())}. Look: ${escapeText(flow.look?.trim() ?? "Let the AI decide")}. Click any text to change it.</p>
     ${editableMarkup({ tag: "h1", field: "title", text: studio.story.title, label: "Film name" })}
     ${editableMarkup({ tag: "p", field: "logline", text: studio.story.logline, label: "Logline", className: "logline" })}
     ${studio.story.chapters.map(chapterMarkup).join("")}
