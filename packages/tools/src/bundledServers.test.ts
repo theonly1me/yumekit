@@ -57,6 +57,11 @@ describe("findBundledServers", () => {
       folder: "elevenlabs-media",
       variable: "ELEVENLABS_API_KEY",
     },
+    {
+      name: "epidemic",
+      folder: "epidemic-media",
+      variable: "EPIDEMIC_SOUND_MCP_KEY",
+    },
   ])("connects $name with only its provider key", async (entry) => {
     const servers = await findBundledServers();
     expect(servers[entry.name]).toEqual({

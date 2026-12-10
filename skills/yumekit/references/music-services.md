@@ -1,6 +1,6 @@
 ## Music and sounds from a service of the person
 
-The person can connect a music service to you, for example Epidemic Sound with tools such as SearchRecordings and DownloadRecording. yumekit holds no key for it. You call the service with the connection of the person.
+The person can connect a music service either in their agent program or in yumekit Settings (using `EPIDEMIC_SOUND_MCP_KEY`, a 1Password reference, or a media gateway), for example Epidemic Sound with tools such as SearchRecordings and DownloadRecording. You call the service directly and import the chosen audio into the project.
 
 1. Use the service when the person asks for its music, or asks for real music and has it connected. Before the first download of a project, ask once: a download uses the subscription of the person.
 2. Search by the mood, the genre, the tempo, and the length that the film needs. Give the person two to four tracks to choose from, each with its title, artist, tempo, length, and the preview link of the service.

@@ -1,0 +1,21 @@
+{
+  "name": "@yumekit/epidemic-media",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Epidemic Sound MCP connector key setup and check for yumekit.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "yumekit-epidemic-media": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@yumekit/media-access": "workspace:*"
+  },
+  "bundledDependencies": [
+    "@yumekit/media-access"
+  ]
+}

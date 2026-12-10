@@ -54,6 +54,10 @@ const bundledServersByName: Record<string, BundledServer> = {
     folder: "elevenlabs-media",
     passEnvironment: ["ELEVENLABS_API_KEY"],
   },
+  epidemic: {
+    folder: "epidemic-media",
+    passEnvironment: ["EPIDEMIC_SOUND_MCP_KEY"],
+  },
   "local-voice": {
     folder: "local-voice",
     passEnvironment: ["YUMEKIT_CONFIG_DIRECTORY"],

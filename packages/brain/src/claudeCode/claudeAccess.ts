@@ -82,14 +82,24 @@ export function claudeSettingsOf(access: ProgramAccess) {
   };
 }
 
-export function claudeAccessArgumentsOf(
-  access: RunAccess | undefined,
-): string[] {
+export function claudeAccessArgumentsOf(options: {
+  access: RunAccess | undefined;
+  extraServerNames?: readonly string[];
+}): string[] {
+  const { access } = options;
   if (access === undefined || access.kind === "yumekit-only") {
     return lockedArguments;
   }
+  const extraTools = (options.extraServerNames ?? []).map(
+    (name) => `mcp__${name}__*`,
+  );
   return [
-    ...["--allowedTools", `${claudeServerToolPrefix}*`, ...access.allowedRules],
+    ...[
+      "--allowedTools",
+      `${claudeServerToolPrefix}*`,
+      ...extraTools,
+      ...access.allowedRules,
+    ],
     ...["--permission-mode", "auto"],
     ...[
       "--permission-prompt-tool",

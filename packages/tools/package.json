@@ -19,6 +19,7 @@
     "@yumekit/beatapi-media": "workspace:*",
     "@yumekit/codex-images": "workspace:*",
     "@yumekit/elevenlabs-media": "workspace:*",
+    "@yumekit/epidemic-media": "workspace:*",
     "@yumekit/fal-media": "workspace:*",
     "@yumekit/gemini-media": "workspace:*",
     "@yumekit/image-decisions": "workspace:*",

@@ -149,10 +149,11 @@ Sand and Jev use the custom routes `custom-sand-api` and `custom-typesafe-api` w
 Clef uses `custom-workers-ai` with upstream root `https://api.cloudflare.com` and the account ID from the gateway URL.
 OpenAI Decisions shares the OpenAI connection. BeatAPI and Sarvam use these custom providers:
 
-| Slug in gateway requests | Upstream base URL        | Free key check             |
-| ------------------------ | ------------------------ | -------------------------- |
-| `custom-beat-api`        | `https://api.beatapi.io` | `GET /v1/usage?period=24h` |
-| `custom-sarvam-api`      | `https://api.sarvam.ai`  | `GET /v2/models`           |
+| Slug in gateway requests | Upstream base URL                             | Free key check             |
+| ------------------------ | --------------------------------------------- | -------------------------- |
+| `custom-beat-api`        | `https://api.beatapi.io`                      | `GET /v1/usage?period=24h` |
+| `custom-sarvam-api`      | `https://api.sarvam.ai`                       | `GET /v2/models`           |
+| `custom-epidemic-sound`  | `https://www.epidemicsound.com/a/mcp-service` | `POST /mcp` (`initialize`) |
 
 ElevenLabs uses the native route `elevenlabs` of Cloudflare, with the free key check `GET /v1/models`.
 
@@ -171,7 +172,7 @@ The gateway setting pairs its destination and token in the user key file. It tak
 A failed gateway call stays on that route. Disconnecting restores direct key selection.
 To remove a saved provider key after switching, select **Test the key** for that service.
 After a successful check, run `yumekit keys remove <VARIABLE>`.
-The variable names are `OPENAI_API_KEY`, `BEATAPI_API_KEY`, `SARVAM_API_KEY`, and `ELEVENLABS_API_KEY`.
+The variable names are `OPENAI_API_KEY`, `BEATAPI_API_KEY`, `SARVAM_API_KEY`, `ELEVENLABS_API_KEY`, and `EPIDEMIC_SOUND_MCP_KEY`.
 To use a vault for a direct key, paste an `op://vault/item/field` reference in the usual key field.
 Install and sign in to the 1Password CLI. Yumekit resolves a saved reference for a key check or media call.
 Key listings show the source. Resolution failures keep secret values and CLI output private.

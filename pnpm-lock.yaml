@@ -509,6 +509,9 @@ importers:
       '@yumekit/elevenlabs-media':
         specifier: workspace:*
         version: link:../../tools/elevenlabs-media
+      '@yumekit/epidemic-media':
+        specifier: workspace:*
+        version: link:../../tools/epidemic-media
       '@yumekit/fal-media':
         specifier: workspace:*
         version: link:../../tools/fal-media
@@ -578,6 +581,15 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  tools/epidemic-media:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
+      '@yumekit/media-access':
+        specifier: workspace:*
+        version: link:../../packages/media-access
 
   tools/fal-media:
     dependencies:
