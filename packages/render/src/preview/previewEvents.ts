@@ -16,6 +16,7 @@ export function createPreviewEvents(): PreviewEvents {
         Connection: "keep-alive",
       });
       response.flushHeaders();
+      response.write(": connected\n\n");
       responses.add(response);
       response.on("close", () => responses.delete(response));
     },

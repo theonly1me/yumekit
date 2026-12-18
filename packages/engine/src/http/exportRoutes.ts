@@ -1,10 +1,13 @@
+import { basename, join } from "node:path";
 import { platformIds } from "@yumekit/project";
 import { z } from "zod";
 import { exportsFolderOf } from "../exports/exportFiles.js";
 import { revealCommandOf, revealFile } from "../exports/revealFile.js";
 import { revealTargetOf } from "../exports/revealTarget.js";
 import { fileInside } from "../files/fileInside.js";
+import { listVideoFiles } from "../files/listVideoFiles.js";
 import { sendFile } from "../files/sendFile.js";
+import { dispositionForFileName } from "../uploads/downloadName.js";
 import { isAgentCall } from "./chatRoutes.js";
 import { anySegment, type Exchange, type Route } from "./exchange.js";
 import { readJsonBody } from "./readJsonBody.js";
@@ -19,6 +22,11 @@ const startBodySchema = z.strictObject({
 });
 
 const revealBodySchema = z.strictObject({ path: z.string().min(1).max(4096) });
+
+const fileLinkBodySchema = z.strictObject({
+  folder: z.enum(["exports", "renders"]),
+  file_name: z.string().min(1).max(512),
+});
 
 const notForTheAi: Failure = {
   status: 403,
@@ -80,6 +88,49 @@ async function revealExport(exchange: Exchange): Promise<Failure | undefined> {
   return undefined;
 }
 
+async function listExports(exchange: Exchange): Promise<Failure | undefined> {
+  const files = await listVideoFiles(exchange.context.projectFolder);
+  sendJson({ response: exchange.response, status: 200, body: { files } });
+  return undefined;
+}
+
+async function createFileLink(
+  exchange: Exchange,
+): Promise<Failure | undefined> {
+  const body = await readJsonBody({
+    request: exchange.request,
+    schema: fileLinkBodySchema,
+  });
+  if (!body.ok) return body.failure;
+  const { folder, file_name: fileName } = body.value;
+  const segments = fileName.split("/");
+  const maxSegments = folder === "exports" ? 1 : 2;
+  if (segments.length > maxSegments || segments.some((part) => part === "")) {
+    return notFound("The project has no such video file.");
+  }
+  const baseFolder =
+    folder === "exports"
+      ? exportsFolderOf(exchange.context.projectFolder)
+      : join(exchange.context.projectFolder, "renders");
+  const file = await fileInside({ folder: baseFolder, segments });
+  if (file === undefined) {
+    return notFound("The project has no such video file.");
+  }
+  const issued = exchange.context.fileLinks.issue({ folder, fileName });
+  sendJson({
+    response: exchange.response,
+    status: 200,
+    body: {
+      folder: issued.folder,
+      file_name: issued.fileName,
+      stream_url: issued.streamUrl,
+      download_url: issued.downloadUrl,
+      expires_at: issued.expiresAt,
+    },
+  });
+  return undefined;
+}
+
 async function sendExportFile(
   exchange: Exchange,
 ): Promise<Failure | undefined> {
@@ -88,6 +139,12 @@ async function sendExportFile(
     segments: exchange.parameters,
   });
   if (file === undefined) return notFound("The project has no such export.");
+  if (exchange.query.get("download") === "1") {
+    exchange.response.setHeader(
+      "Content-Disposition",
+      dispositionForFileName(basename(file)),
+    );
+  }
   await sendFile({
     request: exchange.request,
     response: exchange.response,
@@ -98,7 +155,9 @@ async function sendExportFile(
 }
 
 export const exportRoutes: Route[] = [
+  { method: "GET", pattern: ["api", "exports"], handle: listExports },
   { method: "POST", pattern: ["api", "exports"], handle: startExport },
+  { method: "POST", pattern: ["api", "file-links"], handle: createFileLink },
   {
     method: "POST",
     pattern: ["api", "exports", "reveal"],

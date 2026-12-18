@@ -2,7 +2,7 @@ import { onClick } from "../actions.js";
 import { needsReframe, platforms } from "../cut/platforms.js";
 import { endFrame, trackOf } from "../model/facts.js";
 import { change, showToast, studio } from "../store.js";
-import { timeText } from "../text.js";
+import { escapeText, timeText } from "../text.js";
 
 function frameStatus(platform) {
   if (!needsReframe(platform)) return "Every clip fits.";
@@ -14,6 +14,24 @@ function frameStatus(platform) {
   return centered === 0
     ? `Every clip is framed for ${platform.ratio}.`
     : `${centered} of ${clips.length} clips use the center of the 16:9 picture.`;
+}
+
+export function readyVideoMarkup(options) {
+  const [latest] = studio.readyVideos;
+  if (latest === undefined) return "";
+  const cutAction = options?.withCut
+    ? `<button type="button" data-action="go-view" data-view="cut">Edit in Cut</button>`
+    : "";
+  return `<section class="ready-video-card" aria-label="Ready video">
+    <div class="ready-video-head">
+      <h3>Your video is ready</h3>
+      <span class="fact">${escapeText(latest.fileName)} · ${escapeText(latest.sizeText)}</span>
+    </div>
+    <div class="ready-video-actions">
+      <button type="button" class="primary" data-action="download-ready-video" data-file="${escapeText(latest.fileName)}">Download</button>
+      ${cutAction}
+    </div>
+  </section>`;
 }
 
 export function exportMarkup() {
@@ -36,6 +54,7 @@ export function exportMarkup() {
     })
     .join("");
   return `<h2>Export</h2>
+    ${readyVideoMarkup({ withCut: false })}
     <p class="fact">Each picked platform gets its own file in its own shape. Add a platform here at any time. Captions are burned in, and a caption file goes next to each video.</p>
     <ul class="export-list">${rows}</ul>`;
 }
@@ -43,11 +62,17 @@ export function exportMarkup() {
 onClick({
   "check-framing": ({ data }) =>
     change({ sheet: undefined, view: "cut", platformId: data.platform }),
+  "download-ready-video": ({ data }) => {
+    showToast(`Downloading ${data.file ?? "video.mp4"}.`);
+  },
   "export-platform": ({ data }) => {
     const platform = platforms.find((each) => each.id === data.platform);
-    change({ sheet: undefined });
-    showToast(
-      `Exported exports/the-ninth-bell-${platform?.id ?? "video"}.mp4 and its caption file.`,
-    );
+    const fileName = `the-ninth-bell-${platform?.id ?? "video"}.mp4`;
+    const next = [
+      { fileName, sizeText: "24.6 MB" },
+      ...studio.readyVideos.filter((item) => item.fileName !== fileName),
+    ];
+    change({ sheet: undefined, readyVideos: next });
+    showToast(`Exported exports/${fileName} and its caption file.`);
   },
 });

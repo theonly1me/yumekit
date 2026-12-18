@@ -6,6 +6,7 @@ import type { MediaTools } from "@yumekit/tools";
 import type { ServerCommand } from "../agents/agentTypes.js";
 import type { Chat } from "../chat/chat.js";
 import type { EventHub } from "../events/eventHub.js";
+import type { FileLinkStore } from "../files/fileLinks.js";
 import type { Failure } from "./responses.js";
 
 export interface EngineContext {
@@ -18,6 +19,7 @@ export interface EngineContext {
   preview: PreviewServer;
   events: EventHub;
   chat: Chat;
+  fileLinks: FileLinkStore;
   serverCommand: ServerCommand | undefined;
 }
 

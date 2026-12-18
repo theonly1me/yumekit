@@ -39,7 +39,7 @@ yumekit makes videos on the computer of the person. It has no server and no acco
 3. Start a new session of the agent program in that folder, so it loads the yumekit tools.
 4. Call `get_work` first. Then choose the approach (the next part). The server instructions give a usual order of the tools. Follow it where it serves the video.
 5. To let the person watch and change the video, run `yumekit open <folder>`. The chat of the editor then shows each of your tool calls with the first line of its result. Call `tell_person` with what you do and why before each step, so the person can follow.
-6. Export only on request: the person clicks "Export" in the editor, or you call `render_video`.
+6. Export only on request: the person clicks "Export" in the top bar, or you call `render_video`. Rendered and exported videos appear in the Ready video card at the top of Board and inside Export with direct Play and Download controls. Open Cut for the live timeline preview.
 
 ## Choose the approach
 

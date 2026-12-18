@@ -24,4 +24,18 @@ describe("the instructions of the lead", () => {
     expect(locked).toContain("You have only the yumekit tools.");
     expect(locked).not.toContain("call import_asset");
   });
+
+  it("names the real top-bar controls and Ready video card so the lead never tells the person to open the editor", () => {
+    const locked = leadInstructionsOf({
+      agentId: "claude-code",
+      access: { kind: "yumekit-only" },
+    });
+
+    expect(locked).toContain("Board");
+    expect(locked).toContain("Cut");
+    expect(locked).toContain("Export");
+    expect(locked).toContain("Settings");
+    expect(locked).toContain("Ready video card");
+    expect(locked).toContain('Never tell the person to open "the editor"');
+  });
 });
