@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9](https://github.com/theonly1me/yumekit/compare/v0.4.8...v0.4.9) (2026-12-18)
+
+
+### Features
+
+* **export:** add Ready video card, direct downloads, Cut preview SSE fix, and UI-aware AI rules ([#227](https://github.com/theonly1me/yumekit/issues/227)) ([69f63c1](https://github.com/theonly1me/yumekit/commit/69f63c12712fabd1c6d01cc961a027ca1402f3d4))
+
 ## [0.4.8](https://github.com/theonly1me/yumekit/compare/v0.4.7...v0.4.8) (2026-12-10)
 
 
