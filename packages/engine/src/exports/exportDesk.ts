@@ -75,6 +75,9 @@ export function createExportDesk(options: {
         ? "done"
         : "failed",
     });
+    if (current.jobs.some((job) => job.state === "done")) {
+      options.events.send({ type: "exports-changed" });
+    }
   };
 
   return {

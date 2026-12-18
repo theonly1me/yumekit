@@ -13,6 +13,7 @@ import {
 } from "@yumekit/tools";
 import { z } from "zod";
 import type { EngineFailure, Outcome } from "../engineTypes.js";
+import { createFileLinkStore, type FileLinkStore } from "../files/fileLinks.js";
 import type { ChatHooks } from "./chatHooks.js";
 
 export interface EngineParts {
@@ -20,6 +21,7 @@ export interface EngineParts {
   mediaTools: MediaTools;
   harness: Harness;
   preview: PreviewServer;
+  fileLinks: FileLinkStore;
 }
 
 const packageSchema = z.object({ version: z.string() });
@@ -69,6 +71,7 @@ export async function startParts(options: {
       mediaTools,
       harness,
       preview: preview.value,
+      fileLinks: createFileLinkStore(),
     },
   };
 }

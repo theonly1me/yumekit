@@ -25,6 +25,11 @@ export interface RequestHandlerOptions<Context> {
   port: number;
   token: string;
   editorFolder: string | undefined;
+  allowTicket?: (options: {
+    method: string | undefined;
+    segments: string[];
+    query: URLSearchParams;
+  }) => boolean;
 }
 
 const upgradeRequired: Failure = {
@@ -55,11 +60,18 @@ async function handleApi<Context>(options: {
   handler: RequestHandlerOptions<Context>;
 }): Promise<Failure | undefined> {
   const { request, response, path, handler } = options;
-  const tokenRejection = tokenRejectionOf({
-    given: bearerTokenOf(request),
-    token: handler.token,
-  });
-  if (tokenRejection !== undefined) return tokenRejection;
+  const given = bearerTokenOf(request);
+  const ticketAllowed =
+    given === undefined &&
+    handler.allowTicket?.({
+      method: request.method,
+      segments: path.segments,
+      query: path.query,
+    }) === true;
+  if (!ticketAllowed) {
+    const tokenRejection = tokenRejectionOf({ given, token: handler.token });
+    if (tokenRejection !== undefined) return tokenRejection;
+  }
   if (path.segments.join("/") === "api/events") return upgradeRequired;
   const method = request.method === "HEAD" ? "GET" : request.method;
   const matches = handler.routes.flatMap((route) => {

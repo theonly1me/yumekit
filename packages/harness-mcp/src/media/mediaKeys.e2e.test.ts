@@ -76,7 +76,7 @@ describe("media keys in the harness", () => {
       steps: keyGuide.steps,
     });
     expect(result.data["message"]).toContain(
-      "Add the key in the editor under Tools, or run `yumekit keys set YUMEKIT_TEST_KEY`.",
+      "Add the key in Settings, or run `yumekit keys set YUMEKIT_TEST_KEY`.",
     );
     expect(await filesIn(join(harness.folder, "assets", "files"))).toEqual([]);
     expect(harness.store.read().assets).toEqual([]);

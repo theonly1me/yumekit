@@ -28,6 +28,7 @@ export function Player(props: {
       }) => void)
     | undefined;
   clipAt?: ((seconds: number) => CutClip | undefined) | undefined;
+  download?: { downloadUrl: string; fileName: string } | undefined;
 }) {
   const [rangeStart, setRangeStart] = useState<number>();
   const media = useRef<PlayerMedia | null>(null);
@@ -125,6 +126,15 @@ export function Player(props: {
           ))}
         </div>
         <span className="time">{clockOf(seconds)}</span>
+        {props.download === undefined ? undefined : (
+          <a
+            className="button"
+            href={props.download.downloadUrl}
+            download={props.download.fileName}
+          >
+            Download
+          </a>
+        )}
         {props.onMark === undefined ? undefined : (
           <button
             type="button"

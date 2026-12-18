@@ -59,9 +59,7 @@ async function fetchPreviewData(): Promise<PreviewData> {
 
 async function load(): Promise<void> {
   const data = await fetchPreviewData();
-  if (loaded.ok) {
-    loaded.stage.dispose();
-  }
+  if (loaded.ok) loaded.stage.dispose();
   const element = stageElement;
   if (!data.ok || element === null) {
     loaded = data.ok
@@ -144,9 +142,7 @@ async function draw(request: SeekRequest): Promise<PreviewReply> {
 async function refresh(): Promise<void> {
   await load();
   const redrawn = lastSeek === undefined ? undefined : await draw(lastSeek);
-  if (redrawn?.type === "failed") {
-    reply(redrawn);
-  }
+  if (redrawn?.type === "failed") reply(redrawn);
   reply({ type: "ready", frameCount: loaded.ok ? loaded.frameCount : 0 });
 }
 
@@ -190,9 +186,12 @@ if (stageElement !== null) {
     shownFrame: () => shownFrame,
   });
 }
+enqueue(refresh);
+let isReconnect = false;
 const events = new EventSource(previewEventsPath);
 events.addEventListener("open", () => {
-  enqueue(refresh);
+  if (isReconnect) enqueue(refresh);
+  isReconnect = true;
 });
 events.addEventListener("message", () => {
   enqueue(refresh);

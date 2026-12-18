@@ -4,7 +4,7 @@ import { captionOf, type ShownKind } from "../itemFacts.js";
 import { PinnedPicture } from "../media/PinnedPicture.js";
 import { cutClipAt, cutClipsOf } from "../media/cutClips.js";
 import { Player, type PlayerMedia } from "../media/Player.js";
-import { useItemUrl } from "../media/useItemUrl.js";
+import { useCutDownload, useItemUrl } from "../media/useItemUrl.js";
 import {
   addMoment,
   addPin,
@@ -29,6 +29,11 @@ export function RowMedia(props: {
 }) {
   const { shown, kind, canMark } = props;
   const url = useItemUrl({
+    client: props.client,
+    item: shown.item,
+    takeId: props.takeId,
+  });
+  const cutDownload = useCutDownload({
     client: props.client,
     item: shown.item,
     takeId: props.takeId,
@@ -92,6 +97,7 @@ export function RowMedia(props: {
           ? undefined
           : (seconds) => cutClipAt({ clips, seconds })
       }
+      download={cutDownload}
       onMark={
         canMark
           ? ({ seconds, endSeconds, clipId }) => {

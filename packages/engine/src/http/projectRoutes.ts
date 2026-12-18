@@ -119,6 +119,9 @@ async function callTool(exchange: Exchange) {
   if (helper.kind === "helper" && !result.isError) {
     helper.record({ tool: name, input });
   }
+  if (!result.isError && name === "render_video") {
+    context.events.send({ type: "exports-changed" });
+  }
   sendBody({ exchange, body: result });
   return undefined;
 }

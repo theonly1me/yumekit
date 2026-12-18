@@ -15,6 +15,7 @@ import {
 } from "./engineFile/findRunningEngine.js";
 import type { Engine, EngineFailure, Outcome } from "./engineTypes.js";
 import { createEventHub, type EventHub } from "./events/eventHub.js";
+import { isAllowedFileTicket } from "./files/fileLinks.js";
 import { engineRoutes } from "./http/engineRoutes.js";
 import { createRequestHandler } from "./http/handleRequest.js";
 import { listenOnLoopback } from "./startup/listenOnLoopback.js";
@@ -59,9 +60,7 @@ function closeServer(server: Server): Promise<void> {
   return closed.promise;
 }
 
-function noWait(): Promise<void> {
-  return Promise.resolve();
-}
+const noWait = (): Promise<void> => Promise.resolve();
 
 async function closeRunning(options: {
   server: Server;
@@ -154,6 +153,8 @@ export async function startEngine(options: {
       routes: engineRoutes,
       port,
       token,
+      allowTicket: (check) =>
+        isAllowedFileTicket({ fileLinks: parts.fileLinks, ...check }),
       editorFolder:
         options.editorFolder === undefined
           ? undefined

@@ -24,6 +24,7 @@ const engineEventSchema = z.discriminatedUnion("type", [
     id: z.string(),
     text: z.string(),
   }),
+  z.object({ type: z.literal("exports-changed") }),
 ]);
 
 export type EngineEvent =

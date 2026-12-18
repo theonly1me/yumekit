@@ -102,11 +102,12 @@ describe("export from the editor", () => {
       height: 180,
     });
 
+    await sheet.getByRole("link", { name: "Download" }).waitFor();
     const [video] = await Promise.all([
       page.waitForEvent("popup"),
       sheet.getByRole("button", { name: "Play" }).click(),
     ]);
-    await video.waitForURL(/^blob:/);
+    await video.waitForURL(/\/api\/exports\/editor-test-wide\.mp4\?ticket=/);
     await close();
   });
 

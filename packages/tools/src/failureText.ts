@@ -30,7 +30,7 @@ export function mediaFailureText(failure: MediaToolFailure): string {
     case "media-tool-timeout":
       return `The media server "${failure.server}" did not answer within ${String(failure.timeoutSeconds)} seconds.`;
     case "media-key-missing":
-      return `The media server "${failure.server}" needs the key ${failure.variable}, and it is not set. Add the key in the editor under Tools, or run \`yumekit keys set ${failure.variable}\`.`;
+      return `The media server "${failure.server}" needs the key ${failure.variable}, and it is not set. Add the key in Settings, or run \`yumekit keys set ${failure.variable}\`.`;
     case "media-key-not-working":
       return `The key of the media server "${failure.server}" does not work: ${failure.message}`;
     case "media-service-not-ready":

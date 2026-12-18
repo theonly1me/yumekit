@@ -1,7 +1,10 @@
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileInside } from "../files/fileInside.js";
 import { sendFile } from "../files/sendFile.js";
-import { downloadDispositionOf } from "../uploads/downloadName.js";
+import {
+  dispositionForFileName,
+  downloadDispositionOf,
+} from "../uploads/downloadName.js";
 import { anySegment, type Exchange, type Route } from "./exchange.js";
 import { notFound, type Failure } from "./responses.js";
 
@@ -55,11 +58,25 @@ export const fileRoutes: Route[] = [
   ...[[anySegment], [anySegment, anySegment]].map((segments): Route => ({
     method: "GET",
     pattern: ["api", "renders", ...segments],
-    handle: (exchange) =>
-      sendFileInside({
-        exchange,
+    handle: async (exchange) => {
+      const file = await fileInside({
         folder: join(exchange.context.projectFolder, "renders"),
         segments: exchange.parameters,
-      }),
+      });
+      if (file === undefined) return notFound("The project has no such file.");
+      if (exchange.query.get("download") === "1") {
+        exchange.response.setHeader(
+          "Content-Disposition",
+          dispositionForFileName(basename(file)),
+        );
+      }
+      await sendFile({
+        request: exchange.request,
+        response: exchange.response,
+        file,
+        contentSecurityPolicy: filePolicy,
+      });
+      return undefined;
+    },
   })),
 ];

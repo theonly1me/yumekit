@@ -5,7 +5,9 @@ import { useChatBox } from "../chat/useChatBox.js";
 import { useRunningWork } from "../chat/running/useRunningWork.js";
 import type { EngineClient } from "../engine/engineClient.js";
 import type { Snapshot } from "../engine/snapshot.js";
+import { ReadyVideoCard } from "../export/ReadyVideoCard.js";
 import { useExportSheet, type SceneToShow } from "../export/useExportSheet.js";
+import { useVideoFiles } from "../export/useVideoFiles.js";
 import { useSettingsSheet } from "../settings/useSettingsSheet.js";
 import { ChatEdge } from "../side/ChatEdge.js";
 import { ProjectBar } from "./bar/ProjectBar.js";
@@ -37,6 +39,7 @@ export function ProjectScreen(props: {
     onText: box.appendFileText,
   });
   const running = useRunningWork(client);
+  const videoFiles = useVideoFiles(client);
   const exporting = useExportSheet({
     client,
     snapshot,
@@ -93,6 +96,16 @@ export function ProjectScreen(props: {
             onPlace={setPlace}
           />
           <div className="work-body">
+            {videoFiles.uniqueFiles.length > 0 ? (
+              <ReadyVideoCard
+                client={client}
+                files={videoFiles.uniqueFiles}
+                newVideoTick={videoFiles.newVideoTick}
+                onOpenCut={() => {
+                  props.onEditByHand();
+                }}
+              />
+            ) : undefined}
             {place === "overview" ? (
               <BoardOverview
                 client={client}
@@ -111,7 +124,8 @@ export function ProjectScreen(props: {
                 chapter={facts.chapters[facts.chapterIndex]}
                 isFirst={facts.chapterIndex === 0}
               />
-            ) : (
+            ) : work.state.kind === "empty" &&
+              videoFiles.uniqueFiles.length > 0 ? undefined : (
               <WorkBody
                 client={client}
                 snapshot={snapshot}
@@ -128,7 +142,10 @@ export function ProjectScreen(props: {
                 chat.chooseMoney({ entryId: money.id, choice })
               }
             />
-          ) : place === "shots" ? (
+          ) : place === "shots" &&
+            !(
+              work.state.kind === "empty" && videoFiles.uniqueFiles.length > 0
+            ) ? (
             <NextActionBar
               action={work.action}
               isBusy={work.isBusy}

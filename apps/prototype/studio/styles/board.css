@@ -64,3 +64,28 @@ button.look-choice {
 .shot-actions button {
   padding: 5px 12px;
 }
+
+.ready-video-card {
+  display: grid;
+  gap: 10px;
+  margin: 16px 28px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.ready-video-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.ready-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

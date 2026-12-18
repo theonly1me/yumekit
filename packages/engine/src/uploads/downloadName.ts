@@ -7,8 +7,11 @@ function nameOf(asset: Asset): string {
     : `${asset.id}${extname(asset.file)}`;
 }
 
-export function downloadDispositionOf(asset: Asset): string {
-  const name = nameOf(asset);
+export function dispositionForFileName(name: string): string {
   const plainName = name.replace(/[^A-Za-z0-9._-]/g, "_");
   return `attachment; filename="${plainName}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
+export function downloadDispositionOf(asset: Asset): string {
+  return dispositionForFileName(nameOf(asset));
 }

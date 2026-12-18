@@ -89,6 +89,13 @@ The project screen has two places. The Board holds the chapters, the prose of ea
 - The Cut bar has "Zoom out" and "Zoom in" buttons next to the wheel zoom, so a touch screen and the keyboard can zoom the timeline.
 - Below 640 pixels, the chapter cards stand in two columns, and below 380 pixels in one. A shot head puts its lock button under the name. A media row puts its button under the name.
 
+## Ready videos and direct downloads
+
+- `GET /api/exports` lists top-level video files in `exports/` and `renders/`, newest first. `POST /api/file-links` issues a 10-minute ticket scoped to one file and returns `stream_url` and `download_url`.
+- `GET /api/exports/:file` and `GET /api/renders/...` accept a valid `?ticket=` for native `<video>` Range (`206`) streaming and set `Content-Disposition: attachment` when `download=1` is present.
+- When a rendered or exported video exists, Board shows a Ready video card at the top with an inline `<video>` player, a direct Download link, optional host export targets (`window.yumekitHost`), and an "Edit in Cut" button. When a new video finishes, the card scrolls into view.
+- Export also lists ready video files and offers Download on every exported file. When `window.yumekitHost.isRemote` is true, desktop-only reveal controls and server paths stay hidden.
+
 ## The media of a chapter
 
 - The Media tab lists every asset of the chapter, grouped by shot, with the newest first. Each row names its kind (Picture, Clip, Sound) and shows a picture: a clip shows its start picture. The first chapter also lists the assets with no shot, under "For the whole film".

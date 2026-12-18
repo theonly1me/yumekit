@@ -5,6 +5,8 @@ import { useMediaChoices } from "../settings/services/index.js";
 import { Sheet } from "../sheets/Sheet.js";
 import { useMediaServers } from "../tools/useMediaServers.js";
 import type { ExportScale, SceneTarget } from "./exportJobs.js";
+import { ReadyVideoCard } from "./ReadyVideoCard.js";
+import { useVideoFiles } from "./useVideoFiles.js";
 import {
   exportsFolderOf,
   longestVideoOf,
@@ -52,6 +54,7 @@ export function ExportSheet(props: {
   onOpenScene: (target: SceneTarget) => void;
 }) {
   const { client, snapshot, exports } = props;
+  const videoFiles = useVideoFiles(client);
   const rows = exportRowsOf(snapshot);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(
     () =>
@@ -90,6 +93,14 @@ export function ExportSheet(props: {
         <h2 id="export-title" aria-live="polite">
           {headlineOf(exports)}
         </h2>
+        {videoFiles.uniqueFiles.length > 0 &&
+        !exports.jobs.some((job) => job.state.kind === "done") ? (
+          <ReadyVideoCard
+            client={client}
+            files={videoFiles.uniqueFiles}
+            newVideoTick={0}
+          />
+        ) : undefined}
         <p className="fact lead">
           One file for each place, in its own shape.{" "}
           {leadOf({ snapshot, rows })}

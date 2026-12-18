@@ -1,4 +1,8 @@
 import type { z } from "zod";
+import {
+  fileLinkSchema,
+  listedVideoFilesSchema,
+} from "../export/videoFileSchemas.js";
 import { createEventHub } from "./engineEvents.js";
 import {
   healthSchema,
@@ -122,6 +126,15 @@ export function createEngineClient(token: string) {
       }),
     exportFile: (fileName: string) =>
       send({ path: `/api/exports/${encodeURIComponent(fileName)}` }),
+    videoFiles: () =>
+      readJson({ path: "/api/exports", schema: listedVideoFilesSchema }),
+    fileLink: (request: { folder: "exports" | "renders"; fileName: string }) =>
+      readJson({
+        path: "/api/file-links",
+        method: "POST",
+        body: { folder: request.folder, file_name: request.fileName },
+        schema: fileLinkSchema,
+      }),
     readJson,
     assetFile: async (assetId: string): Promise<Reply<Blob>> => {
       const sent = await send({

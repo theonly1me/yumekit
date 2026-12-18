@@ -29,4 +29,5 @@ export type EngineEvent =
   | { type: "agents-changed"; connected: number }
   | { type: "chat-changed"; entry: ChatEntry }
   | { type: "chat-text"; id: string; text: string }
+  | { type: "exports-changed" }
   | { type: "engine-closing" };

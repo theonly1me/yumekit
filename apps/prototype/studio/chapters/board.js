@@ -12,6 +12,7 @@ import {
 import { shownFilter, versionFiltersMarkup } from "./versionFilters.js";
 import { runChapterAction } from "./chapterAction.js";
 import { change, studio } from "../store.js";
+import { readyVideoMarkup } from "../sheets/export.js";
 import { countText, escapeText } from "../text.js";
 import {
   chapterById,
@@ -116,8 +117,8 @@ function chapterMarkup(chapter) {
 
 export function renderBoard(element) {
   const chapter = chapterById(studio.chapterId);
-  element.innerHTML =
-    chapter === undefined ? overviewMarkup() : chapterMarkup(chapter);
+  const ready = readyVideoMarkup({ withCut: true });
+  element.innerHTML = `${ready}${chapter === undefined ? overviewMarkup() : chapterMarkup(chapter)}`;
 }
 
 onClick({
